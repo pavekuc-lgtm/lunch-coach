@@ -1,53 +1,62 @@
 <!DOCTYPE html>
 <!-- index.html — the structure of the page: what's on it. -->
-<html lang="en">
+<html lang="cs">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lunch Coach</title>
+  <title>Obědový rádce</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <h1>🥪 Lunch Coach</h1>
-    <p class="subtitle">What should we eat today?</p>
+    <h1>🥟 Obědový rádce</h1>
+    <p class="subtitle">Co si dnes dáme k obědu?</p>
 
     <!-- The filters: let the user narrow down the ideas. -->
     <section class="filters">
       <label>
-        Lunch type
-        <select id="type">
-          <option value="any">Any</option>
-          <option value="home">Cook at home</option>
-          <option value="box">Packed lunchbox</option>
-          <option value="out">Eat out</option>
+        Kuchyně
+        <select id="cuisine">
+          <option value="any">Jakákoli</option>
+          <option value="cz">Česká</option>
+          <option value="eu">Evropská</option>
         </select>
       </label>
 
       <label>
-        Max cooking time
-        <select id="time">
-          <option value="999">No limit</option>
-          <option value="10">10 minutes</option>
-          <option value="20">20 minutes</option>
-          <option value="30">30 minutes</option>
+        Typ oběda
+        <select id="type">
+          <option value="any">Jakýkoli</option>
+          <option value="home">Vaříme doma</option>
+          <option value="box">Oběd s sebou</option>
+          <option value="out">Jdeme ven</option>
         </select>
       </label>
 
-      <label class="check"><input type="checkbox" id="vegetarian"> Vegetarian only</label>
-      <label class="check"><input type="checkbox" id="kids"> Kid-friendly only</label>
+      <label>
+        Maximální doba vaření
+        <select id="time">
+          <option value="999">Bez omezení</option>
+          <option value="15">15 minut</option>
+          <option value="30">30 minut</option>
+          <option value="60">1 hodina</option>
+        </select>
+      </label>
+
+      <label class="check"><input type="checkbox" id="vegetarian"> Jen vegetariánské</label>
+      <label class="check"><input type="checkbox" id="kids"> Jen vhodné pro děti</label>
 
       <fieldset>
-        <legend>Avoid</legend>
-        <label class="check"><input type="checkbox" class="avoid" value="gluten"> Gluten</label>
-        <label class="check"><input type="checkbox" class="avoid" value="dairy"> Dairy</label>
-        <label class="check"><input type="checkbox" class="avoid" value="egg"> Egg</label>
-        <label class="check"><input type="checkbox" class="avoid" value="nuts"> Nuts</label>
-        <label class="check"><input type="checkbox" class="avoid" value="fish"> Fish</label>
+        <legend>Vynechat</legend>
+        <label class="check"><input type="checkbox" class="avoid" value="gluten"> Lepek</label>
+        <label class="check"><input type="checkbox" class="avoid" value="dairy"> Mléko</label>
+        <label class="check"><input type="checkbox" class="avoid" value="egg"> Vejce</label>
+        <label class="check"><input type="checkbox" class="avoid" value="nuts"> Ořechy</label>
+        <label class="check"><input type="checkbox" class="avoid" value="fish"> Ryby</label>
       </fieldset>
     </section>
 
-    <button id="suggest">Suggest lunch</button>
+    <button id="suggest">Navrhni oběd</button>
 
     <!-- The answer appears here. JavaScript fills it in. -->
     <section id="result" class="result" hidden></section>
