@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- index.html — the structure of the page: what's on it. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lunch Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>🥪 Lunch Coach</h1>
+    <p class="subtitle">What should we eat today?</p>
+
+    <!-- The filters: let the user narrow down the ideas. -->
+    <section class="filters">
+      <label>
+        Lunch type
+        <select id="type">
+          <option value="any">Any</option>
+          <option value="home">Cook at home</option>
+          <option value="box">Packed lunchbox</option>
+          <option value="out">Eat out</option>
+        </select>
+      </label>
+
+      <label>
+        Max cooking time
+        <select id="time">
+          <option value="999">No limit</option>
+          <option value="10">10 minutes</option>
+          <option value="20">20 minutes</option>
+          <option value="30">30 minutes</option>
+        </select>
+      </label>
+
+      <label class="check"><input type="checkbox" id="vegetarian"> Vegetarian only</label>
+      <label class="check"><input type="checkbox" id="kids"> Kid-friendly only</label>
+
+      <fieldset>
+        <legend>Avoid</legend>
+        <label class="check"><input type="checkbox" class="avoid" value="gluten"> Gluten</label>
+        <label class="check"><input type="checkbox" class="avoid" value="dairy"> Dairy</label>
+        <label class="check"><input type="checkbox" class="avoid" value="egg"> Egg</label>
+        <label class="check"><input type="checkbox" class="avoid" value="nuts"> Nuts</label>
+        <label class="check"><input type="checkbox" class="avoid" value="fish"> Fish</label>
+      </fieldset>
+    </section>
+
+    <button id="suggest">Suggest lunch</button>
+
+    <!-- The answer appears here. JavaScript fills it in. -->
+    <section id="result" class="result" hidden></section>
+  </main>
+
+  <!-- Load the meal list first, then the logic that uses it. -->
+  <script src="meals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

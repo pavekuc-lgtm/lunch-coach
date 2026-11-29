@@ -1,0 +1,60 @@
+/* style.css — how the page looks: colours, spacing, fonts. */
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #fdf8f0;
+  color: #2b2b2b;
+  margin: 0;
+}
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h1 { margin-bottom: 0; }
+.subtitle { color: #777; margin-top: 4px; }
+
+.filters {
+  display: grid;
+  gap: 12px;
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.filters label { display: grid; gap: 4px; font-weight: 600; }
+.filters label.check { display: flex; align-items: center; gap: 8px; font-weight: normal; }
+
+select { padding: 8px; font-size: 1rem; border-radius: 8px; border: 1px solid #ccc; }
+
+fieldset { border: 1px solid #eee; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 12px; }
+legend { font-weight: 600; }
+
+button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: white;
+  background: #e8703a;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+button:hover { background: #d35f2b; }
+
+.result {
+  margin-top: 16px;
+  padding: 20px;
+  background: white;
+  border-left: 6px solid #e8703a;
+  border-radius: 12px;
+  font-size: 1.2rem;
+}
+
+.result small { display: block; color: #777; font-size: 0.9rem; margin-top: 6px; }
