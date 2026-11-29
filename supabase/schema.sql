@@ -15,6 +15,10 @@ create table if not exists favorites (
   unique (user_id, meal_name)
 );
 
+-- Let signed-in users use the table through the web API at all.
+-- (Newer Supabase projects don't grant this automatically.)
+grant select, insert, delete on favorites to authenticated;
+
 -- Row Level Security (RLS): the key in our web page is public, so the
 -- database itself must decide who may do what. With RLS on, nothing is
 -- allowed unless a "policy" below allows it.

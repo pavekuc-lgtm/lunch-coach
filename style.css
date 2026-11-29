@@ -215,6 +215,16 @@ dialog input {
 .login-buttons { display: flex; justify-content: flex-end; gap: 10px; }
 .login-buttons .cta { padding: 10px 22px; font-size: 0.95rem; }
 
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 40px);
+  background: var(--panel-light); color: var(--text);
+  padding: 12px 20px; border-radius: 14px; max-width: 90vw;
+  opacity: 0; pointer-events: none; transition: 0.3s;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { border: 1px solid #ff6b6b; color: #ffb3b3; }
+
 /* ---------- Phones and small screens ---------- */
 @media (max-width: 800px) {
   .app { grid-template-columns: 1fr; min-height: auto; }

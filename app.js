@@ -184,9 +184,9 @@ document.getElementById("hero-heart").addEventListener("click", async () => {
     return;
   }
   if (isMyFavorite(currentMeal)) {
-    await removeFavorite(currentMeal.name, user.id);
+    if (await removeFavorite(currentMeal.name, user.id)) toast("Odebráno z oblíbených");
   } else {
-    await addFavorite(currentMeal.name);
+    if (await addFavorite(currentMeal.name)) toast("♥ Přidáno do oblíbených");
   }
   favorites = await loadFavorites();
   updateHeart();
@@ -241,3 +241,4 @@ if (db) {
 // Show a first suggestion as soon as the page opens.
 suggest();
 refreshUser();
+if (!db) toast("Nepodařilo se načíst databázi, oblíbená nebudou fungovat.", true);
