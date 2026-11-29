@@ -10,9 +10,10 @@ Live at https://lunch-coach.netlify.app
 - `style.css`: how it looks
 - `meals.js`: the list of meals (add your own here)
 - `app.js`: the logic that filters and picks a meal
+- `db.js`: talks to the Supabase database (sign-in and favourites)
+- `supabase/schema.sql`: the database table and its security rules
 
 ## Ideas for later
 
 - Tailor the meals to our family: who eats, allergies, favourite dishes
 - Weekly plan: 5 lunches for Monday to Friday, with a shopping list
-- Favourites: a heart button that remembers meals we liked
