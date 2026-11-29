@@ -5,62 +5,82 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Obědový rádce</title>
+  <!-- "Outfit" is a free font from Google Fonts, similar to the design sample. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>🥟 Obědový rádce</h1>
-    <p class="subtitle">Co si dnes dáme k obědu?</p>
+  <div class="app">
 
-    <!-- The filters: let the user narrow down the ideas. -->
-    <section class="filters">
-      <label>
-        Kuchyně
-        <select id="cuisine">
-          <option value="any">Jakákoli</option>
-          <option value="cz">Česká</option>
-          <option value="eu">Evropská</option>
-        </select>
-      </label>
+    <!-- Left: narrow menu bar with icons (hidden on phones). -->
+    <nav class="sidebar">
+      <div class="logo">🥟</div>
+      <span class="nav-icon active" title="Domů">⌂</span>
+      <span class="nav-icon" title="Oblíbené (brzy)">♡</span>
+      <span class="nav-icon" title="Týdenní plán (brzy)">▦</span>
+    </nav>
 
-      <label>
-        Typ oběda
-        <select id="type">
-          <option value="any">Jakýkoli</option>
-          <option value="home">Vaříme doma</option>
-          <option value="box">Oběd s sebou</option>
-          <option value="out">Jdeme ven</option>
-        </select>
-      </label>
+    <!-- Middle: header, filters and the main suggestion. -->
+    <main class="main">
+      <header class="header">
+        <div class="stat">
+          <span class="stat-icon">★</span>
+          <span class="stat-number" id="count">0</span>
+          <span class="stat-label">jídel<br>v nabídce</span>
+        </div>
+        <h1><span class="light">Co si dnes dáme</span><br>k obědu?</h1>
+      </header>
 
-      <label>
-        Maximální doba vaření
+      <!-- Category pills: one is active at a time. data-filter says what it keeps. -->
+      <div class="pills" id="pills">
+        <button class="pill active" data-filter="all">Vše</button>
+        <button class="pill" data-filter="cz">Česká</button>
+        <button class="pill" data-filter="eu">Evropská</button>
+        <button class="pill" data-filter="vegetarian">Vegetariánské</button>
+        <button class="pill" data-filter="kids">Pro děti</button>
+        <button class="pill" data-filter="box">S sebou</button>
+        <button class="pill" data-filter="out">Venku</button>
+      </div>
+
+      <!-- Extra options: cooking time and things to avoid. -->
+      <div class="options">
         <select id="time">
-          <option value="999">Bez omezení</option>
-          <option value="15">15 minut</option>
-          <option value="30">30 minut</option>
-          <option value="60">1 hodina</option>
+          <option value="999">⏱ Bez časového limitu</option>
+          <option value="15">⏱ Do 15 minut</option>
+          <option value="30">⏱ Do 30 minut</option>
+          <option value="60">⏱ Do 1 hodiny</option>
         </select>
-      </label>
+        <span class="options-label">Bez:</span>
+        <label class="chip"><input type="checkbox" class="avoid" value="gluten"> lepku</label>
+        <label class="chip"><input type="checkbox" class="avoid" value="dairy"> mléka</label>
+        <label class="chip"><input type="checkbox" class="avoid" value="egg"> vajec</label>
+        <label class="chip"><input type="checkbox" class="avoid" value="nuts"> ořechů</label>
+        <label class="chip"><input type="checkbox" class="avoid" value="fish"> ryb</label>
+      </div>
 
-      <label class="check"><input type="checkbox" id="vegetarian"> Jen vegetariánské</label>
-      <label class="check"><input type="checkbox" id="kids"> Jen vhodné pro děti</label>
+      <!-- The main suggestion. JavaScript fills in the parts with an id. -->
+      <section class="hero">
+        <div class="hero-number" id="hero-number">01.</div>
+        <div class="hero-bg">Dobrou chuť</div>
+        <div class="hero-row">
+          <span class="badge" id="hero-time"></span>
+          <div class="plate" id="hero-plate"></div>
+          <span class="badge" id="hero-kind"></span>
+        </div>
+        <h2 id="hero-name"></h2>
+        <button class="cta" id="suggest">Navrhni jiný</button>
+      </section>
+    </main>
 
-      <fieldset>
-        <legend>Vynechat</legend>
-        <label class="check"><input type="checkbox" class="avoid" value="gluten"> Lepek</label>
-        <label class="check"><input type="checkbox" class="avoid" value="dairy"> Mléko</label>
-        <label class="check"><input type="checkbox" class="avoid" value="egg"> Vejce</label>
-        <label class="check"><input type="checkbox" class="avoid" value="nuts"> Ořechy</label>
-        <label class="check"><input type="checkbox" class="avoid" value="fish"> Ryby</label>
-      </fieldset>
-    </section>
+    <!-- Right: a few more ideas. Click one to show it in the middle. -->
+    <aside class="side">
+      <h3>Další nápady</h3>
+      <div id="side-list"></div>
+    </aside>
 
-    <button id="suggest">Navrhni oběd</button>
-
-    <!-- The answer appears here. JavaScript fills it in. -->
-    <section id="result" class="result" hidden></section>
-  </main>
+  </div>
 
   <!-- Load the meal list first, then the logic that uses it. -->
   <script src="meals.js"></script>
