@@ -1,5 +1,7 @@
 -- schema.sql — run this once in Supabase: SQL Editor → New query → paste → Run.
 --
+-- Safe to run again: it skips or replaces what already exists.
+--
 -- It creates one table, "favorites": one row = one person likes one meal.
 
 create table if not exists favorites (
@@ -19,16 +21,19 @@ create table if not exists favorites (
 alter table favorites enable row level security;
 
 -- Signed-in family members can see everyone's favourites.
+drop policy if exists "Family can read favorites" on favorites;
 create policy "Family can read favorites"
   on favorites for select to authenticated
   using (true);
 
 -- You can only add a favourite as yourself...
+drop policy if exists "Add own favorites" on favorites;
 create policy "Add own favorites"
   on favorites for insert to authenticated
   with check (user_id = auth.uid());
 
 -- ...and only remove your own.
+drop policy if exists "Remove own favorites" on favorites;
 create policy "Remove own favorites"
   on favorites for delete to authenticated
   using (user_id = auth.uid());
