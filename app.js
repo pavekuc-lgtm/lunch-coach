@@ -12,6 +12,18 @@ let activeFilter = "all";
 let currentMeal = null;
 let shownCount = 0;
 
+// Who is signed in (null = nobody), and the family's favourites from the database.
+let user = null;
+let favorites = [];   // a list of { user_id, meal_name }
+
+// Is this meal a favourite of the signed-in person? Of anyone in the family?
+function isMyFavorite(meal) {
+  return user !== null && favorites.some(f => f.meal_name === meal.name && f.user_id === user.id);
+}
+function familyLikes(meal) {
+  return favorites.filter(f => f.meal_name === meal.name).length;
+}
+
 // 2. Does a meal fit the active category pill?
 function fitsCategory(meal) {
   switch (activeFilter) {
@@ -21,6 +33,8 @@ function fitsCategory(meal) {
     case "vegetarian":
     case "kids":
       return meal.tags.includes(activeFilter);
+    case "fav":
+      return familyLikes(meal) > 0;
     case "box":
     case "out":
       return meal.type === activeFilter;
@@ -85,6 +99,16 @@ function showMeal(meal) {
   document.getElementById("hero-kind").textContent = KIND_LABELS[meal.type];
   document.getElementById("hero-number").textContent =
     String(shownCount).padStart(2, "0") + ".";
+  updateHeart();
+}
+
+// Fill or empty the heart next to the main meal.
+function updateHeart() {
+  const heart = document.getElementById("hero-heart");
+  const on = currentMeal !== null && isMyFavorite(currentMeal);
+  heart.textContent = on ? "♥" : "♡";
+  heart.classList.toggle("on", on);
+  heart.title = on ? "Odebrat z oblíbených" : "Přidat do oblíbených";
 }
 
 // 5. Show up to 3 other ideas on the side. Clicking one moves it to the middle.
@@ -95,7 +119,9 @@ function showSideList(options) {
   for (const meal of options.slice(0, 3)) {
     const card = document.createElement("button");
     card.className = "side-card";
-    card.innerHTML = `<div class="plate">${plateContent(meal)}</div><span>${meal.name}</span>`;
+    const likes = familyLikes(meal);
+    const likesText = likes > 0 ? `<span class="fav-count">♥ ${likes}</span>` : "";
+    card.innerHTML = `<div class="plate">${plateContent(meal)}</div><span>${meal.name}</span>${likesText}`;
     card.addEventListener("click", () => {
       showMeal(meal);
       showSideList(shuffle(matchingMeals()).filter(m => m !== meal));
@@ -115,6 +141,13 @@ function suggest() {
     document.getElementById("hero-time").textContent = "";
     document.getElementById("hero-kind").textContent = "";
     document.getElementById("side-list").innerHTML = "";
+    currentMeal = null;
+    updateHeart();
+    if (activeFilter === "fav") {
+      document.getElementById("hero-name").textContent = user
+        ? "Zatím žádná oblíbená. Klikni na ♡ u jídla, které vám chutná."
+        : "Pro oblíbená jídla se nejdřív přihlas.";
+    }
     return;
   }
 
@@ -141,5 +174,71 @@ pills.forEach(pill => {
   });
 });
 
+// 8. Favourites: clicking the heart saves or removes the meal in the database.
+const loginDialog = document.getElementById("login");
+
+document.getElementById("hero-heart").addEventListener("click", async () => {
+  if (!currentMeal) return;
+  if (!user) {             // must be signed in to save favourites
+    loginDialog.showModal();
+    return;
+  }
+  if (isMyFavorite(currentMeal)) {
+    if (await removeFavorite(currentMeal.name, user.id)) toast("Odebráno z oblíbených");
+  } else {
+    if (await addFavorite(currentMeal.name)) toast("♥ Přidáno do oblíbených");
+  }
+  favorites = await loadFavorites();
+  updateHeart();
+});
+
+// The heart in the left menu bar opens the favourites pill.
+document.getElementById("nav-fav").addEventListener("click", () => {
+  document.querySelector('.pill[data-filter="fav"]').click();
+});
+
+// 9. Signing in and out.
+function renderAccount() {
+  const box = document.getElementById("account");
+  if (user) {
+    box.innerHTML = `<button class="ghost" id="logout">Odhlásit</button>
+                     <div class="avatar" title="${user.email}">${user.email[0]}</div>`;
+    document.getElementById("logout").addEventListener("click", logout);
+  } else {
+    box.innerHTML = `<button class="ghost" id="open-login">Přihlásit</button>`;
+    document.getElementById("open-login").addEventListener("click", () => loginDialog.showModal());
+  }
+}
+
+document.getElementById("login-close").addEventListener("click", () => loginDialog.close());
+
+document.getElementById("login-form").addEventListener("submit", async event => {
+  event.preventDefault();  // stay on the page instead of reloading it
+  const message = document.getElementById("login-msg");
+  message.textContent = "Posílám…";
+  const error = await sendLoginLink(document.getElementById("login-email").value);
+  message.textContent = error
+    ? "Nepovedlo se: " + error.message
+    : "Hotovo! Otevři e-mail a klikni na odkaz.";
+});
+
+// Whenever someone signs in or out (also after clicking the e-mail link),
+// remember who it is, reload favourites and redraw.
+async function refreshUser() {
+  user = await getUser();
+  favorites = user ? await loadFavorites() : [];
+  renderAccount();
+  updateHeart();
+  document.getElementById("count").textContent = matchingMeals().length;
+}
+if (db) {
+  db.auth.onAuthStateChange(() => {
+    // Run a moment later: Supabase asks us not to call it from inside this listener.
+    setTimeout(refreshUser, 0);
+  });
+}
+
 // Show a first suggestion as soon as the page opens.
 suggest();
+refreshUser();
+if (!db) toast("Nepodařilo se načíst databázi, oblíbená nebudou fungovat.", true);
