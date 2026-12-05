@@ -130,3 +130,102 @@ async function removeMealPhoto(id) {
   if (error) toast("Chyba při odebírání fotky: " + error.message, true);
   return !error;
 }
+
+// ---------- Profile, daily goal and what I ate ----------
+
+// Today's date as "2026-12-05" in the browser's own time zone.
+function todayString(date = new Date()) {
+  const pad = n => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+async function loadProfile() {
+  if (!db) return null;
+  const { data, error } = await db.from("profiles").select("*").maybeSingle();
+  if (error) {
+    toast("Chyba při načítání profilu: " + error.message, true);
+    return null;
+  }
+  return data;
+}
+
+async function saveProfile(profile) {
+  const { error } = await db.from("profiles")
+    .upsert({ ...profile, user_id: user.id, updated_at: new Date().toISOString() });
+  if (error) toast("Chyba při ukládání profilu: " + error.message, true);
+  return !error;
+}
+
+// What I ate between two dates (both included), oldest first.
+async function loadMealLog(fromDate, toDate = fromDate) {
+  if (!db) return [];
+  const { data, error } = await db.from("meal_log")
+    .select("id, eaten_on, meal_name, course, kcal, protein, carbs, fat")
+    .gte("eaten_on", fromDate).lte("eaten_on", toDate)
+    .order("created_at", { ascending: true });
+  if (error) {
+    toast("Chyba při načítání snědených jídel: " + error.message, true);
+    return [];
+  }
+  return data;
+}
+
+async function logMeal(meal, date = todayString()) {
+  const n = meal.nutrition;
+  const { error } = await db.from("meal_log").insert({
+    eaten_on: date, meal_name: meal.name, course: meal.course,
+    kcal: n.kcal, protein: n.protein, carbs: n.carbs, fat: n.fat,
+  });
+  if (error) toast("Chyba při ukládání: " + error.message, true);
+  return !error;
+}
+
+async function removeLogEntry(id) {
+  const { error } = await db.from("meal_log").delete().eq("id", id);
+  if (error) toast("Chyba při odebírání: " + error.message, true);
+  return !error;
+}
+
+// ---------- Own meals and edited recipes (shared by the family) ----------
+
+async function loadCustomMeals() {
+  if (!db) return [];
+  const { data, error } = await db.from("custom_meals").select("key, meal");
+  if (error) {
+    toast("Chyba při načítání vlastních jídel: " + error.message, true);
+    return [];
+  }
+  return data;
+}
+
+async function saveCustomMeal(key, meal) {
+  const { error } = await db.from("custom_meals")
+    .upsert({ key, meal, user_id: user.id, updated_at: new Date().toISOString() });
+  if (error) toast("Chyba při ukládání jídla: " + error.message, true);
+  return !error;
+}
+
+async function removeCustomMeal(key) {
+  const { error } = await db.from("custom_meals").delete().eq("key", key);
+  if (error) toast("Chyba při mazání jídla: " + error.message, true);
+  return !error;
+}
+
+// ---------- Weekly plan (shared by the family) ----------
+
+async function loadWeekPlan(weekStart) {
+  if (!db) return {};
+  const { data, error } = await db.from("week_plans").select("plan").eq("week_start", weekStart).maybeSingle();
+  if (error) {
+    toast("Chyba při načítání plánu: " + error.message, true);
+    return {};
+  }
+  return data ? data.plan : {};
+}
+
+async function saveWeekPlan(weekStart, plan) {
+  const { error } = await db.from("week_plans")
+    .upsert({ week_start: weekStart, plan, user_id: user.id, updated_at: new Date().toISOString() });
+  if (error) toast("Chyba při ukládání plánu: " + error.message, true);
+  return !error;
+}

@@ -19,7 +19,8 @@
       <div class="logo">🥟</div>
       <span class="nav-icon active" title="Domů">⌂</span>
       <span class="nav-icon" id="nav-fav" title="Oblíbené">♡</span>
-      <span class="nav-icon" title="Týdenní plán (brzy)">▦</span>
+      <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
+      <span class="nav-icon" id="nav-plan" title="Týdenní plán">▦</span>
     </nav>
 
     <!-- Middle: header, filters and the main suggestion. -->
@@ -42,6 +43,9 @@
         <button class="day-tab" data-course="snack">🍎 Svačina</button>
         <button class="day-tab" data-course="dinner">🌙 Večeře</button>
       </nav>
+
+      <!-- Today's progress against my daily goal (only when signed in). -->
+      <section class="progress" id="progress" hidden></section>
 
       <!-- Category pills: one is active at a time. data-filter says what it keeps. -->
       <div class="pills" id="pills">
@@ -77,6 +81,7 @@
           <strong id="soup-name"></strong>
           <span class="soup-kcal" id="soup-kcal"></span>
         </div>
+        <button class="round" id="soup-eat" title="Snědl jsem">✓</button>
         <button class="round" id="soup-next" title="Jiná polévka">↻</button>
       </section>
 
@@ -84,7 +89,6 @@
       <section class="hero">
         <div class="hero-number" id="hero-number">01.</div>
         <button class="heart" id="hero-heart" title="Přidat do oblíbených">♡</button>
-        <div class="hero-bg">Dobrou chuť</div>
         <div class="hero-row">
           <span class="badge" id="hero-time"></span>
           <div class="plate" id="hero-plate"></div>
@@ -92,8 +96,10 @@
         </div>
         <h2 id="hero-name"></h2>
         <div class="nutrition" id="hero-nutrition"></div>
+        <div class="goal-share" id="hero-share"></div>
         <div class="hero-buttons">
           <button class="ghost big" id="open-recipe">📖 Recept</button>
+          <button class="ghost big" id="eat-main">✓ Snědl jsem</button>
           <button class="cta" id="suggest">Navrhni jiný</button>
         </div>
       </section>
@@ -103,6 +109,8 @@
     <aside class="side">
       <h3>Další nápady</h3>
       <div id="side-list"></div>
+      <button class="ghost add-meal" id="open-plan">📅 Týdenní plán</button>
+      <button class="ghost add-meal" id="add-meal">＋ Přidat vlastní jídlo</button>
       <p class="credits">Fotky: <a href="https://unsplash.com/?utm_source=lunch_coach&amp;utm_medium=referral" target="_blank">Unsplash</a>
         a <a href="https://www.wikipedia.org" target="_blank">Wikipedie</a></p>
     </aside>
@@ -116,7 +124,44 @@
   <dialog id="recipe" class="recipe">
     <div id="recipe-body"></div>
     <div class="login-buttons">
+      <button type="button" class="ghost" id="recipe-edit">✏️ Upravit</button>
+      <button type="button" class="ghost" id="recipe-eat">✓ Snědl jsem</button>
       <button type="button" class="cta" id="recipe-close" autofocus>Zavřít</button>
+    </div>
+  </dialog>
+
+  <!-- Add your own meal or change a recipe. editor.js fills it in. -->
+  <dialog id="editor" class="recipe">
+    <div id="editor-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="ghost danger" id="editor-remove" hidden></button>
+      <button type="button" class="ghost" id="editor-close">Zavřít</button>
+      <button type="button" class="cta" id="editor-save">Uložit</button>
+    </div>
+  </dialog>
+
+  <!-- Weekly plan. plan.js fills it in. -->
+  <dialog id="week" class="recipe week">
+    <div id="week-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="week-close">Zavřít</button>
+    </div>
+  </dialog>
+
+  <!-- Profile and daily goal. -->
+  <dialog id="profile" class="recipe">
+    <div id="profile-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="ghost" id="profile-close">Zavřít</button>
+      <button type="button" class="cta" id="profile-save">Uložit</button>
+    </div>
+  </dialog>
+
+  <!-- What I ate today. -->
+  <dialog id="today">
+    <div id="today-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="today-close" autofocus>Zavřít</button>
     </div>
   </dialog>
 
@@ -141,6 +186,9 @@
   <!-- Load the meal list first, then the logic that uses it. -->
   <script src="meals.js"></script>
   <script src="photos.js"></script>
+  <script src="goals.js"></script>
+  <script src="editor.js"></script>
+  <script src="plan.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
