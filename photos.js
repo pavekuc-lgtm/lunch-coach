@@ -3,11 +3,11 @@
 // Order of preference:
 //   1. your own photo: the newest family photo from the database,
 //      or meal.image in meals.js
-//   2. a free photo from Pexels (meal.pexels, e.g. "lasagna")
+//   2. a free photo from Unsplash (meal.photoQuery, e.g. "lasagna")
 //   3. a photo borrowed from Wikipedia (meal.wiki, e.g. "en:Goulash")
 //   4. the emoji, if there's no photo or it fails to load
 //
-// Photos found on Pexels or Wikipedia are remembered in the browser (localStorage),
+// Photos found on Unsplash or Wikipedia are remembered in the browser (localStorage),
 // so each one is looked up only once. Failures are NOT remembered,
 // so the app tries again next time.
 
@@ -38,7 +38,7 @@ function setFamilyPhotos(rows) {
 async function findPhoto(meal) {
   if (familyPhotos[meal.name]) return familyPhotos[meal.name].url;
   if (meal.image) return meal.image;
-  return (await fromPexels(meal)) || (await fromWikipedia(meal));
+  return (await fromPhotoService(meal)) || (await fromWikipedia(meal));
 }
 
 // Look something up once and remember a good answer in the browser.
@@ -57,11 +57,11 @@ async function cached(key, lookUp) {
   return photo;
 }
 
-// Pexels: asks our own Netlify function, which holds the secret key.
-function fromPexels(meal) {
-  if (!meal.pexels) return null;
-  return cached("pexels:" + meal.pexels, async () => {
-    const answer = await fetch("/.netlify/functions/food-photo?q=" + encodeURIComponent(meal.pexels));
+// Unsplash: asks our own Netlify function, which holds the secret key.
+function fromPhotoService(meal) {
+  if (!meal.photoQuery) return null;
+  return cached("photo:" + meal.photoQuery, async () => {
+    const answer = await fetch("/.netlify/functions/food-photo?q=" + encodeURIComponent(meal.photoQuery));
     if (!answer.ok) return null;
     const data = await answer.json();
     return data.url;
