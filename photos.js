@@ -1,7 +1,8 @@
 // photos.js — finds a photo for each meal.
 //
 // Order of preference:
-//   1. your own photo (meal.image in meals.js)
+//   1. your own photo: the newest family photo from the database,
+//      or meal.image in meals.js
 //   2. a photo borrowed from Wikipedia (meal.wiki, e.g. "en:Goulash")
 //   3. the emoji, if there's no photo or it fails to load
 //
@@ -10,7 +11,24 @@
 
 const photoCache = JSON.parse(localStorage.getItem("photoCache") || "{}");
 
+// Family photos from the database: meal name -> newest photo row.
+// app.js fills this in after sign-in.
+let familyPhotos = {};
+
+function setFamilyPhotos(rows) {
+  familyPhotos = {};
+  for (const row of rows) {            // rows come newest first
+    if (!familyPhotos[row.meal_name]) familyPhotos[row.meal_name] = row;
+  }
+  // Redraw every plate on the page with the new photos.
+  document.querySelectorAll(".plate[data-meal]").forEach(plate => {
+    const meal = MEALS.find(m => m.name === plate.dataset.meal);
+    if (meal) fillPlate(plate, meal);
+  });
+}
+
 async function findPhoto(meal) {
+  if (familyPhotos[meal.name]) return familyPhotos[meal.name].url;
   if (meal.image) return meal.image;
   if (!meal.wiki) return null;
   if (meal.wiki in photoCache) return photoCache[meal.wiki];

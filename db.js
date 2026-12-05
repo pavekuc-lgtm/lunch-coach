@@ -65,3 +65,68 @@ async function removeFavorite(mealName, userId) {
   if (error) toast("Chyba při odebírání: " + error.message, true);
   return !error;
 }
+
+// ---------- Meal photos ----------
+
+// Load all family photos: a list of { id, user_id, meal_name, url }, newest first.
+async function loadMealPhotos() {
+  if (!db) return [];
+  const { data, error } = await db.from("meal_photos")
+    .select("id, user_id, meal_name, url")
+    .order("created_at", { ascending: false });
+  if (error) {
+    toast("Chyba při načítání fotek: " + error.message, true);
+    return [];
+  }
+  return data;
+}
+
+// Shrink a phone photo (often 4000 px, several MB) to at most 1200 px wide JPEG.
+// Smaller files upload faster and use less of the free storage.
+function shrinkImage(file, maxSize = 1200) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(resolve, "image/jpeg", 0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => reject(new Error("Soubor není obrázek."));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// Upload a photo file to the meal-photos bucket and remember it for the meal.
+async function uploadMealPhoto(mealName, file) {
+  const blob = await shrinkImage(file);
+  // A unique file name, e.g. "1733400000000-ab12cd.jpg"
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const { error } = await db.storage.from("meal-photos")
+    .upload(path, blob, { contentType: "image/jpeg" });
+  if (error) {
+    toast("Chyba při nahrávání fotky: " + error.message, true);
+    return false;
+  }
+  const url = db.storage.from("meal-photos").getPublicUrl(path).data.publicUrl;
+  return saveMealPhotoUrl(mealName, url);
+}
+
+// Remember a photo link (from our bucket or from the internet) for a meal.
+async function saveMealPhotoUrl(mealName, url) {
+  const { error } = await db.from("meal_photos").insert({ meal_name: mealName, url });
+  if (error) {
+    toast("Chyba při ukládání fotky: " + error.message, true);
+    return false;
+  }
+  return true;
+}
+
+async function removeMealPhoto(id) {
+  const { error } = await db.from("meal_photos").delete().eq("id", id);
+  if (error) toast("Chyba při odebírání fotky: " + error.message, true);
+  return !error;
+}
