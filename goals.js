@@ -4,6 +4,7 @@
 
 let profile = null;   // my profile row from the database (or null)
 let todayLog = [];    // what I ate today: rows from meal_log
+let monthLog = [];    // what I ate in the last 30 days (today included)
 
 const ACTIVITY = {
   low:      { label: "Skoro žádný pohyb (kancelář)", factor: 1.2 },
@@ -83,34 +84,48 @@ function renderProgress() {
   const box = document.getElementById("progress");
   if (!user) { box.hidden = true; return; }
   box.hidden = false;
-  if (!hasGoal()) {
-    box.innerHTML = `<p>🎯 Nastav si denní cíl a uvidíš, jak ho během dne plníš.</p>
-                     <button class="ghost" id="progress-setup">Nastavit cíl</button>`;
-    document.getElementById("progress-setup").addEventListener("click", openProfile);
-    return;
-  }
-  box.innerHTML = `<div class="progress-head"><strong>Dnes</strong>
-                     <button class="link" id="progress-list">Co jsem snědl (${todayLog.length})</button></div>
-                   <div class="bars">${progressBars(sumValues(todayLog))}</div>`;
+  const links = `<div class="progress-links">
+      <button class="link" id="progress-scan">📷 Skenovat výrobek</button>
+      <button class="link" id="progress-stats">📊 Graf</button>
+      <button class="link" id="progress-list">Co jsem snědl (${todayLog.length})</button></div>`;
+  box.innerHTML = hasGoal()
+    ? `<div class="progress-head"><strong>Dnes</strong>${links}</div>
+       <div class="bars">${progressBars(sumValues(todayLog))}</div>`
+    : `<div class="progress-head"><p>🎯 Nastav si denní cíl a uvidíš, jak ho během dne plníš.</p>${links}</div>
+       <button class="ghost" id="progress-setup">Nastavit cíl</button>`;
+  if (!hasGoal()) document.getElementById("progress-setup").addEventListener("click", openProfile);
   document.getElementById("progress-list").addEventListener("click", openTodayLog);
+  document.getElementById("progress-stats").addEventListener("click", openStats);
+  document.getElementById("progress-scan").addEventListener("click", openScanner);
 }
 
 async function refreshGoals() {
   profile = user ? await loadProfile() : null;
-  todayLog = user ? await loadMealLog(todayString()) : [];
+  await reloadLog();
+}
+
+// Load the last 30 days from the database; today's rows are a part of them.
+async function reloadLog() {
+  const from = new Date();
+  from.setDate(from.getDate() - 29);
+  monthLog = user ? await loadMealLog(todayString(from), todayString()) : [];
+  todayLog = monthLog.filter(row => row.eaten_on === todayString());
   renderProgress();
+  updateEatButton();   // app.js: the green tick on "Snědl jsem"
 }
 
 // "I ate this": save the meal's values to my log for today.
-async function eatMeal(meal) {
-  if (!meal) return;
-  if (!user) { document.getElementById("login").showModal(); return; }
-  if (await logMeal(meal)) {
-    todayLog = await loadMealLog(todayString());
-    renderProgress();
-    toast(`✓ ${meal.name} zapsáno`);
-    afterEating(meal);   // app.js: move on to the next meal of the day
-  }
+// `advance` = move on to the next part of the day afterwards (not for scanned products).
+async function eatMeal(meal, advance = true) {
+  if (!meal) return false;
+  if (!user) { document.getElementById("login").showModal(); return false; }
+  // The afternoon snack is saved as "snack2", so the chart can tell the two snacks apart.
+  const course = meal.course === "snack" && dayStep === 3 ? "snack2" : meal.course;
+  if (!(await logMeal(meal, course))) return false;
+  await reloadLog();
+  toast(`✓ ${meal.name} zapsáno`);
+  if (advance) afterEating(meal);   // app.js: move on to the next meal of the day
+  return true;
 }
 
 // ---------- Suggesting meals that fit what's left of my goal ----------
@@ -182,14 +197,64 @@ function openTodayLog() {
   dialog.querySelectorAll("button[data-id]").forEach(button => {
     button.addEventListener("click", async () => {
       if (await removeLogEntry(button.dataset.id)) {
-        todayLog = await loadMealLog(todayString());
-        renderProgress();
+        await reloadLog();
         openTodayLog();
       }
     });
   });
   if (!dialog.open) dialog.showModal();
 }
+
+// ---------- Chart: how my calories spread over the day ----------
+
+const DAY_PARTS = ["Snídaně", "Ranní svačina", "Oběd", "Odpolední svačina", "Večeře"];
+
+// Which of the 5 parts of the day a log row belongs to.
+function partOfDay(row) {
+  switch (row.course) {
+    case "breakfast": return 0;
+    case "snack2":    return 3;
+    case "dinner":    return 4;
+    case "snack":     // older rows don't say which snack: decide by the time it was saved
+      return row.created_at && new Date(row.created_at).getHours() >= 13 ? 3 : 1;
+    default:          return 2;   // soup and main dish = lunch
+  }
+}
+
+function openStats() {
+  // Average over the days when I wrote down at least one meal.
+  const days = new Set(monthLog.map(row => row.eaten_on)).size;
+  const totals = [0, 0, 0, 0, 0];
+  for (const row of monthLog) totals[partOfDay(row)] += Number(row.kcal);
+  const average = totals.map(total => (days ? total / days : 0));
+  const sum = average.reduce((a, b) => a + b, 0);
+  // The recommended split of my goal (the same one the suggestions use).
+  const targets = hasGoal() ? DAY_SLOTS.map(slot => slot.share * profile.kcal) : null;
+  const top = Math.max(...average, ...(targets || []), 1);
+
+  const columns = average.map((kcal, i) => {
+    const share = sum ? Math.round(100 * kcal / sum) : 0;
+    const tip = `${DAY_PARTS[i]}: průměrně ${Math.round(kcal)} kcal (${share} % dne)` +
+                (targets ? `, doporučeno asi ${Math.round(targets[i])} kcal` : "");
+    return `<div class="day-col" title="${tip}">
+      <div class="col" style="height:${(92 * kcal / top).toFixed(1)}%"></div>
+      ${targets ? `<div class="target" style="bottom:${(92 * targets[i] / top).toFixed(1)}%"></div>` : ""}
+    </div>`;
+  }).join("");
+
+  document.getElementById("stats-body").innerHTML = `
+    <h3>Kalorie během dne</h3>
+    <p class="recipe-note">${days
+      ? `Průměr za posledních 30 dní (${days} ${days === 1 ? "den" : days < 5 ? "dny" : "dní"} se záznamem), v kcal. Celkem ${Math.round(sum)} kcal za den.`
+      : "Zatím tu nic není. Klikej na „Snědl jsem“ a graf se začne plnit."}</p>
+    <div class="day-chart">${columns}</div>
+    <div class="day-axis">${DAY_PARTS.map((name, i) =>
+      `<span>${name}<b>${Math.round(average[i])}</b><small>${sum ? Math.round(100 * average[i] / sum) : 0} %</small></span>`).join("")}</div>
+    <div class="chart-legend"><span><i></i>průměrně snědeno</span>
+      ${targets ? `<span><i class="dash"></i>doporučený podíl z cíle ${profile.kcal} kcal</span>` : ""}</div>`;
+  document.getElementById("stats").showModal();
+}
+document.getElementById("stats-close").addEventListener("click", () => document.getElementById("stats").close());
 
 // ---------- Profile window ----------
 

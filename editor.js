@@ -34,7 +34,9 @@ async function refreshCustomMeals() {
 const editorDialog = document.getElementById("editor");
 const COURSES = { breakfast: "🌅 Snídaně", soup: "🥣 Polévka", main: "🍲 Oběd (teplé jídlo)", snack: "🍎 Svačina", dinner: "🌙 Večeře" };
 const ALLERGENS = { gluten: "lepek", dairy: "mléko", egg: "vejce", nuts: "ořechy", fish: "ryby" };
-const TAGS = { vegetarian: "vegetariánské", kids: "pro děti" };
+const TAGS = { vegetarian: "vegetariánské" };
+const CUISINES = { cz: "🇨🇿 Česká", eu: "🇪🇺 Evropská", it: "🇮🇹 Italská", es: "🇪🇸 Španělská", fr: "🇫🇷 Francouzská",
+                   gr: "🇬🇷 Řecká", us: "🇺🇸 Americká", in: "🇮🇳 Indická", as: "🥢 Asijská" };
 
 let editing = null;   // the meal being changed (null = a brand new meal)
 
@@ -93,7 +95,7 @@ function openEditor(meal = null, course = null) {
     <div class="form-grid">
       <label class="wide">Název <input id="ed-name" required></label>
       <label>Chod <select id="ed-course">${selectOptions(COURSES, start.course)}</select></label>
-      <label>Kuchyně <select id="ed-cuisine">${selectOptions({ cz: "Česká", eu: "Evropská" }, start.cuisine)}</select></label>
+      <label>Kuchyně <select id="ed-cuisine">${selectOptions(CUISINES, start.cuisine)}</select></label>
       <label>Příprava (minut) <input id="ed-minutes" type="number" min="1" max="600"></label>
       <label>Ikona (emoji) <input id="ed-emoji" maxlength="4"></label>
     </div>

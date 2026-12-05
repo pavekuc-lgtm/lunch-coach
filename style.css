@@ -1,5 +1,13 @@
 /* style.css — how the page looks: colours, spacing, fonts. */
 
+/* Flag emoji (🇨🇿 🇮🇹 …) don't show on Windows; this small font adds them. */
+@font-face {
+  font-family: "Twemoji Country Flags";
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+  src: url("vendor/TwemojiCountryFlags.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* Colours in one place, so they're easy to change later. */
 :root {
   --bg: #121212;
@@ -15,7 +23,7 @@
 
 body {
   margin: 0;
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: "Twemoji Country Flags", "Outfit", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
@@ -98,17 +106,9 @@ h1 .light { font-weight: 300; color: var(--muted); }
 .pill:hover { color: var(--text); }
 .pill.active { background: var(--panel-light); color: var(--text); font-weight: 600; }
 
-/* Time and allergen options */
-.options {
-  display: flex; flex-wrap: wrap; align-items: center;
-  gap: 8px; margin-top: 14px;
-  color: var(--muted); font-size: 0.9rem;
-}
-.options select {
-  background: var(--panel); color: var(--text);
-  border: 1px solid #333; border-radius: 20px;
-  padding: 7px 12px; font-family: inherit;
-}
+.pill-select { appearance: none; font-family: inherit; cursor: pointer; padding-right: 14px; }
+.pill-select option { background: var(--panel); color: var(--text); }
+
 .options-label { margin-left: 8px; }
 .chip {
   border: 1px solid #333; border-radius: 20px;
@@ -120,11 +120,15 @@ h1 .light { font-weight: 300; color: var(--muted); }
 /* ---------- The main suggestion ---------- */
 .hero { position: relative; text-align: center; margin-top: 24px; }
 
-.hero-number {
-  position: absolute; left: 0; top: 0;
-  font-size: 2.4rem; color: #333; font-weight: 600;
+.hero-row { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.hero-badges { display: flex; justify-content: center; gap: 18px; margin-top: 14px; min-height: 1.2em; }
+.arrow {
+  width: 60px; height: 60px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid #555; background: var(--panel);
+  color: var(--text); font-size: 2.4rem; line-height: 1; padding-bottom: 6px;
 }
-.hero-row { display: flex; align-items: flex-end; justify-content: center; gap: 28px; }
+.arrow:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.arrow:disabled { opacity: 0.25; cursor: default; }
 
 .plate {
   width: 240px; height: 240px;
@@ -149,6 +153,15 @@ h1 .light { font-weight: 300; color: var(--muted); }
   padding: 14px 38px; font-size: 1.05rem; font-weight: 600;
 }
 .cta:hover { background: var(--accent-dark); }
+
+/* "Snědl jsem": an outline first, filled green once the meal is eaten today. */
+.eat {
+  background: transparent; color: var(--accent);
+  border: 2px solid var(--accent); border-radius: 30px;
+  padding: 12px 36px; font-size: 1.05rem; font-weight: 600;
+}
+.eat:hover { background: rgba(255, 255, 255, 0.05); }
+.eat.done { background: var(--accent); color: #111; }
 
 /* A small fade-in each time the meal changes. */
 .pop { animation: pop 0.35s ease; }
@@ -360,8 +373,55 @@ dialog.week { width: min(1100px, 96vw); }
 .bars.mini .bar-label { font-size: 0.7rem; }
 .bars.mini .bar-track { height: 5px; }
 
+/* Favourites list */
+.fav-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.fav-list[hidden] { display: none; }
+.fav-row {
+  display: flex; align-items: center; gap: 16px; width: 100%; text-align: left;
+  background: var(--panel); border: none; border-radius: 20px; padding: 12px 16px; color: var(--text);
+}
+.fav-row:hover { background: var(--panel-light); }
+.fav-row .plate { width: 72px; height: 72px; font-size: 2.2rem; border-width: 3px; box-shadow: none; flex-shrink: 0; }
+.fav-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fav-text strong { font-size: 1.05rem; }
+.fav-text span { color: var(--muted); font-size: 0.85rem; }
+.fav-eaten { text-align: right; flex-shrink: 0; color: var(--muted); font-size: 0.8rem; }
+.fav-eaten b { display: block; font-size: 1.4rem; color: var(--accent); }
+.fav-eaten.none b { color: var(--muted); }
+
+/* Links in the "Dnes" card */
+.progress-links { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Chart: calories through the day */
+.day-chart { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: end; height: 220px; margin: 18px 0 6px; }
+.day-col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.day-col .col { width: 62%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
+.day-col:hover .col { background: var(--accent-dark); }
+.day-col .target { position: absolute; left: 8%; right: 8%; border-top: 2px dashed var(--text); opacity: 0.7; }
+.day-axis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; border-top: 1px solid #333; padding-top: 8px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+.day-axis span { display: flex; flex-direction: column; gap: 2px; }
+.day-axis b { color: var(--text); font-size: 1rem; }
+.chart-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
+.chart-legend i { display: inline-block; width: 14px; height: 10px; background: var(--accent); border-radius: 2px; margin-right: 6px; }
+.chart-legend i.dash { background: none; border-top: 2px dashed var(--text); height: 0; vertical-align: middle; }
+
+dialog a { color: var(--accent); }
+
+/* Barcode scanner */
+#scan-reader[hidden] { display: none; }
+#scan-reader { width: 100%; max-width: 420px; margin: 0 auto 12px; border-radius: 16px; overflow: hidden; background: #000; min-height: 120px; }
+.scan-product { display: flex; gap: 14px; align-items: center; background: var(--bg); border-radius: 16px; padding: 12px; margin: 12px 0; }
+.scan-product img { width: 72px; height: 72px; object-fit: contain; border-radius: 10px; background: #fff; flex-shrink: 0; }
+.scan-product span { color: var(--muted); font-size: 0.85rem; display: block; }
+
 /* ---------- Phones and small screens ---------- */
 @media (max-width: 800px) {
+  .arrow { width: 48px; height: 48px; font-size: 2rem; padding-bottom: 5px; }
+  .hero-row { gap: 10px; }
+  .fav-row .plate { width: 56px; height: 56px; font-size: 1.7rem; }
+  .fav-row { gap: 12px; padding: 10px 12px; }
+  .day-chart { gap: 4px; height: 190px; }
+  .day-axis { gap: 4px; font-size: 0.68rem; }
   dialog.week { padding: 18px 12px; }
   .slot, .slot:not(:has(.open)) { grid-template-columns: 26px minmax(0, 1fr) auto auto; }
   .slot:not(:has(.open)) { grid-template-columns: 26px minmax(0, 1fr) auto; }
@@ -373,22 +433,21 @@ dialog.week { width: min(1100px, 96vw); }
   .main { padding: 20px 16px; }
   .header { gap: 16px; }
   h1 { font-size: 1.8rem; }
-  .hero-number { display: none; }
   .heart { width: 44px; height: 44px; font-size: 1.3rem; }
   .account .ghost { padding: 6px 10px; font-size: 0.8rem; }
   .brand { font-size: 1.5rem; }
   .brand img { width: 36px; height: 36px; }
   .avatar { width: 38px; height: 38px; }
-  .day-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
+  .day-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 16px; }
   .bars { grid-template-columns: repeat(2, 1fr); }
   .form-grid.four { grid-template-columns: repeat(2, 1fr); }
-  .day-tab { padding: 9px 2px; font-size: 0.78rem; }
-  .hero-buttons .cta, .hero-buttons .ghost.big { padding: 12px 20px; font-size: 0.95rem; }
+  .day-tab { padding: 7px 2px; font-size: 0.7rem; line-height: 1.2; }
+  .day-tab span { display: block; font-size: 1rem; }
+  .hero-buttons .eat, .hero-buttons .ghost.big { padding: 12px 20px; font-size: 0.95rem; }
   .nutrition { font-size: 0.8rem; }
   .recipe-top .plate { width: 80px; height: 80px; font-size: 2.4rem; }
   .recipe-top h2 { font-size: 1.25rem; }
   .plate { width: 190px; height: 190px; font-size: 5.5rem; }
-  .hero-row { gap: 8px; }
   .badge { font-size: 0.8rem; }
   .hero h2 { font-size: 1.6rem; }
   .side { padding: 16px; }

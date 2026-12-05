@@ -5,8 +5,9 @@
 //   course     – part of the day: "breakfast", "soup", "main" (warm lunch),
 //                "snack" or "dinner" (cold)
 //   minutes    – roughly how long it takes to make
-//   cuisine    – "cz" (Czech) or "eu" (other European)
-//   tags       – extra labels we can filter on: "vegetarian", "kids"
+//   cuisine    – "cz" Czech, "eu" other European, "it" Italian, "es" Spanish, "fr" French,
+//                "gr" Greek, "us" American, "in" Indian, "as" Asian
+//   tags       – extra labels: "vegetarian" (we filter on it), "kids"
 //   allergens  – things in the meal someone might need to avoid
 //   emoji      – shown when there's no photo
 //   image      – your own photo, e.g. "images/svickova.jpg" (leave "" for none)
@@ -117,7 +118,7 @@ const MEALS = [
       ingredients: ["300 g hovězí plece", "3 cibule", "4 brambory", "2 lžíce sladké papriky", "1 lžíce rajčatového protlaku", "kmín, majoránka, česnek, sůl, olej"],
       steps: ["Na oleji osmahni nadrobno nakrájenou cibuli dozlatova.", "Přidej maso na kostičky, opeč, zasyp paprikou a přidej protlak.", "Zalij 1,5 l vody a vař 45 minut.", "Přidej brambory na kostky a vař dalších 20 minut. Dochuť česnekem, majoránkou a solí."] } },
 
-  { name: "Minestrone", course: "soup", minutes: 40, cuisine: "eu", tags: ["vegetarian"], allergens: ["gluten"],
+  { name: "Minestrone", course: "soup", minutes: 40, cuisine: "it", tags: ["vegetarian"], allergens: ["gluten"],
     emoji: "🥕", image: "", wiki: "en:Minestrone", photoQuery: "minestrone soup", nutrition: { kcal: 230, protein: 9, carbs: 35, fat: 6 },
     recipe: {
       ingredients: ["1 cibule, 2 mrkve, 1 cuketa, 2 řapíky celeru", "400 g rajčat z konzervy", "1 konzerva bílých fazolí", "80 g drobných těstovin", "1,2 l zeleninového vývaru", "olivový olej, bazalka, parmazán"],
@@ -209,13 +210,13 @@ const MEALS = [
       ingredients: ["400 g fleků (čtverečkových těstovin)", "300 g šunky", "1 cibule", "3 vejce", "200 ml mléka", "máslo, sůl, pepř, sterilované okurky"],
       steps: ["Těstoviny uvař a sceď.", "Na másle osmahni cibuli, smíchej s těstovinami a nakrájenou šunkou.", "Dej do vymazaného pekáčku a zalij vejci rozšlehanými s mlékem a solí.", "Peč na 180 °C asi 25 minut dozlatova. Podávej s okurkou."] } },
 
-  { name: "Špagety carbonara", course: "main", minutes: 20, cuisine: "eu", tags: ["kids"], allergens: ["gluten", "egg", "dairy"],
+  { name: "Špagety carbonara", course: "main", minutes: 20, cuisine: "it", tags: ["kids"], allergens: ["gluten", "egg", "dairy"],
     emoji: "🍝", image: "", wiki: "en:Carbonara", photoQuery: "spaghetti carbonara", nutrition: { kcal: 700, protein: 28, carbs: 80, fat: 28 },
     recipe: {
       ingredients: ["400 g špaget", "150 g slaniny nebo guanciale", "3 vejce + 1 žloutek", "80 g parmazánu nebo pecorina", "černý pepř, sůl"],
       steps: ["Špagety uvař v osolené vodě al dente, schovej hrnek vody z těstovin.", "Slaninu nakrájej a opeč dokřupava.", "Vejce rozšlehej se sýrem a pepřem.", "Stáhni pánev z ohně, přidej špagety, vejce a trochu vody z těstovin a rychle míchej do krémova. Vejce nesmí srazit."] } },
 
-  { name: "Rizoto s houbami", course: "main", minutes: 35, cuisine: "eu", tags: ["vegetarian"], allergens: ["dairy"],
+  { name: "Rizoto s houbami", course: "main", minutes: 35, cuisine: "it", tags: ["vegetarian"], allergens: ["dairy"],
     emoji: "🍚", image: "", wiki: "en:Risotto", photoQuery: "mushroom risotto", nutrition: { kcal: 550, protein: 14, carbs: 80, fat: 18 },
     recipe: {
       ingredients: ["300 g rýže arborio", "300 g žampionů", "1 cibule", "1,2 l horkého zeleninového vývaru", "50 g másla, 60 g parmazánu", "sůl, pepř, petrželka"],
@@ -227,19 +228,19 @@ const MEALS = [
       ingredients: ["4 filety lososa", "800 g brambor", "1 brokolice", "citron, olivový olej", "sůl, pepř, kopr"],
       steps: ["Brambory uvař v osolené vodě.", "Lososa osol, opepři a peč kůží dolů na pánvi 4 minuty, otoč a dopeč 2 minuty.", "Brokolici uvař v páře nebo vodě 4 minuty.", "Podávej s citronem a koprem."] } },
 
-  { name: "Lasagne", course: "main", minutes: 75, cuisine: "eu", tags: ["kids"], allergens: ["gluten", "dairy", "egg"],
+  { name: "Lasagne", course: "main", minutes: 75, cuisine: "it", tags: ["kids"], allergens: ["gluten", "dairy", "egg"],
     emoji: "🍝", image: "", wiki: "en:Lasagne", photoQuery: "lasagna", nutrition: { kcal: 680, protein: 34, carbs: 55, fat: 34 },
     recipe: {
       ingredients: ["250 g lasagní", "500 g mletého masa", "700 g rajčatové passaty", "1 cibule, 2 stroužky česneku", "bešamel: 50 g másla, 50 g mouky, 600 ml mléka", "150 g mozzarelly nebo parmazánu"],
       steps: ["Osmahni cibuli, česnek a maso, přidej passatu a vař 20 minut.", "Bešamel: na másle osmahni mouku, zalij mlékem a za stálého míchání vař do zhoustnutí.", "Do pekáčku vrstvi omáčku, pláty, bešamel. Navrch dej sýr.", "Peč na 180 °C asi 40 minut."] } },
 
-  { name: "Španělská tortilla (bramborová omeleta)", course: "main", minutes: 30, cuisine: "eu", tags: ["vegetarian", "kids"], allergens: ["egg"],
+  { name: "Španělská tortilla (bramborová omeleta)", course: "main", minutes: 30, cuisine: "es", tags: ["vegetarian", "kids"], allergens: ["egg"],
     emoji: "🍳", image: "", wiki: "en:Spanish omelette", photoQuery: "spanish tortilla", nutrition: { kcal: 450, protein: 18, carbs: 35, fat: 26 },
     recipe: {
       ingredients: ["600 g brambor", "1 cibule", "6 vajec", "olivový olej", "sůl", "zeleninový salát"],
       steps: ["Brambory a cibuli nakrájej na tenké plátky a pomalu je duš na oleji 15 minut doměkka.", "Vejce rozšlehej se solí a smíchej s brambory.", "Vlij na pánev a peč na mírném ohni 6 minut.", "Pomocí talíře obrať a dopeč z druhé strany. Podávej se salátem."] } },
 
-  { name: "Francouzská quiche se špenátem", course: "main", minutes: 50, cuisine: "eu", tags: ["vegetarian"], allergens: ["gluten", "egg", "dairy"],
+  { name: "Francouzská quiche se špenátem", course: "main", minutes: 50, cuisine: "fr", tags: ["vegetarian"], allergens: ["gluten", "egg", "dairy"],
     emoji: "🥧", image: "", wiki: "en:Quiche", photoQuery: "spinach quiche", nutrition: { kcal: 520, protein: 18, carbs: 32, fat: 36 },
     recipe: {
       ingredients: ["1 balení listového nebo křehkého těsta", "300 g špenátu", "3 vejce", "200 ml smetany", "100 g sýra (gouda nebo feta)", "česnek, sůl, muškátový oříšek"],
@@ -277,7 +278,7 @@ const MEALS = [
       ingredients: ["500 g měkkého tvarohu", "4 lžíce bílého jogurtu", "2 lžíce medu", "2 hrnky ovoce"],
       steps: ["Tvaroh vyšlehej s jogurtem a medem do krému.", "Ovoce omyj a nakrájej.", "Nandej do misek a navrch dej ovoce."] } },
 
-  { name: "Jablko s arašídovým máslem", course: "snack", minutes: 5, cuisine: "eu", tags: ["vegetarian", "kids"], allergens: ["nuts"],
+  { name: "Jablko s arašídovým máslem", course: "snack", minutes: 5, cuisine: "us", tags: ["vegetarian", "kids"], allergens: ["nuts"],
     emoji: "🍎", image: "", wiki: "en:Peanut butter", photoQuery: "apple slices peanut butter", nutrition: { kcal: 250, protein: 7, carbs: 25, fat: 15 },
     recipe: {
       ingredients: ["4 jablka", "4 lžíce arašídového másla", "hrst ovesných vloček nebo rozinek"],
@@ -303,13 +304,13 @@ const MEALS = [
       ingredients: ["1 kg brambor uvařených ve slupce (den předem)", "3 sterilované okurky, 1 cibule, 1 mrkev", "3 vejce natvrdo", "4 lžíce majonézy, 2 lžíce hořčice", "4 řízky (už usmažené, vychladlé)", "sůl, pepř, nálev z okurek"],
       steps: ["Brambory oloupej a nakrájej na kostičky.", "Přidej nakrájené okurky, cibuli, uvařenou mrkev a vejce.", "Vmíchej majonézu, hořčici, trochu nálevu, sůl a pepř.", "Nech v lednici odležet. Podávej se studeným řízkem."] } },
 
-  { name: "Řecký salát s pitou", course: "dinner", minutes: 10, cuisine: "eu", tags: ["vegetarian"], allergens: ["gluten", "dairy"],
+  { name: "Řecký salát s pitou", course: "dinner", minutes: 10, cuisine: "gr", tags: ["vegetarian"], allergens: ["gluten", "dairy"],
     emoji: "🥗", image: "", wiki: "en:Greek salad", photoQuery: "greek salad", nutrition: { kcal: 420, protein: 13, carbs: 35, fat: 26 },
     recipe: {
       ingredients: ["4 rajčata", "1 okurka", "1 červená cibule, 1 paprika", "200 g fety", "olivy, olivový olej, oregano", "4 pity"],
       steps: ["Zeleninu nakrájej na větší kousky.", "Přidej olivy a fetu.", "Zakápni olivovým olejem a posyp oregánem.", "Podávej s pitou."] } },
 
-  { name: "Těstovinový salát s tuňákem", course: "dinner", minutes: 15, cuisine: "eu", tags: [], allergens: ["gluten", "fish"],
+  { name: "Těstovinový salát s tuňákem", course: "dinner", minutes: 15, cuisine: "it", tags: [], allergens: ["gluten", "fish"],
     emoji: "🐟", image: "", wiki: "en:Pasta salad", photoQuery: "tuna pasta salad", nutrition: { kcal: 520, protein: 28, carbs: 60, fat: 18 },
     recipe: {
       ingredients: ["300 g těstovin (vřetena)", "2 konzervy tuňáka", "1 kukuřice z konzervy", "cherry rajčata, okurka", "3 lžíce jogurtu, 1 lžíce majonézy", "citron, sůl, pepř"],
@@ -339,9 +340,149 @@ const MEALS = [
       ingredients: ["250 g tvarohu", "50 g změklého másla", "1 malá cibule nebo pažitka", "sůl, pepř, sladká paprika", "chléb", "ředkvičky"],
       steps: ["Tvaroh utři s máslem.", "Přidej nasekanou cibuli nebo pažitku, sůl a pepř.", "Namaž na chléb a posyp paprikou.", "Podávej s ředkvičkami."] } },
 
-  { name: "Caprese s bagetou", course: "dinner", minutes: 10, cuisine: "eu", tags: ["vegetarian"], allergens: ["dairy", "gluten"],
+  { name: "Caprese s bagetou", course: "dinner", minutes: 10, cuisine: "it", tags: ["vegetarian"], allergens: ["dairy", "gluten"],
     emoji: "🍅", image: "", wiki: "en:Caprese salad", photoQuery: "caprese salad", nutrition: { kcal: 450, protein: 18, carbs: 35, fat: 26 },
     recipe: {
       ingredients: ["4 velká rajčata", "250 g mozzarelly", "čerstvá bazalka", "olivový olej, balzamico", "sůl, pepř", "bageta"],
       steps: ["Rajčata a mozzarellu nakrájej na plátky.", "Střídavě je rozlož na talíř a proklád bazalkou.", "Zakápni olejem a balzamikem, osol a opepři.", "Podávej s bagetou."] } },
+
+  // ===================== SVĚTOVÉ KUCHYNĚ (world cuisines) =====================
+
+  { name: "Americké palačinky s javorovým sirupem", course: "breakfast", minutes: 25, cuisine: "us", tags: ["vegetarian", "kids"], allergens: ["gluten", "dairy", "egg"],
+    emoji: "🥞", image: "", wiki: "en:Pancake", photoQuery: "american pancakes maple syrup", nutrition: { kcal: 480, protein: 12, carbs: 70, fat: 16 },
+    recipe: {
+      ingredients: ["250 g hladké mouky", "2 lžičky prášku do pečiva", "2 lžíce cukru", "2 vejce", "300 ml mléka", "40 g rozpuštěného másla", "javorový sirup, borůvky"],
+      steps: ["Smíchej mouku, prášek do pečiva a cukr.", "Přidej vejce, mléko a máslo a krátce promíchej.", "Na pánvi peč malé silnější palačinky z obou stran.", "Podávej se sirupem a ovocem."] } },
+
+  { name: "Hovězí burger s hranolky", course: "main", minutes: 35, cuisine: "us", tags: ["kids"], allergens: ["gluten", "dairy"],
+    emoji: "🍔", image: "", wiki: "en:Hamburger", photoQuery: "beef burger fries", nutrition: { kcal: 850, protein: 40, carbs: 75, fat: 42 },
+    recipe: {
+      ingredients: ["600 g mletého hovězího", "4 burgerové housky", "4 plátky čedaru", "rajče, salát, cibule", "kečup, hořčice", "600 g hranolek"],
+      steps: ["Z masa vytvaruj 4 placky, osol a opepři.", "Peč na rozpálené pánvi 3–4 minuty z každé strany, nakonec přilož sýr.", "Hranolky upeč v troubě dozlatova.", "Housky opeč, naplň masem, zeleninou a omáčkami."] } },
+
+  { name: "Mac and cheese", course: "main", minutes: 30, cuisine: "us", tags: ["vegetarian", "kids"], allergens: ["gluten", "dairy"],
+    emoji: "🧀", image: "", wiki: "en:Macaroni and cheese", photoQuery: "mac and cheese", nutrition: { kcal: 680, protein: 26, carbs: 72, fat: 32 },
+    recipe: {
+      ingredients: ["400 g kolínek", "50 g másla", "3 lžíce hladké mouky", "500 ml mléka", "250 g čedaru", "sůl, pepř, muškátový oříšek"],
+      steps: ["Těstoviny uvař podle návodu.", "Z másla a mouky udělej jíšku, zalij mlékem a povař do zhoustnutí.", "Vmíchej nastrouhaný sýr a dochuť.", "Smíchej s těstovinami, případně krátce zapeč."] } },
+
+  { name: "Caesar salát s kuřetem", course: "dinner", minutes: 20, cuisine: "us", tags: [], allergens: ["gluten", "dairy", "egg", "fish"],
+    emoji: "🥗", image: "", wiki: "en:Caesar salad", photoQuery: "chicken caesar salad", nutrition: { kcal: 480, protein: 34, carbs: 22, fat: 28 },
+    recipe: {
+      ingredients: ["2 římské saláty", "400 g kuřecích prsou", "80 g parmazánu", "krutony", "Caesar dresink (majonéza, ančovičky, česnek, citron)"],
+      steps: ["Kuře osol, opepři a opeč, pak nakrájej na plátky.", "Salát natrhej a promíchej s dresinkem.", "Přidej kuře, krutony a hoblinky parmazánu."] } },
+
+  { name: "Gazpacho", course: "soup", minutes: 15, cuisine: "es", tags: ["vegetarian"], allergens: ["gluten"],
+    emoji: "🍅", image: "", wiki: "en:Gazpacho", photoQuery: "gazpacho soup", nutrition: { kcal: 180, protein: 4, carbs: 18, fat: 10 },
+    recipe: {
+      ingredients: ["1 kg zralých rajčat", "1 salátová okurka", "1 červená paprika", "1 stroužek česneku", "4 lžíce olivového oleje", "2 lžíce vinného octa", "krajíc bílého chleba, sůl"],
+      steps: ["Zeleninu nakrájej nahrubo.", "Rozmixuj s chlebem, česnekem, olejem a octem dohladka.", "Osol a nech aspoň hodinu vychladit.", "Podávej studené, zakápnuté olejem."] } },
+
+  { name: "Paella s kuřetem a mořskými plody", course: "main", minutes: 60, cuisine: "es", tags: [], allergens: ["fish"],
+    emoji: "🥘", image: "", wiki: "en:Paella", photoQuery: "paella", nutrition: { kcal: 650, protein: 36, carbs: 70, fat: 22 },
+    recipe: {
+      ingredients: ["350 g rýže na paellu", "300 g kuřecích stehen", "300 g mořských plodů", "1 paprika, 1 cibule, 2 rajčata", "1 l vývaru", "šafrán, uzená paprika", "olivový olej, citron"],
+      steps: ["Na oleji opeč kuře, přidej cibuli, papriku a rajčata.", "Vsyp rýži a koření, krátce orestuj.", "Zalij vývarem a bez míchání vař 15 minut.", "Přidej mořské plody a duš dalších 5–8 minut. Podávej s citronem."] } },
+
+  { name: "Chléb s rajčaty a šunkou serrano", course: "dinner", minutes: 10, cuisine: "es", tags: [], allergens: ["gluten"],
+    emoji: "🥖", image: "", wiki: "en:Pa amb tomàquet", photoQuery: "pan con tomate jamon", nutrition: { kcal: 420, protein: 20, carbs: 40, fat: 19 },
+    recipe: {
+      ingredients: ["8 krajíců bílého chleba nebo bagety", "4 zralá rajčata", "2 stroužky česneku", "olivový olej, sůl", "150 g šunky serrano"],
+      steps: ["Chléb opeč dozlatova.", "Potři ho česnekem a rozpůleným rajčetem.", "Zakápni olejem, osol a polož šunku."] } },
+
+  { name: "Francouzská cibulačka", course: "soup", minutes: 60, cuisine: "fr", tags: ["vegetarian"], allergens: ["gluten", "dairy"],
+    emoji: "🧅", image: "", wiki: "en:French onion soup", photoQuery: "french onion soup", nutrition: { kcal: 320, protein: 13, carbs: 30, fat: 16 },
+    recipe: {
+      ingredients: ["1 kg cibule", "50 g másla", "1 lžíce hladké mouky", "1 l zeleninového vývaru", "100 ml bílého vína", "bageta", "150 g sýra gruyère nebo ementálu"],
+      steps: ["Cibuli nakrájej na proužky a na másle pomalu karamelizuj 30 minut.", "Zapraš moukou, zalij vínem a vývarem, vař 20 minut.", "Nalij do misek, navrch dej bagetu se sýrem.", "Krátce zapeč pod grilem."] } },
+
+  { name: "Ratatouille s bagetou", course: "main", minutes: 60, cuisine: "fr", tags: ["vegetarian"], allergens: ["gluten"],
+    emoji: "🍆", image: "", wiki: "en:Ratatouille", photoQuery: "ratatouille", nutrition: { kcal: 430, protein: 11, carbs: 55, fat: 18 },
+    recipe: {
+      ingredients: ["2 lilky", "2 cukety", "2 papriky", "4 rajčata", "1 cibule, 3 stroužky česneku", "olivový olej, tymián, bazalka", "bageta"],
+      steps: ["Zeleninu nakrájej na kostky.", "Na oleji osmahni cibuli a česnek, postupně přidávej zeleninu.", "Dus pod pokličkou 30–40 minut, dochuť bylinkami.", "Podávej s bagetou."] } },
+
+  { name: "Croissant s máslem a džemem", course: "breakfast", minutes: 5, cuisine: "fr", tags: ["vegetarian", "kids"], allergens: ["gluten", "dairy"],
+    emoji: "🥐", image: "", wiki: "en:Croissant", photoQuery: "croissant jam breakfast", nutrition: { kcal: 420, protein: 8, carbs: 48, fat: 22 },
+    recipe: {
+      ingredients: ["8 croissantů", "máslo", "džem", "káva nebo kakao"],
+      steps: ["Croissanty krátce nahřej v troubě.", "Podávej s máslem a džemem."] } },
+
+  { name: "Salát Niçoise", course: "dinner", minutes: 25, cuisine: "fr", tags: [], allergens: ["egg", "fish"],
+    emoji: "🐟", image: "", wiki: "en:Salade niçoise", photoQuery: "nicoise salad", nutrition: { kcal: 460, protein: 30, carbs: 24, fat: 27 },
+    recipe: {
+      ingredients: ["2 konzervy tuňáka", "4 vejce", "300 g zelených fazolek", "400 g malých brambor", "rajčata, olivy, salát", "olivový olej, dijonská hořčice, citron"],
+      steps: ["Brambory, fazolky a vejce uvař.", "Na talíř rozlož salát, brambory, fazolky, rajčata a olivy.", "Přidej tuňáka a čtvrtky vajec.", "Zalij zálivkou z oleje, hořčice a citronu."] } },
+
+  { name: "Kuřecí tikka masala s rýží", course: "main", minutes: 45, cuisine: "in", tags: [], allergens: ["dairy"],
+    emoji: "🍛", image: "", wiki: "en:Chicken tikka masala", photoQuery: "chicken tikka masala", nutrition: { kcal: 720, protein: 42, carbs: 78, fat: 24 },
+    recipe: {
+      ingredients: ["600 g kuřecích prsou", "200 g bílého jogurtu", "400 g rajčatové passaty", "150 ml smetany", "cibule, česnek, zázvor", "koření garam masala, kurkuma, paprika", "300 g rýže basmati"],
+      steps: ["Kuře nakrájej a nalož do jogurtu s kořením.", "Opeč maso, přidej cibuli, česnek a zázvor.", "Zalij passatou a smetanou, vař 15 minut.", "Podávej s rýží."] } },
+
+  { name: "Dál z červené čočky", course: "soup", minutes: 35, cuisine: "in", tags: ["vegetarian"], allergens: [],
+    emoji: "🍲", image: "", wiki: "en:Dal", photoQuery: "red lentil dal", nutrition: { kcal: 310, protein: 17, carbs: 42, fat: 8 },
+    recipe: {
+      ingredients: ["300 g červené čočky", "1 cibule, 2 stroužky česneku, zázvor", "400 g krájených rajčat", "1 l vody nebo vývaru", "kurkuma, římský kmín, koriandr", "olej, citron, čerstvý koriandr"],
+      steps: ["Na oleji osmahni cibuli, česnek, zázvor a koření.", "Přidej čočku, rajčata a vodu.", "Vař 20–25 minut doměkka.", "Dochuť solí a citronem."] } },
+
+  { name: "Zeleninové kari s cizrnou a rýží", course: "main", minutes: 35, cuisine: "in", tags: ["vegetarian"], allergens: [],
+    emoji: "🍛", image: "", wiki: "en:Chana masala", photoQuery: "chickpea curry rice", nutrition: { kcal: 620, protein: 20, carbs: 95, fat: 16 },
+    recipe: {
+      ingredients: ["2 konzervy cizrny", "400 ml kokosového mléka", "400 g krájených rajčat", "1 cibule, česnek, zázvor", "špenát nebo květák", "kari koření", "300 g rýže"],
+      steps: ["Osmahni cibuli, česnek, zázvor a kari.", "Přidej rajčata, kokosové mléko a cizrnu, vař 15 minut.", "Vmíchej zeleninu a krátce prohřej.", "Podávej s rýží."] } },
+
+  { name: "Kuřecí pad thai", course: "main", minutes: 30, cuisine: "as", tags: [], allergens: ["egg", "nuts", "fish"],
+    emoji: "🍜", image: "", wiki: "en:Pad thai", photoQuery: "chicken pad thai", nutrition: { kcal: 680, protein: 36, carbs: 82, fat: 22 },
+    recipe: {
+      ingredients: ["300 g rýžových nudlí", "400 g kuřecích prsou", "2 vejce", "mungo klíčky, jarní cibulka", "3 lžíce rybí omáčky, 2 lžíce cukru, limeta", "arašídy, olej"],
+      steps: ["Nudle namoč podle návodu.", "Opeč kuře, odsuň ho a na pánvi umíchej vejce.", "Přidej nudle a omáčku, promíchej s klíčky.", "Posyp arašídy a zakápni limetou."] } },
+
+  { name: "Smažená rýže se zeleninou a vejcem", course: "main", minutes: 20, cuisine: "as", tags: ["vegetarian"], allergens: ["egg"],
+    emoji: "🍚", image: "", wiki: "en:Fried rice", photoQuery: "egg fried rice vegetables", nutrition: { kcal: 560, protein: 17, carbs: 84, fat: 16 },
+    recipe: {
+      ingredients: ["600 g uvařené vychladlé rýže", "3 vejce", "mrkev, hrášek, jarní cibulka", "3 lžíce sójové omáčky", "česnek, zázvor, sezamový olej"],
+      steps: ["Na oleji orestuj zeleninu s česnekem a zázvorem.", "Přidej rýži a prudce opékej.", "Udělej místo, rozmíchej vejce a spoj s rýží.", "Dochuť sójovou omáčkou."] } },
+
+  { name: "Miso polévka s tofu", course: "soup", minutes: 15, cuisine: "as", tags: ["vegetarian"], allergens: [],
+    emoji: "🍵", image: "", wiki: "en:Miso soup", photoQuery: "miso soup tofu", nutrition: { kcal: 120, protein: 9, carbs: 9, fat: 5 },
+    recipe: {
+      ingredients: ["1 l vody nebo vývaru dashi", "4 lžíce miso pasty", "200 g tofu", "řasa wakame", "jarní cibulka"],
+      steps: ["Vodu přiveď těsně pod bod varu.", "Přidej namočenou řasu a tofu na kostičky.", "Miso rozmíchej v trošce vývaru a vlij zpět, už nevař.", "Posyp jarní cibulkou."] } },
+
+  { name: "Letní závitky s krevetami", course: "dinner", minutes: 30, cuisine: "as", tags: [], allergens: ["fish", "nuts"],
+    emoji: "🥬", image: "", wiki: "en:Gỏi cuốn", photoQuery: "vietnamese summer rolls shrimp", nutrition: { kcal: 340, protein: 20, carbs: 48, fat: 7 },
+    recipe: {
+      ingredients: ["12 rýžových papírů", "250 g vařených krevet", "100 g rýžových nudlí", "salát, mrkev, okurka, máta", "arašídová nebo sladká chilli omáčka"],
+      steps: ["Nudle uvař a zeleninu nakrájej na nudličky.", "Rýžový papír krátce namoč ve vlažné vodě.", "Naplň zeleninou, nudlemi a krevetami a zabal.", "Podávej s omáčkou."] } },
+
+  { name: "Musaka", course: "main", minutes: 90, cuisine: "gr", tags: [], allergens: ["dairy", "gluten", "egg"],
+    emoji: "🍆", image: "", wiki: "en:Moussaka", photoQuery: "moussaka", nutrition: { kcal: 690, protein: 34, carbs: 36, fat: 44 },
+    recipe: {
+      ingredients: ["3 lilky", "500 g mletého masa", "400 g krájených rajčat", "cibule, česnek, skořice, oregano", "500 ml bešamelu", "100 g strouhaného sýra"],
+      steps: ["Lilky nakrájej na plátky a opeč.", "Maso osmahni s cibulí, přidej rajčata a koření.", "Vrstvi lilek a maso, zalij bešamelem a posyp sýrem.", "Peč 40 minut při 180 °C."] } },
+
+  { name: "Kuřecí souvlaki s tzatziki", course: "main", minutes: 35, cuisine: "gr", tags: [], allergens: ["dairy", "gluten"],
+    emoji: "🍢", image: "", wiki: "en:Souvlaki", photoQuery: "chicken souvlaki tzatziki", nutrition: { kcal: 610, protein: 44, carbs: 48, fat: 26 },
+    recipe: {
+      ingredients: ["700 g kuřecích stehenních řízků", "olivový olej, citron, oregano, česnek", "300 g řeckého jogurtu, 1 okurka", "4 pity", "rajčata, červená cibule"],
+      steps: ["Maso nakrájej, nalož do oleje, citronu a oregana.", "Napíchej na špejle a ogriluj nebo opeč.", "Jogurt smíchej s nastrouhanou okurkou a česnekem.", "Podávej v pitě se zeleninou a tzatziki."] } },
+
+  { name: "Řecký jogurt s medem a ořechy", course: "snack", minutes: 5, cuisine: "gr", tags: ["vegetarian"], allergens: ["dairy", "nuts"],
+    emoji: "🍯", image: "", wiki: "en:Greek yogurt", photoQuery: "greek yogurt honey walnuts", nutrition: { kcal: 280, protein: 14, carbs: 22, fat: 15 },
+    recipe: {
+      ingredients: ["600 g řeckého jogurtu", "4 lžíce medu", "80 g vlašských ořechů"],
+      steps: ["Jogurt rozděl do misek.", "Zalij medem a posyp ořechy."] } },
+
+  { name: "Pizza Margherita", course: "main", minutes: 40, cuisine: "it", tags: ["vegetarian", "kids"], allergens: ["gluten", "dairy"],
+    emoji: "🍕", image: "", wiki: "en:Pizza Margherita", photoQuery: "pizza margherita", nutrition: { kcal: 720, protein: 28, carbs: 92, fat: 26 },
+    recipe: {
+      ingredients: ["500 g těsta na pizzu", "300 g rajčatové passaty", "250 g mozzarelly", "čerstvá bazalka", "olivový olej, sůl, oregano"],
+      steps: ["Těsto rozválej na dva tenké pláty.", "Potři passatou, osol a přidej oregano.", "Poklaď mozzarellou a peč 8–10 minut na nejvyšší teplotu.", "Ozdob bazalkou a zakápni olejem."] } },
+
+  { name: "Bruschetta s rajčaty", course: "snack", minutes: 10, cuisine: "it", tags: ["vegetarian"], allergens: ["gluten"],
+    emoji: "🍅", image: "", wiki: "en:Bruschetta", photoQuery: "bruschetta tomato basil", nutrition: { kcal: 220, protein: 6, carbs: 30, fat: 8 },
+    recipe: {
+      ingredients: ["8 plátků ciabatty nebo bagety", "4 rajčata", "1 stroužek česneku", "bazalka", "olivový olej, sůl"],
+      steps: ["Chléb opeč a potři česnekem.", "Rajčata nakrájej na kostičky, smíchej s bazalkou, olejem a solí.", "Navrš na chléb a hned podávej."] } },
 ];
