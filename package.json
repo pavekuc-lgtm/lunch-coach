@@ -1,0 +1,9 @@
+{
+  "name": "spoonora",
+  "private": true,
+  "type": "module",
+  "description": "Spoonora meal advisor. The page itself needs no build; this file only lists what the Netlify functions use.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

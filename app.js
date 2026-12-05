@@ -8,7 +8,11 @@ const dayTabs = document.querySelectorAll(".day-tab");
 
 // Which part of the day ("breakfast", "lunch", "snack", "dinner")
 // and which category pill ("all", "fav", "cz", ...) are active.
-let activeCourse = courseForNow();
+// The day goes in 5 steps: breakfast → snack → lunch → snack → dinner.
+// We remember which step you're at (for today) in the browser.
+const DAY_STEPS = ["breakfast", "snack", "lunch", "snack", "dinner"];
+let dayStep = loadDayStep();
+let activeCourse = DAY_STEPS[dayStep];
 let activeFilter = "all";
 
 // The meals on screen, and how many we've shown (for the "01." counter).
@@ -20,13 +24,31 @@ let shownCount = 0;
 let user = null;
 let favorites = [];   // a list of { user_id, meal_name }
 
-// Pick the part of the day from the clock, so the app opens on the right one.
-function courseForNow() {
+function loadDayStep() {
+  const saved = JSON.parse(localStorage.getItem("dayStep") || "null");
+  if (saved && saved.date === todayString()) return saved.step;
+  return stepFromClock();
+}
+
+function saveDayStep(step) {
+  dayStep = step;
+  localStorage.setItem("dayStep", JSON.stringify({ date: todayString(), step }));
+}
+
+// A new day (or no saved step): start from the clock.
+function stepFromClock() {
   const hour = new Date().getHours();
-  if (hour < 10) return "breakfast";
-  if (hour < 15) return "lunch";
-  if (hour < 17) return "snack";
-  return "dinner";
+  if (hour < 10) return 0;   // breakfast
+  if (hour < 12) return 1;   // morning snack
+  if (hour < 15) return 2;   // lunch
+  if (hour < 17) return 3;   // afternoon snack
+  return 4;                  // dinner
+}
+
+// Which step a tab means. The snack tab: the morning one before lunch, else the afternoon one.
+function stepForCourse(course) {
+  if (course === "snack") return dayStep <= 1 ? 1 : 3;
+  return DAY_STEPS.indexOf(course);
 }
 
 const COURSE_LABELS = { breakfast: "🌅 snídaně", soup: "🥣 polévka", main: "🍲 oběd", snack: "🍎 svačina", dinner: "🌙 večeře" };
@@ -220,16 +242,10 @@ function suggest() {
 // Breakfast → snack → lunch → snack → dinner → (next day) breakfast.
 // Eating the soup keeps you on lunch, so you can eat the main dish too.
 function afterEating(meal) {
-  if (meal.course === "soup") return;
+  if (meal.course === "soup") return;   // after the soup comes the main dish
   const course = meal.course === "main" ? "lunch" : meal.course;
-  if (course !== activeCourse) return;   // eaten from the weekly plan etc.: stay where you are
-  const next = {
-    breakfast: "snack",
-    lunch: "snack",
-    snack: ateToday("main") ? "dinner" : "lunch",
-    dinner: "breakfast",
-  }[course];
-  selectCourse(next);
+  if (course !== activeCourse) return;  // eaten from the weekly plan etc.: stay where you are
+  selectStep((dayStep + 1) % DAY_STEPS.length);
 }
 
 // 7. The recipe window: photo, nutrition, ingredients and steps.
@@ -364,12 +380,35 @@ pills.forEach(pill => {
 });
 
 function selectCourse(course) {
+  if (DAY_STEPS[dayStep] !== course) saveDayStep(stepForCourse(course));
   activeCourse = course;
   dayTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.course === course));
+  // Show which snack it is: "Svačina 1" (morning) or "Svačina 2" (afternoon).
+  document.querySelector('.day-tab[data-course="snack"]').textContent =
+    "🍎 Svačina " + (dayStep === 3 ? "2" : "1");
   currentMeal = null;
   suggest();
 }
 dayTabs.forEach(tab => tab.addEventListener("click", () => selectCourse(tab.dataset.course)));
+
+// Go to one step of the day (used after "I ate this").
+function selectStep(step) {
+  saveDayStep(step);
+  selectCourse(DAY_STEPS[step]);
+}
+
+// A new day: reset today's numbers and start again from the clock.
+// Checked when you come back to the app and once a minute.
+let shownDay = todayString();
+async function checkNewDay() {
+  if (todayString() === shownDay) return;
+  shownDay = todayString();
+  await refreshGoals();
+  selectStep(stepFromClock());
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkNewDay(); });
+window.addEventListener("focus", checkNewDay);
+setInterval(checkNewDay, 60 * 1000);
 
 // 9. Favourites: clicking the heart saves or removes the meal in the database.
 const loginDialog = document.getElementById("login");

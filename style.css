@@ -77,7 +77,7 @@ h1 { font-size: 2.6rem; font-weight: 700; line-height: 1.1; margin: 0; }
 h1 .light { font-weight: 300; color: var(--muted); }
 
 /* Category pills */
-.pills {
+.pills { scrollbar-width: none;
   display: flex;
   gap: 6px;
   margin-top: 26px;
@@ -324,6 +324,12 @@ dialog textarea {
   width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #333;
   background: var(--bg); color: var(--text); font: inherit; line-height: 1.4; resize: vertical;
 }
+.ai-box { display: flex; gap: 16px; align-items: center; background: var(--bg); border-radius: 16px; padding: 14px; }
+.ai-box > div:last-child { flex: 1; min-width: 0; }
+.ai-box .recipe-note { margin: 4px 0 10px; }
+.ai-box .plate { width: 90px; height: 90px; font-size: 2.6rem; border-width: 3px; flex-shrink: 0; box-shadow: none; }
+.ai-box .plate:empty { background: var(--panel); }
+.ai-box .cta { padding: 10px 18px; font-size: 0.95rem; }
 .chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .ghost.danger { margin-right: auto; color: #ff8a80; }
 .add-meal { width: 100%; margin-top: 12px; }
@@ -373,7 +379,6 @@ dialog.week { width: min(1100px, 96vw); }
   .brand { font-size: 1.5rem; }
   .brand img { width: 36px; height: 36px; }
   .avatar { width: 38px; height: 38px; }
-  .side-card { width: 150px; }
   .day-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
   .bars { grid-template-columns: repeat(2, 1fr); }
   .form-grid.four { grid-template-columns: repeat(2, 1fr); }
@@ -387,6 +392,10 @@ dialog.week { width: min(1100px, 96vw); }
   .badge { font-size: 0.8rem; }
   .hero h2 { font-size: 1.6rem; }
   .side { padding: 16px; }
-  #side-list { display: flex; gap: 10px; overflow-x: auto; }
-  .side-card { min-width: 130px; margin: 0; }
+  .ai-box { flex-direction: column; text-align: center; }
+  /* Three whole cards side by side (fits e.g. iPhone 14 Pro). */
+  #side-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .side-card { width: auto; min-width: 0; margin: 0; padding: 10px 6px; gap: 6px; font-size: 0.75rem; border-radius: 16px; }
+  .side-card .plate { width: 60px; height: 60px; font-size: 1.8rem; }
+  .side-card .side-kcal { font-size: 0.68rem; }
 }

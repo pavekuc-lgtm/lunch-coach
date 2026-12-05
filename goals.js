@@ -128,8 +128,9 @@ function ateToday(course) {
   return todayLog.some(row => row.course === course);
 }
 
-// Which of the 5 meals is this? (A snack before lunch is the morning one.)
+// Which of the 5 meals is this? Usually the step the app is at.
 function slotIndex(course) {
+  if (DAY_SLOTS[dayStep].course === course) return dayStep;   // dayStep: app.js
   if (course === "snack") return ateToday("main") ? 3 : 1;
   return DAY_SLOTS.findIndex(slot => slot.course === course);
 }
