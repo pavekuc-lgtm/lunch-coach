@@ -226,9 +226,62 @@ function openRecipe(meal) {
     <h3>Suroviny <small>(${SERVINGS} porce)</small></h3>
     <ul>${meal.recipe.ingredients.map(item => `<li>${item}</li>`).join("")}</ul>
     <h3>Postup</h3>
-    <ol>${meal.recipe.steps.map(step => `<li>${step}</li>`).join("")}</ol>`;
+    <ol>${meal.recipe.steps.map(step => `<li>${step}</li>`).join("")}</ol>
+    <h3>Fotka</h3>
+    <div class="photo-tools" id="photo-tools"></div>`;
   setPlate(document.getElementById("recipe-plate"), meal);
+  renderPhotoTools(meal);
   recipeDialog.showModal();
+}
+
+// The photo part of the recipe window: take/upload a photo, or paste a link.
+function renderPhotoTools(meal) {
+  const box = document.getElementById("photo-tools");
+  if (!user) {
+    box.innerHTML = `<p class="recipe-note">Pro přidání vlastní fotky se přihlas.</p>`;
+    return;
+  }
+  const photo = familyPhotos[meal.name];
+  const mine = photo && photo.user_id === user.id;
+  box.innerHTML = `
+    <label class="ghost big upload">📷 Vyfotit nebo nahrát fotku
+      <input type="file" accept="image/*" id="photo-file" hidden>
+    </label>
+    <div class="url-row">
+      <input type="url" id="photo-url" placeholder="nebo vlož odkaz na obrázek z internetu">
+      <button class="ghost" id="photo-url-save">Uložit</button>
+    </div>
+    ${mine ? `<button class="ghost" id="photo-remove">Odebrat moji fotku</button>` : ""}`;
+
+  // After any change: reload family photos, redraw plates and this box.
+  async function done(ok, message) {
+    if (!ok) return;
+    setFamilyPhotos(await loadMealPhotos());
+    renderPhotoTools(meal);
+    toast(message);
+  }
+
+  document.getElementById("photo-file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    toast("Nahrávám fotku…");
+    done(await uploadMealPhoto(meal.name, file), "📷 Fotka uložena");
+  });
+
+  document.getElementById("photo-url-save").addEventListener("click", async () => {
+    const url = document.getElementById("photo-url").value.trim();
+    if (!url.startsWith("https://")) {
+      toast("Odkaz musí začínat https://", true);
+      return;
+    }
+    done(await saveMealPhotoUrl(meal.name, url), "🔗 Fotka uložena");
+  });
+
+  if (mine) {
+    document.getElementById("photo-remove").addEventListener("click", async () => {
+      done(await removeMealPhoto(photo.id), "Fotka odebrána");
+    });
+  }
 }
 
 document.getElementById("recipe-close").addEventListener("click", () => recipeDialog.close());
@@ -322,6 +375,7 @@ document.getElementById("login-form").addEventListener("submit", async event => 
 async function refreshUser() {
   user = await getUser();
   favorites = user ? await loadFavorites() : [];
+  setFamilyPhotos(user ? await loadMealPhotos() : []);
   renderAccount();
   updateHeart();
   document.getElementById("count").textContent = matchingMeals().length;
