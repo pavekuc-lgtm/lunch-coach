@@ -73,8 +73,18 @@ function openEditor(meal = null, course = null) {
   document.getElementById("editor-body").innerHTML = `
     <h3>${meal ? "Upravit recept" : "Přidat vlastní jídlo"}</h3>
     ${meal ? "" : `
-      <p class="recipe-note">Vyplň vše ručně, nebo začni od podobného jídla: vyber ho a formulář se předvyplní.
-        Pak už jen uprav, co je jinak.</p>
+      <div class="ai-box">
+        <div class="plate" id="ed-plate"></div>
+        <div>
+          <strong>✨ Napiš, na co máš chuť</strong>
+          <p class="recipe-note">Např. „Brynzové halušky“. Spoonora dohledá zbytek: výživu, suroviny, postup i fotku.</p>
+          <div class="url-row">
+            <input id="ed-ai-name" placeholder="Název jídla…">
+            <button class="cta" id="ed-ai">Doplnit</button>
+          </div>
+        </div>
+      </div>
+      <p class="recipe-note">Nebo vyplň vše ručně, případně začni od podobného jídla, které už v nabídce je:</p>
       <div class="url-row">
         <input id="ed-similar" list="ed-meal-names" placeholder="Podobné jídlo, např. Svíčková…">
         <button class="ghost" id="ed-copy">Předvyplnit</button>
@@ -105,7 +115,11 @@ function openEditor(meal = null, course = null) {
         <input id="ed-photo" placeholder="např. beef goulash"></label></div>`}`;
 
   fillEditor(start);
+  aiWiki = "";
   if (!meal) {
+    const aiName = document.getElementById("ed-ai-name");
+    document.getElementById("ed-ai").addEventListener("click", () => fillFromAI(aiName.value.trim()));
+    aiName.addEventListener("keydown", event => { if (event.key === "Enter") fillFromAI(aiName.value.trim()); });
     // The name of the copied meal is NOT taken over: a new meal needs its own name.
     const similar = document.getElementById("ed-similar");
     const copy = () => {
@@ -127,6 +141,48 @@ function openEditor(meal = null, course = null) {
   removeButton.textContent = meal && meal.custom ? "🗑 Smazat jídlo" : "↺ Vrátit původní recept";
 
   editorDialog.showModal();
+}
+
+// ---------- "Write a name, the app fills in the rest" ----------
+
+let aiWiki = "";   // Wikipedia page the AI suggested (for the photo)
+
+async function fillFromAI(name) {
+  if (!name) { toast("Napiš název jídla.", true); return; }
+  const button = document.getElementById("ed-ai");
+  button.disabled = true;
+  button.textContent = "Hledám…";
+  try {
+    const answer = await fetch("/.netlify/functions/meal-ai?name=" + encodeURIComponent(name));
+    const data = await answer.json().catch(() => ({}));
+    if (!answer.ok) {
+      const why = {
+        "no key": "doplňování ještě není zapnuté (chybí klíč v Netlify)",
+        "bad key": "klíč v Netlify nefunguje",
+        "busy": "služba je přetížená, zkus to za chvíli",
+      }[data.error] || "nepovedlo se (" + (data.error || answer.status) + ")";
+      toast("Automatické doplnění: " + why, true);
+      return;
+    }
+    aiWiki = data.wikiTitle ? "en:" + data.wikiTitle : "";
+    fillEditor({
+      name: data.name || name, course: data.course, minutes: data.minutes, cuisine: data.cuisine,
+      tags: data.tags || [], allergens: data.allergens || [], emoji: data.emoji,
+      nutrition: data.nutrition, recipe: { ingredients: data.ingredients || [], steps: data.steps || [] },
+    });
+    document.getElementById("ed-photo").value = data.photoQuery || "";
+    // Show the photo the app would use.
+    const plate = document.getElementById("ed-plate");
+    const preview = { name: data.name || name, emoji: data.emoji || "🍽️", image: "", photoQuery: data.photoQuery, wiki: aiWiki };
+    plate.dataset.meal = preview.name;
+    fillPlate(plate, preview);
+    toast("✨ Doplněno. Zkontroluj a ulož.");
+  } catch (error) {
+    toast("Automatické doplnění: bez připojení k internetu?", true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Doplnit";
+  }
 }
 
 function fillEditor(meal) {
@@ -171,7 +227,7 @@ function readEditor() {
     recipe: { ingredients: lines("ed-ingredients"), steps: lines("ed-steps") },
     // Photo search: a built-in meal keeps its own; a new meal uses the English name, if given.
     image: editing && !editing.custom ? editing.image : "",
-    wiki: editing && !editing.custom ? editing.wiki : (photoQuery ? "en:" + photoQuery : ""),
+    wiki: editing && !editing.custom ? editing.wiki : (aiWiki || (photoQuery ? "en:" + photoQuery : "")),
     photoQuery: editing && !editing.custom ? editing.photoQuery : photoQuery,
   };
 }

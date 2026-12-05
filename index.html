@@ -6,6 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spoonora</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <!-- Name and icon when saved as a bookmark or to the phone's home screen. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Spoonora">
+  <meta name="application-name" content="Spoonora">
+  <meta name="theme-color" content="#111111">
   <!-- "Outfit" is a free font from Google Fonts, similar to the design sample. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,8 +45,8 @@
       <!-- Parts of the day. One is active; the app picks it by the clock when it opens. -->
       <nav class="day-tabs" id="day-tabs">
         <button class="day-tab" data-course="breakfast">🌅 Snídaně</button>
-        <button class="day-tab" data-course="lunch">🍲 Oběd</button>
         <button class="day-tab" data-course="snack">🍎 Svačina</button>
+        <button class="day-tab" data-course="lunch">🍲 Oběd</button>
         <button class="day-tab" data-course="dinner">🌙 Večeře</button>
       </nav>
 
