@@ -53,31 +53,29 @@
       <!-- Today's progress against my daily goal (only when signed in). -->
       <section class="progress" id="progress" hidden></section>
 
-      <!-- Category pills: one is active at a time. data-filter says what it keeps. -->
+      <!-- Filters: one is active at a time. data-filter says what it keeps. -->
       <div class="pills" id="pills">
-        <button class="pill active" data-filter="all">Vše</button>
+        <button class="pill active" data-filter="all">🍽️ Vše</button>
         <button class="pill" data-filter="fav">♥ Oblíbené</button>
-        <button class="pill" data-filter="cz">Česká</button>
-        <button class="pill" data-filter="eu">Evropská</button>
-        <button class="pill" data-filter="vegetarian">Vegetariánské</button>
-        <button class="pill" data-filter="kids">Pro děti</button>
+        <button class="pill" data-filter="cz">🇨🇿 Česká</button>
+        <button class="pill" data-filter="eu">🇪🇺 Evropská</button>
+        <button class="pill" data-filter="it">🇮🇹 Italská</button>
+        <button class="pill" data-filter="light">🥗 Lehká</button>
+        <button class="pill" data-filter="vegetarian">🥦 Vegetariánská</button>
+        <!-- More countries in a drop-down list. -->
+        <select class="pill pill-select" id="more-cuisines" title="Další země">
+          <option value="">🌍 Další země</option>
+          <option value="us">🇺🇸 Americká</option>
+          <option value="es">🇪🇸 Španělská</option>
+          <option value="fr">🇫🇷 Francouzská</option>
+          <option value="in">🇮🇳 Indická</option>
+          <option value="as">🥢 Asijská</option>
+          <option value="gr">🇬🇷 Řecká</option>
+        </select>
       </div>
 
-      <!-- Extra options: cooking time and things to avoid. -->
-      <div class="options">
-        <select id="time">
-          <option value="999">⏱ Bez časového limitu</option>
-          <option value="15">⏱ Do 15 minut</option>
-          <option value="30">⏱ Do 30 minut</option>
-          <option value="60">⏱ Do 1 hodiny</option>
-        </select>
-        <span class="options-label">Bez:</span>
-        <label class="chip"><input type="checkbox" class="avoid" value="gluten"> lepku</label>
-        <label class="chip"><input type="checkbox" class="avoid" value="dairy"> mléka</label>
-        <label class="chip"><input type="checkbox" class="avoid" value="egg"> vajec</label>
-        <label class="chip"><input type="checkbox" class="avoid" value="nuts"> ořechů</label>
-        <label class="chip"><input type="checkbox" class="avoid" value="fish"> ryb</label>
-      </div>
+      <!-- Favourites as a list (shown instead of the suggestion when "Oblíbené" is active). -->
+      <section class="fav-list" id="fav-list" hidden></section>
 
       <!-- Lunch only: the soup that goes with the main dish. -->
       <section class="soup" id="soup" hidden>
@@ -92,12 +90,17 @@
       </section>
 
       <!-- The main suggestion. JavaScript fills in the parts with an id. -->
-      <section class="hero">
+      <section class="hero" id="hero">
         <div class="hero-number" id="hero-number">01.</div>
         <button class="heart" id="hero-heart" title="Přidat do oblíbených">♡</button>
+        <!-- Arrows on both sides of the photo: back to the previous idea, or on to the next. -->
         <div class="hero-row">
-          <span class="badge" id="hero-time"></span>
+          <button class="arrow" id="hero-prev" title="Předchozí návrh">‹</button>
           <div class="plate" id="hero-plate"></div>
+          <button class="arrow" id="hero-next" title="Další návrh">›</button>
+        </div>
+        <div class="hero-badges">
+          <span class="badge" id="hero-time"></span>
           <span class="badge" id="hero-kind"></span>
         </div>
         <h2 id="hero-name"></h2>
@@ -105,8 +108,7 @@
         <div class="goal-share" id="hero-share"></div>
         <div class="hero-buttons">
           <button class="ghost big" id="open-recipe">📖 Recept</button>
-          <button class="ghost big" id="eat-main">✓ Snědl jsem</button>
-          <button class="cta" id="suggest">Navrhni jiný</button>
+          <button class="cta" id="eat-main">✓ Snědl jsem</button>
         </div>
       </section>
     </main>
@@ -154,6 +156,23 @@
     </div>
   </dialog>
 
+  <!-- Scan a product's barcode and count it into today. scan.js fills it in. -->
+  <dialog id="scan" class="recipe">
+    <div id="scan-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="ghost" id="scan-close">Zavřít</button>
+      <button type="button" class="cta" id="scan-eat" hidden>✓ Snědl jsem</button>
+    </div>
+  </dialog>
+
+  <!-- Chart: how my calories spread over the day. -->
+  <dialog id="stats" class="recipe">
+    <div id="stats-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="stats-close">Zavřít</button>
+    </div>
+  </dialog>
+
   <!-- Profile and daily goal. -->
   <dialog id="profile" class="recipe">
     <div id="profile-body"></div>
@@ -195,6 +214,7 @@
   <script src="goals.js"></script>
   <script src="editor.js"></script>
   <script src="plan.js"></script>
+  <script src="scan.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

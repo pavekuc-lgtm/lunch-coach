@@ -19,7 +19,7 @@ const SCHEMA = {
     name:       { type: "string", description: "Czech name of the meal, properly capitalised with diacritics" },
     course:     { type: "string", enum: ["breakfast", "soup", "main", "snack", "dinner"] },
     minutes:    { type: "integer" },
-    cuisine:    { type: "string", enum: ["cz", "eu"] },
+    cuisine:    { type: "string", enum: ["cz", "eu", "it", "es", "fr", "gr", "us", "in", "as"] },
     tags:       { type: "array", items: { type: "string", enum: ["vegetarian", "kids"] } },
     allergens:  { type: "array", items: { type: "string", enum: ["gluten", "dairy", "egg", "nuts", "fish"] } },
     emoji:      { type: "string" },
@@ -42,7 +42,7 @@ const PROMPT = `You fill in a family meal app (Czech family). The user typed the
 Return its details:
 - name: the usual Czech name of the dish.
 - course: "breakfast", "soup", "main" (warm lunch), "snack" or "dinner" (usually cold).
-- minutes: typical home preparation time. cuisine: "cz" for Czech/Slovak dishes, otherwise "eu".
+- minutes: typical home preparation time. cuisine: "cz" Czech/Slovak, "it" Italian, "es" Spanish, "fr" French, "gr" Greek, "us" American, "in" Indian, "as" Asian, "eu" any other.
 - tags: "vegetarian" if it has no meat or fish, "kids" if children usually like it.
 - allergens: only from the list given.
 - nutrition: one normal adult portion, realistic estimates (kcal, grams of protein, carbs, fat).

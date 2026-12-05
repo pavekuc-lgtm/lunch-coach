@@ -47,10 +47,9 @@ function dayTotal(date) {
   return sumValues(dayMeals(date).map(meal => meal.nutrition));
 }
 
-// Meals that may go into a slot, respecting the "Bez: lepku, mléka…" chips on the main page.
+// Meals that may go into a slot.
 function mealsForSlot(slotKey) {
-  const avoid = [...document.querySelectorAll(".avoid:checked")].map(box => box.value);
-  return MEALS.filter(m => m.course === slotKey && !m.allergens.some(a => avoid.includes(a)));
+  return MEALS.filter(m => m.course === slotKey);
 }
 
 // ---------- Making a plan automatically ----------

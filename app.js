@@ -1,9 +1,8 @@
 // app.js — the logic: what happens when you click things.
 
 // 1. Find the parts of the page we need to read from or write to.
-const timeSelect = document.getElementById("time");
-const suggestButton = document.getElementById("suggest");
-const pills = document.querySelectorAll(".pill");
+const pills = document.querySelectorAll(".pill[data-filter]");
+const moreCuisines = document.getElementById("more-cuisines");
 const dayTabs = document.querySelectorAll(".day-tab");
 
 // Which part of the day ("breakfast", "lunch", "snack", "dinner")
@@ -15,10 +14,13 @@ let dayStep = loadDayStep();
 let activeCourse = DAY_STEPS[dayStep];
 let activeFilter = "all";
 
-// The meals on screen, and how many we've shown (for the "01." counter).
+// The meals on screen.
 let currentMeal = null;
 let currentSoup = null;
-let shownCount = 0;
+
+// The ideas shown so far in this part of the day, so the arrows can go back and forth.
+let shownMeals = [];
+let shownIndex = -1;
 
 // Who is signed in (null = nobody), and the family's favourites from the database.
 let user = null;
@@ -61,34 +63,32 @@ function familyLikes(meal) {
   return favorites.filter(f => f.meal_name === meal.name).length;
 }
 
-// 2. Does a meal fit the active category pill?
+// 2. Does a meal fit the active filter?
+const EUROPEAN = ["eu", "it", "es", "fr", "gr"];            // "Evropská" = Europe except Czech
+// A "light" meal has at most this many kcal, depending on the part of the day.
+const LIGHT_KCAL = { breakfast: 350, soup: 250, main: 550, snack: 220, dinner: 450 };
+
 function fitsCategory(meal) {
   switch (activeFilter) {
-    case "cz":
-    case "eu":
-      return meal.cuisine === activeFilter;
-    case "vegetarian":
-    case "kids":
-      return meal.tags.includes(activeFilter);
+    case "all":
+      return true;
     case "fav":
       return familyLikes(meal) > 0;
+    case "eu":
+      return EUROPEAN.includes(meal.cuisine);
+    case "light":
+      return meal.nutrition.kcal <= LIGHT_KCAL[meal.course];
+    case "vegetarian":
+      return meal.tags.includes("vegetarian");
     default:
-      return true; // "all"
+      return meal.cuisine === activeFilter;   // "cz", "it", "us", ...
   }
 }
 
-// 3. Keep only the meals of one course that match all the chosen filters.
+// 3. Keep only the meals of one course that match the chosen filter.
 //    For lunch, the big suggestion is the warm "main" dish; soups are picked separately.
 function matchingMeals(course = activeCourse === "lunch" ? "main" : activeCourse) {
-  const maxMinutes = Number(timeSelect.value);
-  const avoid = [...document.querySelectorAll(".avoid:checked")].map(box => box.value);
-
-  return MEALS.filter(meal =>
-    meal.course === course &&
-    fitsCategory(meal) &&
-    meal.minutes <= maxMinutes &&
-    !meal.allergens.some(allergen => avoid.includes(allergen))
-  );
+  return MEALS.filter(meal => meal.course === course && fitsCategory(meal));
 }
 
 // Shuffle a list into random order (a classic trick called Fisher–Yates).
@@ -129,8 +129,16 @@ function setPlate(plate, meal) {
 
 // 4. Show one meal big in the middle.
 function showMeal(meal) {
+  // A new idea: add it after the one on screen (dropping any we went back over).
+  shownMeals = shownMeals.slice(0, shownIndex + 1);
+  shownMeals.push(meal);
+  shownIndex = shownMeals.length - 1;
+  displayMeal(meal);
+}
+
+// Draw a meal in the middle (without touching the list of shown ideas).
+function displayMeal(meal) {
   currentMeal = meal;
-  shownCount++;
 
   const plate = document.getElementById("hero-plate");
   setPlate(plate, meal);
@@ -144,8 +152,49 @@ function showMeal(meal) {
   document.getElementById("hero-nutrition").textContent = "🔥 " + nutritionText(meal);
   document.getElementById("hero-share").textContent = goalShareText(meal);
   document.getElementById("hero-number").textContent =
-    String(shownCount).padStart(2, "0") + ".";
+    String(shownIndex + 1).padStart(2, "0") + ".";
+  document.getElementById("hero-prev").disabled = shownIndex <= 0;
+  document.getElementById("hero-next").disabled = false;
   updateHeart();
+}
+
+// The arrows: ‹ back to the previous idea, › forward (or a brand new idea at the end).
+function previousMeal() {
+  if (shownIndex <= 0) return;
+  shownIndex--;
+  displayMeal(shownMeals[shownIndex]);
+}
+
+function nextMeal() {
+  if (shownIndex < shownMeals.length - 1) {
+    shownIndex++;
+    displayMeal(shownMeals[shownIndex]);
+    return;
+  }
+  const meal = pickMeal();
+  if (!meal) return;
+  showMeal(meal);
+  showSideList(sideOptions(meal));
+}
+
+// Choose the next idea. With a daily goal: among the few meals that fit what's left
+// of it best. Without one: any matching meal. Ideas already shown wait until the rest had a turn.
+function pickMeal() {
+  const options = matchingMeals();
+  if (options.length === 0) return null;
+  const ranked = rankByGoal(options, activeCourse, currentSoup);
+  let pool = hasGoal() ? ranked.slice(0, Math.max(4, Math.ceil(ranked.length / 4))) : options;
+  const fresh = pool.filter(meal => !shownMeals.includes(meal));
+  const freshAny = ranked.filter(meal => !shownMeals.includes(meal));
+  if (fresh.length) pool = fresh;
+  else if (freshAny.length) pool = freshAny.slice(0, 4);
+  return pickOther(pool, currentMeal);
+}
+
+// The other ideas for the side list (best fit first when I have a goal).
+function sideOptions(meal) {
+  const others = rankByGoal(matchingMeals(), activeCourse, currentSoup).filter(m => m !== meal);
+  return hasGoal() ? others : shuffle(others);
 }
 
 // Lunch only: show a soup above the main dish.
@@ -184,7 +233,7 @@ function showSideList(options) {
     setPlate(card.querySelector(".plate"), meal);
     card.addEventListener("click", () => {
       showMeal(meal);
-      showSideList(shuffle(matchingMeals()).filter(m => m !== meal));
+      showSideList(sideOptions(meal));
     });
     list.appendChild(card);
   }
@@ -196,10 +245,24 @@ function sideShare(meal) {
   return share ? ` · ${share.kcal} % cíle` : "";
 }
 
-// 6. Pick new meals for the active part of the day and refresh everything.
+// 6. Start over for the active part of the day and filter: new soup, new idea.
 function suggest() {
   const options = matchingMeals();
   document.getElementById("count").textContent = options.length;
+  shownMeals = [];
+  shownIndex = -1;
+
+  // "Oblíbené" shows a list instead of one suggestion.
+  const favMode = activeFilter === "fav";
+  document.getElementById("fav-list").hidden = !favMode;
+  document.getElementById("hero").hidden = favMode;
+  if (favMode) {
+    showSoup(null);
+    document.getElementById("side-list").innerHTML = "";
+    currentMeal = null;
+    renderFavorites();
+    return;
+  }
 
   if (activeCourse === "lunch") {
     showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
@@ -212,30 +275,51 @@ function suggest() {
     plate.dataset.meal = "";
     plate.textContent = "🤷";
     plate.classList.add("emoji");
-    document.getElementById("hero-name").textContent = "Nic neodpovídá filtrům. Zkuste je uvolnit.";
+    document.getElementById("hero-name").textContent = "Pro tuto část dne tu zatím nic není. Zkus jiný filtr.";
     document.getElementById("hero-time").textContent = "";
     document.getElementById("hero-kind").textContent = "";
     document.getElementById("hero-nutrition").textContent = "";
     document.getElementById("hero-share").textContent = "";
     document.getElementById("side-list").innerHTML = "";
+    document.getElementById("hero-prev").disabled = true;
+    document.getElementById("hero-next").disabled = true;
     currentMeal = null;
     updateHeart();
-    if (activeFilter === "fav") {
-      document.getElementById("hero-name").textContent = user
-        ? "Zatím žádná oblíbená. Klikni na ♡ u jídla, které vám chutná."
-        : "Pro oblíbená jídla se nejdřív přihlas.";
-    }
     return;
   }
 
-  // With a daily goal: choose among the few meals that fit what's left of it best.
-  // Without one: any matching meal.
-  const ranked = rankByGoal(options, activeCourse, currentSoup);
-  const pool = hasGoal() ? ranked.slice(0, Math.max(4, Math.ceil(ranked.length / 4))) : options;
-  const meal = pickOther(pool, currentMeal);
+  const meal = pickMeal();
   showMeal(meal);
-  const others = ranked.filter(m => m !== meal);
-  showSideList(hasGoal() ? others : shuffle(others));
+  showSideList(sideOptions(meal));
+}
+
+// The favourites list: every meal the family likes, with a photo and
+// how many times I ate it in the last 30 days (most eaten first).
+function renderFavorites() {
+  const box = document.getElementById("fav-list");
+  box.innerHTML = "";
+  if (!user) {
+    box.innerHTML = `<p class="empty">Pro oblíbená jídla se nejdřív přihlas.</p>`;
+    return;
+  }
+  const eaten = meal => monthLog.filter(row => row.meal_name === meal.name).length;
+  const meals = MEALS.filter(meal => familyLikes(meal) > 0).sort((a, b) => eaten(b) - eaten(a));
+  if (meals.length === 0) {
+    box.innerHTML = `<p class="empty">Zatím žádná oblíbená. Klikni na ♡ u jídla, které vám chutná.</p>`;
+    return;
+  }
+  for (const meal of meals) {
+    const count = eaten(meal);
+    const row = document.createElement("button");
+    row.className = "fav-row";
+    row.innerHTML = `<div class="plate"></div>
+      <div class="fav-text"><strong>${escapeHtml(meal.name)}</strong>
+        <span>${COURSE_LABELS[meal.course]} · ${meal.nutrition.kcal} kcal · ♥ ${familyLikes(meal)}</span></div>
+      <div class="fav-eaten ${count ? "" : "none"}"><b>${count}×</b>za 30 dní</div>`;
+    setPlate(row.querySelector(".plate"), meal);
+    row.addEventListener("click", () => openRecipe(meal));
+    box.appendChild(row);
+  }
 }
 
 // After "I ate this": jump to the next meal of the day.
@@ -366,18 +450,20 @@ document.getElementById("soup-next").addEventListener("click", () => {
 });
 
 // 8. Connect the buttons, tabs and filters to the functions above.
-suggestButton.addEventListener("click", suggest);
-timeSelect.addEventListener("change", suggest);
-document.querySelectorAll(".avoid").forEach(box => box.addEventListener("change", suggest));
+document.getElementById("hero-prev").addEventListener("click", previousMeal);
+document.getElementById("hero-next").addEventListener("click", nextMeal);
 
-pills.forEach(pill => {
-  pill.addEventListener("click", () => {
-    pills.forEach(p => p.classList.remove("active"));
-    pill.classList.add("active");
-    activeFilter = pill.dataset.filter;
-    suggest();
-  });
-});
+// Filters: the pills, and the list of more countries. Only one is active at a time.
+function setFilter(filter) {
+  activeFilter = filter;
+  pills.forEach(pill => pill.classList.toggle("active", pill.dataset.filter === filter));
+  const inList = [...moreCuisines.options].some(option => option.value === filter);
+  moreCuisines.value = inList ? filter : "";
+  moreCuisines.classList.toggle("active", inList);
+  suggest();
+}
+pills.forEach(pill => pill.addEventListener("click", () => setFilter(pill.dataset.filter)));
+moreCuisines.addEventListener("change", () => setFilter(moreCuisines.value || "all"));
 
 function selectCourse(course) {
   if (DAY_STEPS[dayStep] !== course) saveDayStep(stepForCourse(course));
@@ -429,9 +515,7 @@ document.getElementById("hero-heart").addEventListener("click", async () => {
 });
 
 // The heart in the left menu bar opens the favourites pill.
-document.getElementById("nav-fav").addEventListener("click", () => {
-  document.querySelector('.pill[data-filter="fav"]').click();
-});
+document.getElementById("nav-fav").addEventListener("click", () => setFilter("fav"));
 
 // 10. Signing in and out.
 function renderAccount() {
@@ -471,6 +555,7 @@ async function refreshUser() {
   await refreshGoals();
   if (currentMeal) document.getElementById("hero-share").textContent = goalShareText(currentMeal);
   document.getElementById("count").textContent = matchingMeals().length;
+  if (activeFilter === "fav") renderFavorites();
 }
 if (db) {
   db.auth.onAuthStateChange(() => {

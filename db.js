@@ -160,7 +160,7 @@ async function saveProfile(profile) {
 async function loadMealLog(fromDate, toDate = fromDate) {
   if (!db) return [];
   const { data, error } = await db.from("meal_log")
-    .select("id, eaten_on, meal_name, course, kcal, protein, carbs, fat")
+    .select("id, eaten_on, meal_name, course, kcal, protein, carbs, fat, created_at")
     .gte("eaten_on", fromDate).lte("eaten_on", toDate)
     .order("created_at", { ascending: true });
   if (error) {
@@ -170,10 +170,11 @@ async function loadMealLog(fromDate, toDate = fromDate) {
   return data;
 }
 
-async function logMeal(meal, date = todayString()) {
+// `course` says which part of the day it counts to (the afternoon snack is saved as "snack2").
+async function logMeal(meal, course = meal.course, date = todayString()) {
   const n = meal.nutrition;
   const { error } = await db.from("meal_log").insert({
-    eaten_on: date, meal_name: meal.name, course: meal.course,
+    eaten_on: date, meal_name: meal.name, course,
     kcal: n.kcal, protein: n.protein, carbs: n.carbs, fat: n.fat,
   });
   if (error) toast("Chyba při ukládání: " + error.message, true);

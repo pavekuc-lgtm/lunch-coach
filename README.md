@@ -14,6 +14,8 @@ Live at https://lunch-coach.netlify.app
 - `goals.js`: profile, daily goal, % of goal and what I ate today
 - `editor.js`: add your own meal or change a recipe (saved for the whole family)
 - `plan.js`: the weekly plan and how each day fits the daily goal
+- `scan.js`: scan a product's barcode and count it into today (data from Open Food Facts)
+- `vendor/`: other people's free code we use: `html5-qrcode` (reads barcodes, Apache-2.0) and the Twemoji flag font (so flags show on Windows)
 - `db.js`: talks to the Supabase database (sign-in and favourites)
 - `supabase/schema.sql`: the favourites table and its security rules
 - `supabase/photos.sql`: storage and table for your own meal photos
