@@ -6,10 +6,17 @@
 //   2. a photo borrowed from Wikipedia (meal.wiki, e.g. "en:Goulash")
 //   3. the emoji, if there's no photo or it fails to load
 //
-// Wikipedia answers are remembered in the browser (localStorage),
-// so each photo is looked up only once.
+// Photos found on Wikipedia are remembered in the browser (localStorage),
+// so each one is looked up only once. Failures are NOT remembered,
+// so the app tries again next time.
 
-const photoCache = JSON.parse(localStorage.getItem("photoCache") || "{}");
+const CACHE_KEY = "photoCache-v2";   // new name: forget answers saved by the old version
+localStorage.removeItem("photoCache");
+const photoCache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+
+function savePhotoCache() {
+  localStorage.setItem(CACHE_KEY, JSON.stringify(photoCache));
+}
 
 // Family photos from the database: meal name -> newest photo row.
 // app.js fills this in after sign-in.
@@ -31,7 +38,7 @@ async function findPhoto(meal) {
   if (familyPhotos[meal.name]) return familyPhotos[meal.name].url;
   if (meal.image) return meal.image;
   if (!meal.wiki) return null;
-  if (meal.wiki in photoCache) return photoCache[meal.wiki];
+  if (photoCache[meal.wiki]) return photoCache[meal.wiki];
 
   const [lang, title] = meal.wiki.split(":");
   const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/` +
@@ -41,16 +48,18 @@ async function findPhoto(meal) {
     const answer = await fetch(url);
     if (answer.ok) {
       const data = await answer.json();
-      if (data.thumbnail) {
-        // Ask for a 600px wide version instead of the small default.
-        photo = data.thumbnail.source.replace(/\/\d+px-/, "/600px-");
-      }
+      // Use the picture exactly as Wikipedia offers it. (Asking for a
+      // different size can give a link that does not work.)
+      if (data.thumbnail) photo = data.thumbnail.source;
+      else if (data.originalimage) photo = data.originalimage.source;
     }
   } catch (error) {
     return null; // no internet, try again next time
   }
-  photoCache[meal.wiki] = photo;
-  localStorage.setItem("photoCache", JSON.stringify(photoCache));
+  if (photo) {
+    photoCache[meal.wiki] = photo;
+    savePhotoCache();
+  }
   return photo;
 }
 
@@ -63,7 +72,14 @@ async function fillPlate(plate, meal) {
     const img = document.createElement("img");
     img.src = photo;
     img.alt = meal.name;
-    img.onerror = () => { plate.textContent = meal.emoji; };
+    img.onerror = () => {
+      plate.textContent = meal.emoji;
+      // A broken Wikipedia link: forget it so we look it up again next time.
+      if (photoCache[meal.wiki] === photo) {
+        delete photoCache[meal.wiki];
+        savePhotoCache();
+      }
+    };
     plate.replaceChildren(img);
   }
 }
