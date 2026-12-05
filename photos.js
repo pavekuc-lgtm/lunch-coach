@@ -3,10 +3,11 @@
 // Order of preference:
 //   1. your own photo: the newest family photo from the database,
 //      or meal.image in meals.js
-//   2. a photo borrowed from Wikipedia (meal.wiki, e.g. "en:Goulash")
-//   3. the emoji, if there's no photo or it fails to load
+//   2. a free photo from Pexels (meal.pexels, e.g. "lasagna")
+//   3. a photo borrowed from Wikipedia (meal.wiki, e.g. "en:Goulash")
+//   4. the emoji, if there's no photo or it fails to load
 //
-// Photos found on Wikipedia are remembered in the browser (localStorage),
+// Photos found on Pexels or Wikipedia are remembered in the browser (localStorage),
 // so each one is looked up only once. Failures are NOT remembered,
 // so the app tries again next time.
 
@@ -37,30 +38,51 @@ function setFamilyPhotos(rows) {
 async function findPhoto(meal) {
   if (familyPhotos[meal.name]) return familyPhotos[meal.name].url;
   if (meal.image) return meal.image;
-  if (!meal.wiki) return null;
-  if (photoCache[meal.wiki]) return photoCache[meal.wiki];
+  return (await fromPexels(meal)) || (await fromWikipedia(meal));
+}
 
-  const [lang, title] = meal.wiki.split(":");
-  const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/` +
-              encodeURIComponent(title.replace(/ /g, "_"));
+// Look something up once and remember a good answer in the browser.
+async function cached(key, lookUp) {
+  if (photoCache[key]) return photoCache[key];
   let photo = null;
   try {
-    const answer = await fetch(url);
-    if (answer.ok) {
-      const data = await answer.json();
-      // Use the picture exactly as Wikipedia offers it. (Asking for a
-      // different size can give a link that does not work.)
-      if (data.thumbnail) photo = data.thumbnail.source;
-      else if (data.originalimage) photo = data.originalimage.source;
-    }
+    photo = await lookUp();
   } catch (error) {
-    return null; // no internet, try again next time
+    return null; // no internet or the service failed: try again next time
   }
   if (photo) {
-    photoCache[meal.wiki] = photo;
+    photoCache[key] = photo;
     savePhotoCache();
   }
   return photo;
+}
+
+// Pexels: asks our own Netlify function, which holds the secret key.
+function fromPexels(meal) {
+  if (!meal.pexels) return null;
+  return cached("pexels:" + meal.pexels, async () => {
+    const answer = await fetch("/.netlify/functions/food-photo?q=" + encodeURIComponent(meal.pexels));
+    if (!answer.ok) return null;
+    const data = await answer.json();
+    return data.url;
+  });
+}
+
+// Wikipedia: its public API can be called straight from the page.
+function fromWikipedia(meal) {
+  if (!meal.wiki) return null;
+  return cached(meal.wiki, async () => {
+    const [lang, title] = meal.wiki.split(":");
+    const answer = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/` +
+                               encodeURIComponent(title.replace(/ /g, "_")));
+    if (!answer.ok) return null;
+    const data = await answer.json();
+    // Use the picture exactly as Wikipedia offers it. (Asking for a
+    // different size can give a link that does not work.)
+    if (data.thumbnail) return data.thumbnail.source;
+    if (data.originalimage) return data.originalimage.source;
+    return null;
+  });
 }
 
 // Put the photo into a round plate element (it shows the emoji until then).
@@ -74,11 +96,11 @@ async function fillPlate(plate, meal) {
     img.alt = meal.name;
     img.onerror = () => {
       plate.textContent = meal.emoji;
-      // A broken Wikipedia link: forget it so we look it up again next time.
-      if (photoCache[meal.wiki] === photo) {
-        delete photoCache[meal.wiki];
-        savePhotoCache();
+      // A broken link: forget it so we look it up again next time.
+      for (const key in photoCache) {
+        if (photoCache[key] === photo) delete photoCache[key];
       }
+      savePhotoCache();
     };
     plate.replaceChildren(img);
   }
