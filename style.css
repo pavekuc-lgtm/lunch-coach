@@ -38,7 +38,6 @@ button { font-family: inherit; cursor: pointer; }
   gap: 22px;
   padding: 24px 0;
 }
-.logo { font-size: 2rem; margin-bottom: 24px; }
 .nav-icon {
   width: 46px; height: 46px;
   display: grid; place-items: center;
@@ -72,6 +71,9 @@ button { font-family: inherit; cursor: pointer; }
 .stat-label { font-size: 0.8rem; color: var(--muted); line-height: 1.1; }
 
 h1 { font-size: 2.6rem; font-weight: 700; line-height: 1.1; margin: 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 2rem; font-weight: 700; letter-spacing: 0.3px; }
+.brand img { width: 46px; height: 46px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 h1 .light { font-weight: 300; color: var(--muted); }
 
 /* Category pills */
@@ -295,7 +297,10 @@ dialog.recipe ol li::marker { color: var(--accent); font-weight: 700; }
 .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
 .bar-track { height: 8px; background: var(--panel-light); border-radius: 4px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
-.bar.over .bar-fill { background: #ff9f43; }
+.bar.warn .bar-fill { background: #ffd43b; }
+.bar.warn .bar-label span:last-child { color: #ffd43b; }
+.bar.over .bar-fill { background: #ff6b6b; }
+.bar.over .bar-label span:last-child { color: #ff6b6b; }
 .link { background: none; border: none; color: var(--accent); padding: 0; font-size: 0.9rem; }
 button.avatar { color: var(--text); font-size: 1rem; cursor: pointer; }
 .goal-share { color: var(--accent); font-size: 0.9rem; margin: -10px 0 18px; min-height: 1em; }
@@ -365,14 +370,14 @@ dialog.week { width: min(1100px, 96vw); }
   .hero-number { display: none; }
   .heart { width: 44px; height: 44px; font-size: 1.3rem; }
   .account .ghost { padding: 6px 10px; font-size: 0.8rem; }
-  .header { flex-wrap: wrap; }
-  .account { order: -1; width: 100%; justify-content: flex-end; }
+  .brand { font-size: 1.5rem; }
+  .brand img { width: 36px; height: 36px; }
   .avatar { width: 38px; height: 38px; }
   .side-card { width: 150px; }
-  .day-tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .day-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
   .bars { grid-template-columns: repeat(2, 1fr); }
   .form-grid.four { grid-template-columns: repeat(2, 1fr); }
-  .day-tab { padding: 10px 6px; font-size: 0.9rem; }
+  .day-tab { padding: 9px 2px; font-size: 0.78rem; }
   .hero-buttons .cta, .hero-buttons .ghost.big { padding: 12px 20px; font-size: 0.95rem; }
   .nutrition { font-size: 0.8rem; }
   .recipe-top .plate { width: 80px; height: 80px; font-size: 2.4rem; }

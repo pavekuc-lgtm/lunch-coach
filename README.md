@@ -1,6 +1,6 @@
-# lunch-coach
+# Spoonora
 
-Personal meal advisor: Obědový rádce. A simple web app that suggests Czech and European meals for the whole day (breakfast, lunch with soup, snack, dinner), with recipes and nutrition.
+Spoonora: a personal meal advisor. A simple web app that suggests Czech and European meals for the whole day (breakfast, lunch with soup, snack, dinner), with recipes and nutrition.
 
 Live at https://lunch-coach.netlify.app
 

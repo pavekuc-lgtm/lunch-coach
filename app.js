@@ -29,7 +29,6 @@ function courseForNow() {
   return "dinner";
 }
 
-const TITLES = { breakfast: "k snídani?", lunch: "k obědu?", snack: "ke svačině?", dinner: "k večeři?" };
 const COURSE_LABELS = { breakfast: "🌅 snídaně", soup: "🥣 polévka", main: "🍲 oběd", snack: "🍎 svačina", dinner: "🌙 večeře" };
 
 // Is this meal a favourite of the signed-in person? Of anyone in the family?
@@ -207,9 +206,30 @@ function suggest() {
     return;
   }
 
-  const meal = pickOther(options, currentMeal);
+  // With a daily goal: choose among the few meals that fit what's left of it best.
+  // Without one: any matching meal.
+  const ranked = rankByGoal(options, activeCourse, currentSoup);
+  const pool = hasGoal() ? ranked.slice(0, Math.max(4, Math.ceil(ranked.length / 4))) : options;
+  const meal = pickOther(pool, currentMeal);
   showMeal(meal);
-  showSideList(shuffle(options).filter(m => m !== meal));
+  const others = ranked.filter(m => m !== meal);
+  showSideList(hasGoal() ? others : shuffle(others));
+}
+
+// After "I ate this": jump to the next meal of the day.
+// Breakfast → snack → lunch → snack → dinner → (next day) breakfast.
+// Eating the soup keeps you on lunch, so you can eat the main dish too.
+function afterEating(meal) {
+  if (meal.course === "soup") return;
+  const course = meal.course === "main" ? "lunch" : meal.course;
+  if (course !== activeCourse) return;   // eaten from the weekly plan etc.: stay where you are
+  const next = {
+    breakfast: "snack",
+    lunch: "snack",
+    snack: ateToday("main") ? "dinner" : "lunch",
+    dinner: "breakfast",
+  }[course];
+  selectCourse(next);
 }
 
 // 7. The recipe window: photo, nutrition, ingredients and steps.
@@ -346,7 +366,6 @@ pills.forEach(pill => {
 function selectCourse(course) {
   activeCourse = course;
   dayTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.course === course));
-  document.getElementById("title-course").textContent = TITLES[course];
   currentMeal = null;
   suggest();
 }

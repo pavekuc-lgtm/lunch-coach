@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Obědový rádce</title>
+  <title>Spoonora</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <!-- "Outfit" is a free font from Google Fonts, similar to the design sample. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +17,6 @@
 
     <!-- Left: narrow menu bar with icons (hidden on phones). -->
     <nav class="sidebar">
-      <div class="logo">🥟</div>
       <span class="nav-icon active" title="Domů">⌂</span>
       <span class="nav-icon" id="nav-fav" title="Oblíbené">♡</span>
       <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
@@ -26,12 +26,12 @@
     <!-- Middle: header, filters and the main suggestion. -->
     <main class="main">
       <header class="header">
-        <div class="stat">
-          <span class="stat-icon">★</span>
-          <span class="stat-number" id="count">0</span>
-          <span class="stat-label">jídel<br>v nabídce</span>
+        <!-- Logo and name. (The number of meals is still kept in #count for screen readers.) -->
+        <div class="brand">
+          <img src="logo.svg" alt="">
+          <span>spoonora</span>
+          <span class="visually-hidden"><span id="count">0</span> jídel v nabídce</span>
         </div>
-        <h1><span class="light">Co si dnes dáme</span><br><span id="title-course">k obědu?</span></h1>
         <!-- Sign-in button, or the signed-in person's initial. JavaScript fills this in. -->
         <div class="account" id="account"></div>
       </header>
