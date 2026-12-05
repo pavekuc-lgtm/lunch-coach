@@ -158,7 +158,7 @@ function showSideList(options) {
     card.className = "side-card";
     const likes = familyLikes(meal);
     const likesText = likes > 0 ? `<span class="fav-count">♥ ${likes}</span>` : "";
-    card.innerHTML = `<div class="plate"></div><span>${meal.name}</span>
+    card.innerHTML = `<div class="plate"></div><span>${escapeHtml(meal.name)}</span>
                       <span class="side-kcal">${meal.nutrition.kcal} kcal${sideShare(meal)}</span>${likesText}`;
     setPlate(card.querySelector(".plate"), meal);
     card.addEventListener("click", () => {
@@ -226,8 +226,9 @@ function openRecipe(meal) {
     <div class="recipe-top">
       <div class="plate" id="recipe-plate"></div>
       <div>
-        <span class="badge">${COURSE_LABELS[meal.course]} · ⏱ ${formatTime(meal.minutes)}</span>
-        <h2>${meal.name}</h2>
+        <span class="badge">${COURSE_LABELS[meal.course]} · ⏱ ${formatTime(meal.minutes)}${
+          meal.custom ? " · 👪 vlastní jídlo" : meal.edited ? " · ✏️ upravený recept" : ""}</span>
+        <h2>${escapeHtml(meal.name)}</h2>
       </div>
     </div>
     <p class="recipe-note">Výživové hodnoty na 1 běžnou porci (orientačně):</p>
@@ -238,9 +239,9 @@ function openRecipe(meal) {
       <div><strong>${n.fat} g</strong><span>tuky</span>${shareTag("fat")}</div>
     </div>
     <h3>Suroviny <small>(${SERVINGS} porce)</small></h3>
-    <ul>${meal.recipe.ingredients.map(item => `<li>${item}</li>`).join("")}</ul>
+    <ul>${meal.recipe.ingredients.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
     <h3>Postup</h3>
-    <ol>${meal.recipe.steps.map(step => `<li>${step}</li>`).join("")}</ol>
+    <ol>${meal.recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
     <h3>Fotka</h3>
     <div class="photo-tools" id="photo-tools"></div>`;
   setPlate(document.getElementById("recipe-plate"), meal);
@@ -312,6 +313,16 @@ document.getElementById("soup-name").addEventListener("click", () => openRecipe(
 document.getElementById("eat-main").addEventListener("click", () => eatMeal(currentMeal));
 document.getElementById("soup-eat").addEventListener("click", () => eatMeal(currentSoup));
 document.getElementById("recipe-eat").addEventListener("click", () => eatMeal(recipeMeal));
+document.getElementById("recipe-edit").addEventListener("click", () => {
+  recipeDialog.close();
+  openEditor(recipeMeal);
+});
+// "+ Add your own meal": starts on the course of the active tab.
+function addMeal() {
+  openEditor(null, activeCourse === "lunch" ? "main" : activeCourse);
+}
+document.getElementById("add-meal").addEventListener("click", addMeal);
+document.getElementById("nav-add").addEventListener("click", addMeal);
 document.getElementById("soup-next").addEventListener("click", () => {
   showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
 });
@@ -394,6 +405,7 @@ async function refreshUser() {
   user = await getUser();
   favorites = user ? await loadFavorites() : [];
   setFamilyPhotos(user ? await loadMealPhotos() : []);
+  await refreshCustomMeals();
   renderAccount();
   updateHeart();
   await refreshGoals();

@@ -19,6 +19,7 @@
       <div class="logo">🥟</div>
       <span class="nav-icon active" title="Domů">⌂</span>
       <span class="nav-icon" id="nav-fav" title="Oblíbené">♡</span>
+      <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
       <span class="nav-icon" title="Týdenní plán (brzy)">▦</span>
     </nav>
 
@@ -108,6 +109,7 @@
     <aside class="side">
       <h3>Další nápady</h3>
       <div id="side-list"></div>
+      <button class="ghost add-meal" id="add-meal">＋ Přidat vlastní jídlo</button>
       <p class="credits">Fotky: <a href="https://unsplash.com/?utm_source=lunch_coach&amp;utm_medium=referral" target="_blank">Unsplash</a>
         a <a href="https://www.wikipedia.org" target="_blank">Wikipedie</a></p>
     </aside>
@@ -121,8 +123,19 @@
   <dialog id="recipe" class="recipe">
     <div id="recipe-body"></div>
     <div class="login-buttons">
+      <button type="button" class="ghost" id="recipe-edit">✏️ Upravit</button>
       <button type="button" class="ghost" id="recipe-eat">✓ Snědl jsem</button>
       <button type="button" class="cta" id="recipe-close" autofocus>Zavřít</button>
+    </div>
+  </dialog>
+
+  <!-- Add your own meal or change a recipe. editor.js fills it in. -->
+  <dialog id="editor" class="recipe">
+    <div id="editor-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="ghost danger" id="editor-remove" hidden></button>
+      <button type="button" class="ghost" id="editor-close">Zavřít</button>
+      <button type="button" class="cta" id="editor-save">Uložit</button>
     </div>
   </dialog>
 
@@ -165,6 +178,7 @@
   <script src="meals.js"></script>
   <script src="photos.js"></script>
   <script src="goals.js"></script>
+  <script src="editor.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

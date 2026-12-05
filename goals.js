@@ -116,7 +116,7 @@ async function eatMeal(meal) {
 function openTodayLog() {
   const dialog = document.getElementById("today");
   const list = todayLog.length
-    ? todayLog.map(row => `<li><span>${row.meal_name} <small>${Math.round(row.kcal)} kcal</small></span>
+    ? todayLog.map(row => `<li><span>${escapeHtml(row.meal_name)} <small>${Math.round(row.kcal)} kcal</small></span>
                              <button class="round small" data-id="${row.id}" title="Odebrat">✕</button></li>`).join("")
     : `<li>Dnes zatím nic.</li>`;
   document.getElementById("today-body").innerHTML = `<h3>Dnes jsem snědl</h3><ul class="log">${list}</ul>`;

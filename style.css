@@ -314,6 +314,15 @@ ul.log small { color: var(--muted); margin-left: 6px; }
   background: var(--bg); color: var(--text); font: inherit;
 }
 
+/* Meal editor */
+dialog textarea {
+  width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #333;
+  background: var(--bg); color: var(--text); font: inherit; line-height: 1.4; resize: vertical;
+}
+.chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.ghost.danger { margin-right: auto; color: #ff8a80; }
+.add-meal { width: 100%; margin-top: 12px; }
+
 /* ---------- Phones and small screens ---------- */
 @media (max-width: 800px) {
   .app { grid-template-columns: minmax(0, 1fr); min-height: auto; }

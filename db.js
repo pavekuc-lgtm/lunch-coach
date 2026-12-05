@@ -185,3 +185,28 @@ async function removeLogEntry(id) {
   if (error) toast("Chyba při odebírání: " + error.message, true);
   return !error;
 }
+
+// ---------- Own meals and edited recipes (shared by the family) ----------
+
+async function loadCustomMeals() {
+  if (!db) return [];
+  const { data, error } = await db.from("custom_meals").select("key, meal");
+  if (error) {
+    toast("Chyba při načítání vlastních jídel: " + error.message, true);
+    return [];
+  }
+  return data;
+}
+
+async function saveCustomMeal(key, meal) {
+  const { error } = await db.from("custom_meals")
+    .upsert({ key, meal, user_id: user.id, updated_at: new Date().toISOString() });
+  if (error) toast("Chyba při ukládání jídla: " + error.message, true);
+  return !error;
+}
+
+async function removeCustomMeal(key) {
+  const { error } = await db.from("custom_meals").delete().eq("key", key);
+  if (error) toast("Chyba při mazání jídla: " + error.message, true);
+  return !error;
+}
