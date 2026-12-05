@@ -182,6 +182,7 @@ function suggest() {
     const plate = document.getElementById("hero-plate");
     plate.dataset.meal = "";
     plate.textContent = "🤷";
+    plate.classList.add("emoji");
     document.getElementById("hero-name").textContent = "Nic neodpovídá filtrům. Zkuste je uvolnit.";
     document.getElementById("hero-time").textContent = "";
     document.getElementById("hero-kind").textContent = "";

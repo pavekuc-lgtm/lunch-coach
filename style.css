@@ -122,19 +122,12 @@ h1 .light { font-weight: 300; color: var(--muted); }
   position: absolute; left: 0; top: 0;
   font-size: 2.4rem; color: #333; font-weight: 600;
 }
-.hero-bg {   /* the big faded text behind the plate */
-  position: absolute; left: 0; right: 0; top: 70px;
-  font-size: 7rem; font-weight: 700;
-  color: rgba(255, 255, 255, 0.03);
-  white-space: nowrap; pointer-events: none;
-}
-
 .hero-row { display: flex; align-items: flex-end; justify-content: center; gap: 28px; }
 
 .plate {
   width: 240px; height: 240px;
   border-radius: 50%;
-  background: radial-gradient(circle, #f4f1ea 55%, #dcd6c8 100%);
+  background: var(--panel);             /* dark while the photo loads */
   border: 6px solid #2a2a2a;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
   display: grid; place-items: center;
@@ -142,6 +135,7 @@ h1 .light { font-weight: 300; color: var(--muted); }
   overflow: hidden;
 }
 .plate img { width: 100%; height: 100%; object-fit: cover; }
+.plate.emoji { background: radial-gradient(circle, #f4f1ea 55%, #dcd6c8 100%); }  /* light "plate" for emoji */
 
 .badge { color: var(--muted); font-size: 0.95rem; padding-bottom: 20px; white-space: nowrap; }
 
@@ -297,7 +291,7 @@ dialog.recipe ol li::marker { color: var(--accent); font-weight: 700; }
   .main { padding: 20px 16px; }
   .header { gap: 16px; }
   h1 { font-size: 1.8rem; }
-  .hero-bg, .hero-number { display: none; }
+  .hero-number { display: none; }
   .heart { width: 44px; height: 44px; font-size: 1.3rem; }
   .account .ghost { padding: 6px 10px; font-size: 0.8rem; }
   .header { flex-wrap: wrap; }
