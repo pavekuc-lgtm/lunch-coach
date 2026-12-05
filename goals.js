@@ -68,8 +68,9 @@ function progressBars(total) {
   return MACROS.map(m => {
     const goal = profile[m.key];
     const pct = Math.round(100 * total[m.key] / goal);
-    const over = pct > 110 ? " over" : "";
-    return `<div class="bar${over}">
+    // Up to 100 % green, a little over (up to +20 %) yellow, more than that red.
+    const state = pct > 120 ? " over" : pct > 100 ? " warn" : "";
+    return `<div class="bar${state}">
       <div class="bar-label"><span>${m.label}</span><span>${Math.round(total[m.key])} / ${goal}${m.unit}</span></div>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.min(pct, 100)}%"></div></div>
     </div>`;
@@ -108,7 +109,64 @@ async function eatMeal(meal) {
     todayLog = await loadMealLog(todayString());
     renderProgress();
     toast(`✓ ${meal.name} zapsáno`);
+    afterEating(meal);   // app.js: move on to the next meal of the day
   }
+}
+
+// ---------- Suggesting meals that fit what's left of my goal ----------
+//
+// The day has 5 meals. Each gets a share of the daily goal:
+const DAY_SLOTS = [
+  { course: "breakfast", share: 0.25 },
+  { course: "snack",     share: 0.10 },   // morning snack
+  { course: "lunch",     share: 0.35 },   // soup + warm main dish
+  { course: "snack",     share: 0.10 },   // afternoon snack
+  { course: "dinner",    share: 0.20 },
+];
+
+function ateToday(course) {
+  return todayLog.some(row => row.course === course);
+}
+
+// Which of the 5 meals is this? (A snack before lunch is the morning one.)
+function slotIndex(course) {
+  if (course === "snack") return ateToday("main") ? 3 : 1;
+  return DAY_SLOTS.findIndex(slot => slot.course === course);
+}
+
+// What this meal should roughly bring: what's left of today's goal,
+// divided among the meals still to come. Dinner, the last one, gets all that's left.
+function mealTarget(course) {
+  const eaten = sumValues(todayLog);
+  const left = {};
+  for (const m of MACROS) left[m.key] = Math.max(0, profile[m.key] - eaten[m.key]);
+  const rest = DAY_SLOTS.slice(slotIndex(course));
+  const part = rest[0].share / rest.reduce((sum, slot) => sum + slot.share, 0);
+  const target = {};
+  for (const m of MACROS) target[m.key] = left[m.key] * part;
+  return target;
+}
+
+// How far a meal is from the target (smaller = better).
+// Calories and protein count 3×, carbs and fat 1×. A bit more protein is fine, so it counts less.
+function goalDistance(values, target) {
+  let distance = 0;
+  for (const m of MACROS) {
+    const diff = (values[m.key] - target[m.key]) / profile[m.key];
+    let weight = m.key === "kcal" || m.key === "protein" ? 3 : 1;
+    if (m.key === "protein" && diff > 0) weight = 1.5;
+    distance += weight * Math.abs(diff);
+  }
+  return distance;
+}
+
+// Sort meals from the best fit to the worst. For lunch, the soup (if not eaten yet) counts too.
+function rankByGoal(meals, course, soup = null) {
+  if (!hasGoal()) return meals;
+  const target = mealTarget(course);
+  const extra = course === "lunch" && soup && !ateToday("soup") ? soup.nutrition : null;
+  const score = meal => goalDistance(extra ? sumValues([meal.nutrition, extra]) : meal.nutrition, target);
+  return [...meals].sort((a, b) => score(a) - score(b));
 }
 
 // ---------- Today's list (to remove a mistake) ----------
