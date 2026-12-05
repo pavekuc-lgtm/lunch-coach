@@ -43,6 +43,9 @@
         <button class="day-tab" data-course="dinner">🌙 Večeře</button>
       </nav>
 
+      <!-- Today's progress against my daily goal (only when signed in). -->
+      <section class="progress" id="progress" hidden></section>
+
       <!-- Category pills: one is active at a time. data-filter says what it keeps. -->
       <div class="pills" id="pills">
         <button class="pill active" data-filter="all">Vše</button>
@@ -77,6 +80,7 @@
           <strong id="soup-name"></strong>
           <span class="soup-kcal" id="soup-kcal"></span>
         </div>
+        <button class="round" id="soup-eat" title="Snědl jsem">✓</button>
         <button class="round" id="soup-next" title="Jiná polévka">↻</button>
       </section>
 
@@ -91,8 +95,10 @@
         </div>
         <h2 id="hero-name"></h2>
         <div class="nutrition" id="hero-nutrition"></div>
+        <div class="goal-share" id="hero-share"></div>
         <div class="hero-buttons">
           <button class="ghost big" id="open-recipe">📖 Recept</button>
+          <button class="ghost big" id="eat-main">✓ Snědl jsem</button>
           <button class="cta" id="suggest">Navrhni jiný</button>
         </div>
       </section>
@@ -115,7 +121,25 @@
   <dialog id="recipe" class="recipe">
     <div id="recipe-body"></div>
     <div class="login-buttons">
+      <button type="button" class="ghost" id="recipe-eat">✓ Snědl jsem</button>
       <button type="button" class="cta" id="recipe-close" autofocus>Zavřít</button>
+    </div>
+  </dialog>
+
+  <!-- Profile and daily goal. -->
+  <dialog id="profile" class="recipe">
+    <div id="profile-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="ghost" id="profile-close">Zavřít</button>
+      <button type="button" class="cta" id="profile-save">Uložit</button>
+    </div>
+  </dialog>
+
+  <!-- What I ate today. -->
+  <dialog id="today">
+    <div id="today-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="today-close" autofocus>Zavřít</button>
     </div>
   </dialog>
 
@@ -140,6 +164,7 @@
   <!-- Load the meal list first, then the logic that uses it. -->
   <script src="meals.js"></script>
   <script src="photos.js"></script>
+  <script src="goals.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

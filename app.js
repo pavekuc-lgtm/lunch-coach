@@ -121,6 +121,7 @@ function showMeal(meal) {
   document.getElementById("hero-time").textContent = `⏱ ${formatTime(meal.minutes)}`;
   document.getElementById("hero-kind").textContent = COURSE_LABELS[meal.course];
   document.getElementById("hero-nutrition").textContent = "🔥 " + nutritionText(meal);
+  document.getElementById("hero-share").textContent = goalShareText(meal);
   document.getElementById("hero-number").textContent =
     String(shownCount).padStart(2, "0") + ".";
   updateHeart();
@@ -134,7 +135,8 @@ function showSoup(soup) {
   if (!soup) return;
   setPlate(document.getElementById("soup-plate"), soup);
   document.getElementById("soup-name").textContent = soup.name;
-  document.getElementById("soup-kcal").textContent = `${soup.nutrition.kcal} kcal · ⏱ ${formatTime(soup.minutes)}`;
+  document.getElementById("soup-kcal").textContent =
+    `${soup.nutrition.kcal} kcal${sideShare(soup)} · ⏱ ${formatTime(soup.minutes)}`;
 }
 
 // Fill or empty the heart next to the main meal.
@@ -157,7 +159,7 @@ function showSideList(options) {
     const likes = familyLikes(meal);
     const likesText = likes > 0 ? `<span class="fav-count">♥ ${likes}</span>` : "";
     card.innerHTML = `<div class="plate"></div><span>${meal.name}</span>
-                      <span class="side-kcal">${meal.nutrition.kcal} kcal</span>${likesText}`;
+                      <span class="side-kcal">${meal.nutrition.kcal} kcal${sideShare(meal)}</span>${likesText}`;
     setPlate(card.querySelector(".plate"), meal);
     card.addEventListener("click", () => {
       showMeal(meal);
@@ -165,6 +167,12 @@ function showSideList(options) {
     });
     list.appendChild(card);
   }
+}
+
+// " · 28 % cíle" after the calories, when I have a daily goal.
+function sideShare(meal) {
+  const share = goalShare(meal.nutrition);
+  return share ? ` · ${share.kcal} % cíle` : "";
 }
 
 // 6. Pick new meals for the active part of the day and refresh everything.
@@ -187,6 +195,7 @@ function suggest() {
     document.getElementById("hero-time").textContent = "";
     document.getElementById("hero-kind").textContent = "";
     document.getElementById("hero-nutrition").textContent = "";
+    document.getElementById("hero-share").textContent = "";
     document.getElementById("side-list").innerHTML = "";
     currentMeal = null;
     updateHeart();
@@ -205,10 +214,14 @@ function suggest() {
 
 // 7. The recipe window: photo, nutrition, ingredients and steps.
 const recipeDialog = document.getElementById("recipe");
+let recipeMeal = null;   // the meal shown in the recipe window
 
 function openRecipe(meal) {
   if (!meal) return;
   const n = meal.nutrition;
+  const share = goalShare(n);
+  const shareTag = key => share ? `<em>${share[key]} % cíle</em>` : "";
+  recipeMeal = meal;
   document.getElementById("recipe-body").innerHTML = `
     <div class="recipe-top">
       <div class="plate" id="recipe-plate"></div>
@@ -219,10 +232,10 @@ function openRecipe(meal) {
     </div>
     <p class="recipe-note">Výživové hodnoty na 1 běžnou porci (orientačně):</p>
     <div class="macros">
-      <div><strong>${n.kcal}</strong><span>kcal</span></div>
-      <div><strong>${n.protein} g</strong><span>bílkoviny</span></div>
-      <div><strong>${n.carbs} g</strong><span>sacharidy</span></div>
-      <div><strong>${n.fat} g</strong><span>tuky</span></div>
+      <div><strong>${n.kcal}</strong><span>kcal</span>${shareTag("kcal")}</div>
+      <div><strong>${n.protein} g</strong><span>bílkoviny</span>${shareTag("protein")}</div>
+      <div><strong>${n.carbs} g</strong><span>sacharidy</span>${shareTag("carbs")}</div>
+      <div><strong>${n.fat} g</strong><span>tuky</span>${shareTag("fat")}</div>
     </div>
     <h3>Suroviny <small>(${SERVINGS} porce)</small></h3>
     <ul>${meal.recipe.ingredients.map(item => `<li>${item}</li>`).join("")}</ul>
@@ -296,6 +309,9 @@ document.getElementById("hero-plate").addEventListener("click", () => openRecipe
 document.getElementById("hero-name").addEventListener("click", () => openRecipe(currentMeal));
 document.getElementById("soup-plate").addEventListener("click", () => openRecipe(currentSoup));
 document.getElementById("soup-name").addEventListener("click", () => openRecipe(currentSoup));
+document.getElementById("eat-main").addEventListener("click", () => eatMeal(currentMeal));
+document.getElementById("soup-eat").addEventListener("click", () => eatMeal(currentSoup));
+document.getElementById("recipe-eat").addEventListener("click", () => eatMeal(recipeMeal));
 document.getElementById("soup-next").addEventListener("click", () => {
   showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
 });
@@ -351,8 +367,9 @@ function renderAccount() {
   const box = document.getElementById("account");
   if (user) {
     box.innerHTML = `<button class="ghost" id="logout">Odhlásit</button>
-                     <div class="avatar" title="${user.email}">${user.email[0]}</div>`;
+                     <button class="avatar" id="open-profile" title="Profil a denní cíl">${user.email[0]}</button>`;
     document.getElementById("logout").addEventListener("click", logout);
+    document.getElementById("open-profile").addEventListener("click", openProfile);
   } else {
     box.innerHTML = `<button class="ghost" id="open-login">Přihlásit</button>`;
     document.getElementById("open-login").addEventListener("click", () => loginDialog.showModal());
@@ -379,6 +396,8 @@ async function refreshUser() {
   setFamilyPhotos(user ? await loadMealPhotos() : []);
   renderAccount();
   updateHeart();
+  await refreshGoals();
+  if (currentMeal) document.getElementById("hero-share").textContent = goalShareText(currentMeal);
   document.getElementById("count").textContent = matchingMeals().length;
 }
 if (db) {
