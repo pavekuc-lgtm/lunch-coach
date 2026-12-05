@@ -47,7 +47,7 @@ function stepFromClock() {
   return 4;                  // dinner
 }
 
-// Which step a tab means. The snack tab: the morning one before lunch, else the afternoon one.
+// Which step a kind of meal means. A snack: the morning one before lunch, else the afternoon one.
 function stepForCourse(course) {
   if (course === "snack") return dayStep <= 1 ? 1 : 3;
   return DAY_STEPS.indexOf(course);
@@ -151,11 +151,19 @@ function displayMeal(meal) {
   document.getElementById("hero-kind").textContent = COURSE_LABELS[meal.course];
   document.getElementById("hero-nutrition").textContent = "🔥 " + nutritionText(meal);
   document.getElementById("hero-share").textContent = goalShareText(meal);
-  document.getElementById("hero-number").textContent =
-    String(shownIndex + 1).padStart(2, "0") + ".";
   document.getElementById("hero-prev").disabled = shownIndex <= 0;
   document.getElementById("hero-next").disabled = false;
   updateHeart();
+  updateEatButton();
+}
+
+// "Snědl jsem" is only an outline at first. Once I ate this meal today,
+// it turns green and gets a tick.
+function updateEatButton() {
+  const button = document.getElementById("eat-main");
+  const eaten = currentMeal !== null && todayLog.some(row => row.meal_name === currentMeal.name);
+  button.classList.toggle("done", eaten);
+  button.textContent = eaten ? "✓ Snědl jsem" : "Snědl jsem";
 }
 
 // The arrows: ‹ back to the previous idea, › forward (or a brand new idea at the end).
@@ -288,9 +296,17 @@ function suggest() {
     return;
   }
 
-  const meal = pickMeal();
+  // Coming back to a part of the day I already ate: show that meal first (with its green tick).
+  const meal = eatenInStep(options) || pickMeal();
   showMeal(meal);
   showSideList(sideOptions(meal));
+}
+
+// The meal I ate today in the active step of the day, if it is among the options.
+function eatenInStep(options) {
+  const logCourse = ["breakfast", "snack", "main", "snack2", "dinner"][dayStep];
+  const row = todayLog.find(row => row.course === logCourse);
+  return row ? options.find(meal => meal.name === row.meal_name) : undefined;
 }
 
 // The favourites list: every meal the family likes, with a photo and
@@ -465,22 +481,19 @@ function setFilter(filter) {
 pills.forEach(pill => pill.addEventListener("click", () => setFilter(pill.dataset.filter)));
 moreCuisines.addEventListener("change", () => setFilter(moreCuisines.value || "all"));
 
-function selectCourse(course) {
-  if (DAY_STEPS[dayStep] !== course) saveDayStep(stepForCourse(course));
-  activeCourse = course;
-  dayTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.course === course));
-  // Show which snack it is: "Svačina 1" (morning) or "Svačina 2" (afternoon).
-  document.querySelector('.day-tab[data-course="snack"]').textContent =
-    "🍎 Svačina " + (dayStep === 3 ? "2" : "1");
+// Go to one of the 5 steps of the day (a tab, or after "I ate this").
+function selectStep(step) {
+  saveDayStep(step);
+  activeCourse = DAY_STEPS[step];
+  dayTabs.forEach(tab => tab.classList.toggle("active", Number(tab.dataset.step) === step));
   currentMeal = null;
   suggest();
 }
-dayTabs.forEach(tab => tab.addEventListener("click", () => selectCourse(tab.dataset.course)));
+dayTabs.forEach(tab => tab.addEventListener("click", () => selectStep(Number(tab.dataset.step))));
 
-// Go to one step of the day (used after "I ate this").
-function selectStep(step) {
-  saveDayStep(step);
-  selectCourse(DAY_STEPS[step]);
+// Go to a kind of meal ("lunch", "snack", ...). Stays on the current step when it already fits.
+function selectCourse(course) {
+  selectStep(DAY_STEPS[dayStep] === course ? dayStep : stepForCourse(course));
 }
 
 // A new day: reset today's numbers and start again from the clock.

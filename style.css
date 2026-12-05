@@ -120,16 +120,12 @@ h1 .light { font-weight: 300; color: var(--muted); }
 /* ---------- The main suggestion ---------- */
 .hero { position: relative; text-align: center; margin-top: 24px; }
 
-.hero-number {
-  position: absolute; left: 0; top: 0;
-  font-size: 2.4rem; color: #333; font-weight: 600;
-}
 .hero-row { display: flex; align-items: center; justify-content: center; gap: 28px; }
 .hero-badges { display: flex; justify-content: center; gap: 18px; margin-top: 14px; min-height: 1.2em; }
 .arrow {
-  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
-  border: 1px solid #2e2e2e; background: transparent;
-  color: var(--muted); font-size: 1.8rem; line-height: 1; padding-bottom: 4px;
+  width: 60px; height: 60px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid #555; background: var(--panel);
+  color: var(--text); font-size: 2.4rem; line-height: 1; padding-bottom: 6px;
 }
 .arrow:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
 .arrow:disabled { opacity: 0.25; cursor: default; }
@@ -157,6 +153,15 @@ h1 .light { font-weight: 300; color: var(--muted); }
   padding: 14px 38px; font-size: 1.05rem; font-weight: 600;
 }
 .cta:hover { background: var(--accent-dark); }
+
+/* "Snědl jsem": an outline first, filled green once the meal is eaten today. */
+.eat {
+  background: transparent; color: var(--accent);
+  border: 2px solid var(--accent); border-radius: 30px;
+  padding: 12px 36px; font-size: 1.05rem; font-weight: 600;
+}
+.eat:hover { background: rgba(255, 255, 255, 0.05); }
+.eat.done { background: var(--accent); color: #111; }
 
 /* A small fade-in each time the meal changes. */
 .pop { animation: pop 0.35s ease; }
@@ -411,7 +416,7 @@ dialog a { color: var(--accent); }
 
 /* ---------- Phones and small screens ---------- */
 @media (max-width: 800px) {
-  .arrow { width: 40px; height: 40px; font-size: 1.5rem; }
+  .arrow { width: 48px; height: 48px; font-size: 2rem; padding-bottom: 5px; }
   .hero-row { gap: 10px; }
   .fav-row .plate { width: 56px; height: 56px; font-size: 1.7rem; }
   .fav-row { gap: 12px; padding: 10px 12px; }
@@ -428,17 +433,17 @@ dialog a { color: var(--accent); }
   .main { padding: 20px 16px; }
   .header { gap: 16px; }
   h1 { font-size: 1.8rem; }
-  .hero-number { display: none; }
   .heart { width: 44px; height: 44px; font-size: 1.3rem; }
   .account .ghost { padding: 6px 10px; font-size: 0.8rem; }
   .brand { font-size: 1.5rem; }
   .brand img { width: 36px; height: 36px; }
   .avatar { width: 38px; height: 38px; }
-  .day-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
+  .day-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 16px; }
   .bars { grid-template-columns: repeat(2, 1fr); }
   .form-grid.four { grid-template-columns: repeat(2, 1fr); }
-  .day-tab { padding: 9px 2px; font-size: 0.78rem; }
-  .hero-buttons .cta, .hero-buttons .ghost.big { padding: 12px 20px; font-size: 0.95rem; }
+  .day-tab { padding: 7px 2px; font-size: 0.7rem; line-height: 1.2; }
+  .day-tab span { display: block; font-size: 1rem; }
+  .hero-buttons .eat, .hero-buttons .ghost.big { padding: 12px 20px; font-size: 0.95rem; }
   .nutrition { font-size: 0.8rem; }
   .recipe-top .plate { width: 80px; height: 80px; font-size: 2.4rem; }
   .recipe-top h2 { font-size: 1.25rem; }

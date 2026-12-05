@@ -44,10 +44,11 @@
 
       <!-- Parts of the day. One is active; the app picks it by the clock when it opens. -->
       <nav class="day-tabs" id="day-tabs">
-        <button class="day-tab" data-course="breakfast">🌅 Snídaně</button>
-        <button class="day-tab" data-course="snack">🍎 Svačina</button>
-        <button class="day-tab" data-course="lunch">🍲 Oběd</button>
-        <button class="day-tab" data-course="dinner">🌙 Večeře</button>
+        <button class="day-tab" data-step="0"><span>🌅</span> Snídaně</button>
+        <button class="day-tab" data-step="1"><span>🍎</span> Ranní svačina</button>
+        <button class="day-tab" data-step="2"><span>🍲</span> Oběd</button>
+        <button class="day-tab" data-step="3"><span>🍐</span> Odpolední svačina</button>
+        <button class="day-tab" data-step="4"><span>🌙</span> Večeře</button>
       </nav>
 
       <!-- Today's progress against my daily goal (only when signed in). -->
@@ -91,7 +92,6 @@
 
       <!-- The main suggestion. JavaScript fills in the parts with an id. -->
       <section class="hero" id="hero">
-        <div class="hero-number" id="hero-number">01.</div>
         <button class="heart" id="hero-heart" title="Přidat do oblíbených">♡</button>
         <!-- Arrows on both sides of the photo: back to the previous idea, or on to the next. -->
         <div class="hero-row">
@@ -108,7 +108,7 @@
         <div class="goal-share" id="hero-share"></div>
         <div class="hero-buttons">
           <button class="ghost big" id="open-recipe">📖 Recept</button>
-          <button class="cta" id="eat-main">✓ Snědl jsem</button>
+          <button class="eat" id="eat-main">Snědl jsem</button>
         </div>
       </section>
     </main>

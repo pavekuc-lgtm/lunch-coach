@@ -111,6 +111,7 @@ async function reloadLog() {
   monthLog = user ? await loadMealLog(todayString(from), todayString()) : [];
   todayLog = monthLog.filter(row => row.eaten_on === todayString());
   renderProgress();
+  updateEatButton();   // app.js: the green tick on "Snědl jsem"
 }
 
 // "I ate this": save the meal's values to my log for today.
@@ -206,7 +207,7 @@ function openTodayLog() {
 
 // ---------- Chart: how my calories spread over the day ----------
 
-const DAY_PARTS = ["Snídaně", "Svačina 1", "Oběd", "Svačina 2", "Večeře"];
+const DAY_PARTS = ["Snídaně", "Ranní svačina", "Oběd", "Odpolední svačina", "Večeře"];
 
 // Which of the 5 parts of the day a log row belongs to.
 function partOfDay(row) {
