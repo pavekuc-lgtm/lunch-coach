@@ -30,10 +30,18 @@
           <span class="stat-number" id="count">0</span>
           <span class="stat-label">jídel<br>v nabídce</span>
         </div>
-        <h1><span class="light">Co si dnes dáme</span><br>k obědu?</h1>
+        <h1><span class="light">Co si dnes dáme</span><br><span id="title-course">k obědu?</span></h1>
         <!-- Sign-in button, or the signed-in person's initial. JavaScript fills this in. -->
         <div class="account" id="account"></div>
       </header>
+
+      <!-- Parts of the day. One is active; the app picks it by the clock when it opens. -->
+      <nav class="day-tabs" id="day-tabs">
+        <button class="day-tab" data-course="breakfast">🌅 Snídaně</button>
+        <button class="day-tab" data-course="lunch">🍲 Oběd</button>
+        <button class="day-tab" data-course="snack">🍎 Svačina</button>
+        <button class="day-tab" data-course="dinner">🌙 Večeře</button>
+      </nav>
 
       <!-- Category pills: one is active at a time. data-filter says what it keeps. -->
       <div class="pills" id="pills">
@@ -43,8 +51,6 @@
         <button class="pill" data-filter="eu">Evropská</button>
         <button class="pill" data-filter="vegetarian">Vegetariánské</button>
         <button class="pill" data-filter="kids">Pro děti</button>
-        <button class="pill" data-filter="box">S sebou</button>
-        <button class="pill" data-filter="out">Venku</button>
       </div>
 
       <!-- Extra options: cooking time and things to avoid. -->
@@ -63,6 +69,17 @@
         <label class="chip"><input type="checkbox" class="avoid" value="fish"> ryb</label>
       </div>
 
+      <!-- Lunch only: the soup that goes with the main dish. -->
+      <section class="soup" id="soup" hidden>
+        <div class="plate small" id="soup-plate"></div>
+        <div class="soup-text">
+          <span class="soup-label">Polévka</span>
+          <strong id="soup-name"></strong>
+          <span class="soup-kcal" id="soup-kcal"></span>
+        </div>
+        <button class="round" id="soup-next" title="Jiná polévka">↻</button>
+      </section>
+
       <!-- The main suggestion. JavaScript fills in the parts with an id. -->
       <section class="hero">
         <div class="hero-number" id="hero-number">01.</div>
@@ -74,7 +91,11 @@
           <span class="badge" id="hero-kind"></span>
         </div>
         <h2 id="hero-name"></h2>
-        <button class="cta" id="suggest">Navrhni jiný</button>
+        <div class="nutrition" id="hero-nutrition"></div>
+        <div class="hero-buttons">
+          <button class="ghost big" id="open-recipe">📖 Recept</button>
+          <button class="cta" id="suggest">Navrhni jiný</button>
+        </div>
       </section>
     </main>
 
@@ -88,6 +109,14 @@
 
   <!-- Short messages ("saved", errors) appear here. -->
   <div class="toast" id="toast"></div>
+
+  <!-- Recipe window: opens when you click a meal. JavaScript fills it in. -->
+  <dialog id="recipe" class="recipe">
+    <div id="recipe-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="recipe-close">Zavřít</button>
+    </div>
+  </dialog>
 
   <!-- Sign-in window: a small form that opens over the page. -->
   <dialog id="login">
@@ -109,6 +138,7 @@
 
   <!-- Load the meal list first, then the logic that uses it. -->
   <script src="meals.js"></script>
+  <script src="photos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

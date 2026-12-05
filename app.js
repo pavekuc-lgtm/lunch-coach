@@ -4,17 +4,33 @@
 const timeSelect = document.getElementById("time");
 const suggestButton = document.getElementById("suggest");
 const pills = document.querySelectorAll(".pill");
+const dayTabs = document.querySelectorAll(".day-tab");
 
-// Which category pill is active ("all", "cz", "eu", "vegetarian", ...).
+// Which part of the day ("breakfast", "lunch", "snack", "dinner")
+// and which category pill ("all", "fav", "cz", ...) are active.
+let activeCourse = courseForNow();
 let activeFilter = "all";
 
-// The meal in the middle, and how many we've shown (for the "01." counter).
+// The meals on screen, and how many we've shown (for the "01." counter).
 let currentMeal = null;
+let currentSoup = null;
 let shownCount = 0;
 
 // Who is signed in (null = nobody), and the family's favourites from the database.
 let user = null;
 let favorites = [];   // a list of { user_id, meal_name }
+
+// Pick the part of the day from the clock, so the app opens on the right one.
+function courseForNow() {
+  const hour = new Date().getHours();
+  if (hour < 10) return "breakfast";
+  if (hour < 15) return "lunch";
+  if (hour < 17) return "snack";
+  return "dinner";
+}
+
+const TITLES = { breakfast: "k snídani?", lunch: "k obědu?", snack: "ke svačině?", dinner: "k večeři?" };
+const COURSE_LABELS = { breakfast: "🌅 snídaně", soup: "🥣 polévka", main: "🍲 oběd", snack: "🍎 svačina", dinner: "🌙 večeře" };
 
 // Is this meal a favourite of the signed-in person? Of anyone in the family?
 function isMyFavorite(meal) {
@@ -35,20 +51,19 @@ function fitsCategory(meal) {
       return meal.tags.includes(activeFilter);
     case "fav":
       return familyLikes(meal) > 0;
-    case "box":
-    case "out":
-      return meal.type === activeFilter;
     default:
       return true; // "all"
   }
 }
 
-// 3. Keep only the meals that match all the chosen filters.
-function matchingMeals() {
+// 3. Keep only the meals of one course that match all the chosen filters.
+//    For lunch, the big suggestion is the warm "main" dish; soups are picked separately.
+function matchingMeals(course = activeCourse === "lunch" ? "main" : activeCourse) {
   const maxMinutes = Number(timeSelect.value);
   const avoid = [...document.querySelectorAll(".avoid:checked")].map(box => box.value);
 
   return MEALS.filter(meal =>
+    meal.course === course &&
     fitsCategory(meal) &&
     meal.minutes <= maxMinutes &&
     !meal.allergens.some(allergen => avoid.includes(allergen))
@@ -65,6 +80,12 @@ function shuffle(list) {
   return copy;
 }
 
+// Pick a random item that isn't `avoid` (if there's any other choice).
+function pickOther(list, avoid) {
+  const others = list.length > 1 ? list.filter(item => item !== avoid) : list;
+  return others[Math.floor(Math.random() * others.length)];
+}
+
 // Turn minutes into readable Czech text, e.g. 90 -> "1 h 30 min".
 function formatTime(minutes) {
   if (minutes < 60) return `${minutes} min`;
@@ -73,14 +94,17 @@ function formatTime(minutes) {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
-// What goes inside a round plate: the photo if we have one, otherwise the emoji.
-function plateContent(meal) {
-  return meal.image
-    ? `<img src="${meal.image}" alt="${meal.name}">`
-    : meal.emoji;
+// Short nutrition line, e.g. "650 kcal · B 30 g · S 70 g · T 26 g".
+function nutritionText(meal) {
+  const n = meal.nutrition;
+  return `${n.kcal} kcal · bílkoviny ${n.protein} g · sacharidy ${n.carbs} g · tuky ${n.fat} g`;
 }
 
-const KIND_LABELS = { home: "🍳 doma", box: "🥡 s sebou", out: "🍽 venku" };
+// Point a round plate at a meal and let photos.js fill in the picture.
+function setPlate(plate, meal) {
+  plate.dataset.meal = meal.name;
+  fillPlate(plate, meal);
+}
 
 // 4. Show one meal big in the middle.
 function showMeal(meal) {
@@ -88,18 +112,29 @@ function showMeal(meal) {
   shownCount++;
 
   const plate = document.getElementById("hero-plate");
-  plate.innerHTML = plateContent(meal);
+  setPlate(plate, meal);
   plate.classList.remove("pop");
   void plate.offsetWidth;      // restart the animation
   plate.classList.add("pop");
 
   document.getElementById("hero-name").textContent = meal.name;
-  document.getElementById("hero-time").textContent =
-    meal.type === "out" ? "" : `⏱ ${formatTime(meal.minutes)}`;
-  document.getElementById("hero-kind").textContent = KIND_LABELS[meal.type];
+  document.getElementById("hero-time").textContent = `⏱ ${formatTime(meal.minutes)}`;
+  document.getElementById("hero-kind").textContent = COURSE_LABELS[meal.course];
+  document.getElementById("hero-nutrition").textContent = "🔥 " + nutritionText(meal);
   document.getElementById("hero-number").textContent =
     String(shownCount).padStart(2, "0") + ".";
   updateHeart();
+}
+
+// Lunch only: show a soup above the main dish.
+function showSoup(soup) {
+  const box = document.getElementById("soup");
+  currentSoup = soup;
+  box.hidden = !soup;
+  if (!soup) return;
+  setPlate(document.getElementById("soup-plate"), soup);
+  document.getElementById("soup-name").textContent = soup.name;
+  document.getElementById("soup-kcal").textContent = `${soup.nutrition.kcal} kcal · ⏱ ${formatTime(soup.minutes)}`;
 }
 
 // Fill or empty the heart next to the main meal.
@@ -121,7 +156,9 @@ function showSideList(options) {
     card.className = "side-card";
     const likes = familyLikes(meal);
     const likesText = likes > 0 ? `<span class="fav-count">♥ ${likes}</span>` : "";
-    card.innerHTML = `<div class="plate">${plateContent(meal)}</div><span>${meal.name}</span>${likesText}`;
+    card.innerHTML = `<div class="plate"></div><span>${meal.name}</span>
+                      <span class="side-kcal">${meal.nutrition.kcal} kcal</span>${likesText}`;
+    setPlate(card.querySelector(".plate"), meal);
     card.addEventListener("click", () => {
       showMeal(meal);
       showSideList(shuffle(matchingMeals()).filter(m => m !== meal));
@@ -130,16 +167,25 @@ function showSideList(options) {
   }
 }
 
-// 6. Pick a new meal (not the same as the current one) and refresh everything.
+// 6. Pick new meals for the active part of the day and refresh everything.
 function suggest() {
   const options = matchingMeals();
   document.getElementById("count").textContent = options.length;
 
+  if (activeCourse === "lunch") {
+    showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
+  } else {
+    showSoup(null);
+  }
+
   if (options.length === 0) {
-    document.getElementById("hero-plate").innerHTML = "🤷";
+    const plate = document.getElementById("hero-plate");
+    plate.dataset.meal = "";
+    plate.textContent = "🤷";
     document.getElementById("hero-name").textContent = "Nic neodpovídá filtrům. Zkuste je uvolnit.";
     document.getElementById("hero-time").textContent = "";
     document.getElementById("hero-kind").textContent = "";
+    document.getElementById("hero-nutrition").textContent = "";
     document.getElementById("side-list").innerHTML = "";
     currentMeal = null;
     updateHeart();
@@ -151,16 +197,56 @@ function suggest() {
     return;
   }
 
-  let shuffled = shuffle(options);
-  if (shuffled.length > 1) {
-    shuffled = shuffled.filter(meal => meal !== currentMeal);
-  }
-
-  showMeal(shuffled[0]);
-  showSideList(shuffled.slice(1));
+  const meal = pickOther(options, currentMeal);
+  showMeal(meal);
+  showSideList(shuffle(options).filter(m => m !== meal));
 }
 
-// 7. Connect the buttons and filters to the functions above.
+// 7. The recipe window: photo, nutrition, ingredients and steps.
+const recipeDialog = document.getElementById("recipe");
+
+function openRecipe(meal) {
+  if (!meal) return;
+  const n = meal.nutrition;
+  document.getElementById("recipe-body").innerHTML = `
+    <div class="recipe-top">
+      <div class="plate" id="recipe-plate"></div>
+      <div>
+        <span class="badge">${COURSE_LABELS[meal.course]} · ⏱ ${formatTime(meal.minutes)}</span>
+        <h2>${meal.name}</h2>
+      </div>
+    </div>
+    <p class="recipe-note">Výživové hodnoty na 1 běžnou porci (orientačně):</p>
+    <div class="macros">
+      <div><strong>${n.kcal}</strong><span>kcal</span></div>
+      <div><strong>${n.protein} g</strong><span>bílkoviny</span></div>
+      <div><strong>${n.carbs} g</strong><span>sacharidy</span></div>
+      <div><strong>${n.fat} g</strong><span>tuky</span></div>
+    </div>
+    <h3>Suroviny <small>(${SERVINGS} porce)</small></h3>
+    <ul>${meal.recipe.ingredients.map(item => `<li>${item}</li>`).join("")}</ul>
+    <h3>Postup</h3>
+    <ol>${meal.recipe.steps.map(step => `<li>${step}</li>`).join("")}</ol>`;
+  setPlate(document.getElementById("recipe-plate"), meal);
+  recipeDialog.showModal();
+}
+
+document.getElementById("recipe-close").addEventListener("click", () => recipeDialog.close());
+// Clicking outside the window (on the dark backdrop) closes it too.
+recipeDialog.addEventListener("click", event => {
+  if (event.target === recipeDialog) recipeDialog.close();
+});
+
+document.getElementById("open-recipe").addEventListener("click", () => openRecipe(currentMeal));
+document.getElementById("hero-plate").addEventListener("click", () => openRecipe(currentMeal));
+document.getElementById("hero-name").addEventListener("click", () => openRecipe(currentMeal));
+document.getElementById("soup-plate").addEventListener("click", () => openRecipe(currentSoup));
+document.getElementById("soup-name").addEventListener("click", () => openRecipe(currentSoup));
+document.getElementById("soup-next").addEventListener("click", () => {
+  showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
+});
+
+// 8. Connect the buttons, tabs and filters to the functions above.
 suggestButton.addEventListener("click", suggest);
 timeSelect.addEventListener("change", suggest);
 document.querySelectorAll(".avoid").forEach(box => box.addEventListener("change", suggest));
@@ -174,7 +260,16 @@ pills.forEach(pill => {
   });
 });
 
-// 8. Favourites: clicking the heart saves or removes the meal in the database.
+function selectCourse(course) {
+  activeCourse = course;
+  dayTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.course === course));
+  document.getElementById("title-course").textContent = TITLES[course];
+  currentMeal = null;
+  suggest();
+}
+dayTabs.forEach(tab => tab.addEventListener("click", () => selectCourse(tab.dataset.course)));
+
+// 9. Favourites: clicking the heart saves or removes the meal in the database.
 const loginDialog = document.getElementById("login");
 
 document.getElementById("hero-heart").addEventListener("click", async () => {
@@ -197,7 +292,7 @@ document.getElementById("nav-fav").addEventListener("click", () => {
   document.querySelector('.pill[data-filter="fav"]').click();
 });
 
-// 9. Signing in and out.
+// 10. Signing in and out.
 function renderAccount() {
   const box = document.getElementById("account");
   if (user) {
@@ -239,6 +334,6 @@ if (db) {
 }
 
 // Show a first suggestion as soon as the page opens.
-suggest();
+selectCourse(activeCourse);
 refreshUser();
 if (!db) toast("Nepodařilo se načíst databázi, oblíbená nebudou fungovat.", true);
