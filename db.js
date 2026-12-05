@@ -210,3 +210,22 @@ async function removeCustomMeal(key) {
   if (error) toast("Chyba při mazání jídla: " + error.message, true);
   return !error;
 }
+
+// ---------- Weekly plan (shared by the family) ----------
+
+async function loadWeekPlan(weekStart) {
+  if (!db) return {};
+  const { data, error } = await db.from("week_plans").select("plan").eq("week_start", weekStart).maybeSingle();
+  if (error) {
+    toast("Chyba při načítání plánu: " + error.message, true);
+    return {};
+  }
+  return data ? data.plan : {};
+}
+
+async function saveWeekPlan(weekStart, plan) {
+  const { error } = await db.from("week_plans")
+    .upsert({ week_start: weekStart, plan, user_id: user.id, updated_at: new Date().toISOString() });
+  if (error) toast("Chyba při ukládání plánu: " + error.message, true);
+  return !error;
+}

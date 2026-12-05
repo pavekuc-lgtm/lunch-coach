@@ -323,8 +323,39 @@ dialog textarea {
 .ghost.danger { margin-right: auto; color: #ff8a80; }
 .add-meal { width: 100%; margin-top: 12px; }
 
+/* Weekly plan */
+dialog.week { width: min(1100px, 96vw); }
+.week-head { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.week-head h3 { margin: 0; }
+.week-actions { display: flex; justify-content: center; gap: 10px; margin: 16px 0; }
+.week-actions .cta { padding: 10px 22px; font-size: 0.95rem; }
+.week-summary { background: var(--bg); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; }
+.week-summary small { color: var(--muted); }
+.week-summary .bars { margin-top: 10px; }
+.week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.day-card { background: var(--bg); border-radius: 16px; padding: 14px; border: 1px solid transparent; }
+.day-card.today { border-color: var(--accent); }
+.day-title { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+.day-title small { color: var(--muted); }
+.day-kcal { margin-left: auto; font-size: 0.8rem; color: var(--accent); }
+.slot { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; margin: 4px 0; }
+.slot:not(:has(.open)) { grid-template-columns: 86px minmax(0, 1fr) auto; }
+.slot-label { font-size: 0.8rem; color: var(--muted); }
+.slot select {
+  min-width: 0; padding: 7px 8px; border-radius: 10px; border: 1px solid #333;
+  background: var(--panel); color: var(--text); font: inherit; font-size: 0.85rem;
+}
+.bars.mini { grid-template-columns: repeat(2, 1fr); gap: 8px 12px; margin-top: 10px; }
+.bars.mini .bar-label { font-size: 0.7rem; }
+.bars.mini .bar-track { height: 5px; }
+
 /* ---------- Phones and small screens ---------- */
 @media (max-width: 800px) {
+  dialog.week { padding: 18px 12px; }
+  .slot, .slot:not(:has(.open)) { grid-template-columns: 26px minmax(0, 1fr) auto auto; }
+  .slot:not(:has(.open)) { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .slot-text { display: none; }
+  .week-summary .bars { grid-template-columns: repeat(2, 1fr); }
   .app { grid-template-columns: minmax(0, 1fr); min-height: auto; }
   .main { min-width: 0; }
   .sidebar { display: none; }

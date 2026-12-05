@@ -13,11 +13,13 @@ Live at https://lunch-coach.netlify.app
 - `app.js`: the logic that filters and picks a meal
 - `goals.js`: profile, daily goal, % of goal and what I ate today
 - `editor.js`: add your own meal or change a recipe (saved for the whole family)
+- `plan.js`: the weekly plan and how each day fits the daily goal
 - `db.js`: talks to the Supabase database (sign-in and favourites)
 - `supabase/schema.sql`: the favourites table and its security rules
 - `supabase/photos.sql`: storage and table for your own meal photos
 - `supabase/goals.sql`: profiles (daily goal) and the log of eaten meals
 - `supabase/custom-meals.sql`: own meals and changed recipes
+- `supabase/week-plan.sql`: the family's weekly plans
 
 ## Ideas for later
 

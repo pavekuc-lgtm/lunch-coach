@@ -323,6 +323,8 @@ function addMeal() {
 }
 document.getElementById("add-meal").addEventListener("click", addMeal);
 document.getElementById("nav-add").addEventListener("click", addMeal);
+document.getElementById("open-plan").addEventListener("click", openPlan);
+document.getElementById("nav-plan").addEventListener("click", openPlan);
 document.getElementById("soup-next").addEventListener("click", () => {
   showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
 });

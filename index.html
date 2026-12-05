@@ -20,7 +20,7 @@
       <span class="nav-icon active" title="Domů">⌂</span>
       <span class="nav-icon" id="nav-fav" title="Oblíbené">♡</span>
       <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
-      <span class="nav-icon" title="Týdenní plán (brzy)">▦</span>
+      <span class="nav-icon" id="nav-plan" title="Týdenní plán">▦</span>
     </nav>
 
     <!-- Middle: header, filters and the main suggestion. -->
@@ -109,6 +109,7 @@
     <aside class="side">
       <h3>Další nápady</h3>
       <div id="side-list"></div>
+      <button class="ghost add-meal" id="open-plan">📅 Týdenní plán</button>
       <button class="ghost add-meal" id="add-meal">＋ Přidat vlastní jídlo</button>
       <p class="credits">Fotky: <a href="https://unsplash.com/?utm_source=lunch_coach&amp;utm_medium=referral" target="_blank">Unsplash</a>
         a <a href="https://www.wikipedia.org" target="_blank">Wikipedie</a></p>
@@ -136,6 +137,14 @@
       <button type="button" class="ghost danger" id="editor-remove" hidden></button>
       <button type="button" class="ghost" id="editor-close">Zavřít</button>
       <button type="button" class="cta" id="editor-save">Uložit</button>
+    </div>
+  </dialog>
+
+  <!-- Weekly plan. plan.js fills it in. -->
+  <dialog id="week" class="recipe week">
+    <div id="week-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="week-close">Zavřít</button>
     </div>
   </dialog>
 
@@ -179,6 +188,7 @@
   <script src="photos.js"></script>
   <script src="goals.js"></script>
   <script src="editor.js"></script>
+  <script src="plan.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
