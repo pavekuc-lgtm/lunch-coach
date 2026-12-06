@@ -124,7 +124,7 @@ h1 .light { font-weight: 300; color: var(--muted); }
 /* An arrow with a small thing right under it (the time on the left, "Recept" on the right). */
 .hero-side { position: relative; display: flex; }
 .under {
-  position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  position: absolute; top: calc(100% + 44px); left: 50%; transform: translateX(-50%);
   white-space: nowrap; color: var(--muted); font-size: 0.9rem;
 }
 button.under { padding: 6px 14px; }
@@ -438,7 +438,7 @@ dialog a { color: var(--accent); }
 @media (max-width: 800px) {
   .arrow { width: 48px; height: 48px; font-size: 2rem; padding-bottom: 5px; }
   .hero-row { gap: 10px; }
-  .under { font-size: 0.75rem; top: calc(100% + 8px); }
+  .under { font-size: 0.75rem; top: calc(100% + 36px); }
   button.under { padding: 5px 9px; }
   .side-actions { grid-template-columns: 1fr 1fr; }
   .side-actions .wide { grid-column: 1 / -1; }
