@@ -32,8 +32,8 @@ async function refreshCustomMeals() {
 // ---------- The editor window ----------
 
 const editorDialog = document.getElementById("editor");
-const COURSES = { breakfast: "🌅 " + t("Snídaně"), soup: "🥣 " + t("Polévka"), main: "🍲 " + t("Oběd (teplé jídlo)"),
-                  snack: "🍎 " + t("Svačina"), dinner: "🌙 " + t("Večeře") };
+const COURSES = { breakfast: t("Snídaně"), soup: t("Polévka"), main: t("Oběd (teplé jídlo)"),
+                  snack: t("Svačina"), dinner: t("Večeře") };
 const ALLERGENS = { gluten: t("lepek"), dairy: t("mléko"), egg: t("vejce"), nuts: t("ořechy"), fish: t("ryby") };
 const TAGS = { vegetarian: t("vegetariánské") };
 const CUISINES = { cz: "🇨🇿 " + t("Česká"), eu: "🇪🇺 " + t("Evropská"), it: "🇮🇹 " + t("Italská"), es: "🇪🇸 " + t("Španělská"),
@@ -79,7 +79,7 @@ function openEditor(meal = null, course = null) {
     <h3>${meal ? t("Upravit recept") : t("Přidat vlastní jídlo")}</h3>
     ${meal ? "" : `
       <div class="ai-box">
-        <div class="plate" id="ed-plate"></div>
+        <div class="plate question" id="ed-plate">?</div>
         <div>
           <strong>✨ ${t("Napiš, na co máš chuť, nebo jídlo vyfoť")}</strong>
           <p class="recipe-note">${t("Např. „Brynzové halušky“. Spoonora dohledá zbytek: výživu, suroviny, postup i fotku.")}</p>
@@ -87,7 +87,7 @@ function openEditor(meal = null, course = null) {
             <input id="ed-ai-name" placeholder="${t("Název jídla…")}">
             <button class="cta" id="ed-ai">${t("Doplnit")}</button>
           </div>
-          <label class="ghost upload ai-photo" id="ed-ai-photo-label">📷 <span>${t("Vyfotit jídlo a rozpoznat")}</span>
+          <label class="ghost upload ai-photo" id="ed-ai-photo-label">${PHOTO_AI_ICON} <span>${t("Vyfotit jídlo a rozpoznat")}</span>
             <input type="file" accept="image/*" id="ed-ai-photo" hidden>
           </label>
         </div>
@@ -143,6 +143,9 @@ function openEditor(meal = null, course = null) {
       }
       // In English, the recipe is copied in English too.
       fillEditor({ ...source, recipe: mealRecipe(source), name: document.getElementById("ed-name").value });
+      const plate = document.getElementById("ed-plate");   // show the copied meal's photo instead of the "?"
+      plate.classList.remove("question");
+      setPlate(plate, source);
       toast(`${t("Předvyplněno podle")}: ${mealName(source)}`);
     };
     document.getElementById("ed-copy").addEventListener("click", copy);
@@ -213,6 +216,7 @@ async function fillFromAI(name, photo = null) {
     });
     document.getElementById("ed-photo").value = data.photoQuery || "";
     const plate = document.getElementById("ed-plate");
+    plate.classList.remove("question");
     if (photo) {
       // My own photo: show it, and keep it to save with the meal.
       aiPhoto = photo;

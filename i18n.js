@@ -22,6 +22,7 @@ const EN = {
   "Oběd (teplé jídlo)": "Lunch (warm dish)",
 
   // Filters
+  "Oblíbená jídla": "Favourite meals",
   "Vše": "All", "Oblíbené": "Favourites", "Lehká": "Light", "Vegetariánská": "Vegetarian", "Další země": "More countries",
   "Česká": "Czech", "Evropská": "European", "Italská": "Italian", "Španělská": "Spanish", "Francouzská": "French",
   "Řecká": "Greek", "Americká": "American", "Indická": "Indian", "Asijská": "Asian",
@@ -248,7 +249,25 @@ function translatePage() {
 // The scripts sit at the end of the page, so the whole page is already there.
 translatePage();
 
-// ---------- Our own icon for "Scan": a camera with a barcode in its lens ----------
+// ---------- Our own icons, drawn as SVG ----------
+
+// "Take a photo and let the AI recognise it": a camera with sparkles.
+const PHOTO_AI_ICON = `<svg class="icon" viewBox="0 0 34 28" aria-hidden="true">
+  <path fill="currentColor" fill-rule="evenodd" d="M5 10h3l1.6-2.6h5.8L17 10h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z
+    M12.5 13a5 5 0 1 0 0 10a5 5 0 0 0 0-10z"/>
+  <path fill="currentColor" d="M27 1Q27 7 33 7Q27 7 27 13Q27 7 21 7Q27 7 27 1z M29.5 14.5Q29.5 17.5 32.5 17.5Q29.5 17.5 29.5 20.5Q29.5 17.5 26.5 17.5Q29.5 17.5 29.5 14.5z"/>
+</svg>`;
+
+// Weekly plan (a grid) and chart (three bars): the same simple style as in the left menu.
+const PLAN_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h5v5H3zM9.5 3h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zM9.5 16h5v5h-5zM16 16h5v5h-5z"/></svg>`;
+const CHART_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 13h4v8H3zM10 4h4v17h-4zM17 9h4v12h-4z"/></svg>`;
+
+// Put an icon into every element that asks for one: <span data-icon="plan"></span>
+document.querySelectorAll("[data-icon]").forEach(el => {
+  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON }[el.dataset.icon] || "";
+});
+
+// "Scan": a camera with a barcode in its lens ----------
 const SCAN_ICON = `<svg class="icon" viewBox="0 0 32 26" aria-hidden="true">
   <path fill="currentColor" fill-rule="evenodd" d="M4 5h4.5l2-3h9l2 3H28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z
     M18.5 6.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z M6.5 8a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z"/>

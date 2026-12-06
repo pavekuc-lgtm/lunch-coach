@@ -239,12 +239,14 @@ function updateHeart() {
   heart.title = on ? t("Odebrat z oblíbených") : t("Přidat do oblíbených");
 }
 
-// 5. Show up to 3 other ideas on the side. Clicking one moves it to the middle.
+// 5. Show other ideas on the side. Clicking one moves it to the middle.
+//    A computer shows the first 3; on a phone they form a strip you can swipe through.
 function showSideList(options) {
   const list = document.getElementById("side-list");
   list.innerHTML = "";
 
-  for (const meal of options.slice(0, 3)) {
+  list.scrollLeft = 0;
+  for (const meal of options.slice(0, 9)) {
     const card = document.createElement("button");
     card.className = "side-card";
     const likes = familyLikes(meal);
@@ -323,8 +325,7 @@ function eatenInStep(options) {
 
 // The favourites list: every meal the family likes, with a photo and
 // how many times I ate it in the last 30 days (most eaten first).
-function renderFavorites() {
-  const box = document.getElementById("fav-list");
+function renderFavorites(box = document.getElementById("fav-list")) {
   box.innerHTML = "";
   if (!user) {
     box.innerHTML = `<p class="empty">${t("Pro oblíbená jídla se nejdřív přihlas.")}</p>`;
@@ -495,7 +496,25 @@ function setFilter(filter) {
   moreCuisines.classList.toggle("active", inList);
   suggest();
 }
-pills.forEach(pill => pill.addEventListener("click", () => setFilter(pill.dataset.filter)));
+pills.forEach(pill => pill.addEventListener("click", () => {
+  // Favourites on a computer open in a window of their own; on a phone they are a filter like the others.
+  if (pill.dataset.filter === "fav" && !isPhone()) openFavorites();
+  else setFilter(pill.dataset.filter);
+}));
+
+// Is the page shown in the narrow (phone) layout? The same width as in style.css.
+function isPhone() {
+  return window.matchMedia("(max-width: 800px)").matches;
+}
+
+// The favourites window (computer).
+const favsDialog = document.getElementById("favs");
+function openFavorites() {
+  renderFavorites(document.getElementById("favs-body"));
+  if (!favsDialog.open) favsDialog.showModal();
+}
+document.getElementById("favs-close").addEventListener("click", () => favsDialog.close());
+favsDialog.addEventListener("click", event => { if (event.target === favsDialog) favsDialog.close(); });
 moreCuisines.addEventListener("change", () => setFilter(moreCuisines.value || "all"));
 
 // Go to one of the 5 steps of the day (a tab, or after "I ate this").
@@ -545,7 +564,7 @@ document.getElementById("hero-heart").addEventListener("click", async () => {
 });
 
 // The heart in the left menu bar opens the favourites pill.
-document.getElementById("nav-fav").addEventListener("click", () => setFilter("fav"));
+document.getElementById("nav-fav").addEventListener("click", openFavorites);
 
 // 10. Signing in and out.
 function renderAccount() {
@@ -586,6 +605,7 @@ async function refreshUser() {
   if (currentMeal) document.getElementById("hero-share").textContent = goalShareText(currentMeal);
   document.getElementById("count").textContent = matchingMeals().length;
   if (activeFilter === "fav") renderFavorites();
+  if (favsDialog.open) openFavorites();
 }
 if (db) {
   db.auth.onAuthStateChange(() => {
