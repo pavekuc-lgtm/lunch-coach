@@ -27,3 +27,15 @@ Live at https://lunch-coach.netlify.app
 
 - Tailor the meals to our family: who eats, allergies, favourite dishes
 - Weekly plan: 5 lunches for Monday to Friday, with a shopping list
+
+## Two languages (Czech / English)
+
+- `i18n.js` holds the English texts of the app. Every text goes through `t("…")`:
+  in Czech it stays as written, in English it is looked up in the `EN` list.
+- `meals-en.js` holds the English names and recipes of the built-in meals.
+- The flags in the header switch the language; the choice is remembered in the browser.
+
+## Somatotype
+
+The profile has a body type (ectomorph, mesomorph, endomorph) that nudges the daily goal.
+Run `supabase/somatotype.sql` once in Supabase to add the column.

@@ -7,34 +7,51 @@ let todayLog = [];    // what I ate today: rows from meal_log
 let monthLog = [];    // what I ate in the last 30 days (today included)
 
 const ACTIVITY = {
-  low:      { label: "Skoro žádný pohyb (kancelář)", factor: 1.2 },
-  light:    { label: "Lehký pohyb 1–3× týdně",        factor: 1.375 },
-  moderate: { label: "Sport 3–5× týdně",              factor: 1.55 },
-  high:     { label: "Sport 6–7× týdně",              factor: 1.725 },
-  very:     { label: "Velmi náročný sport / práce",   factor: 1.9 },
+  low:      { label: t("Skoro žádný pohyb (kancelář)"), factor: 1.2 },
+  light:    { label: t("Lehký pohyb 1–3× týdně"),        factor: 1.375 },
+  moderate: { label: t("Sport 3–5× týdně"),              factor: 1.55 },
+  high:     { label: t("Sport 6–7× týdně"),              factor: 1.725 },
+  very:     { label: t("Velmi náročný sport / práce"),   factor: 1.9 },
 };
 const GOALS = {
-  lose: { label: "Zhubnout",  kcal: 0.85 },
-  keep: { label: "Udržet váhu", kcal: 1.0 },
-  gain: { label: "Nabrat svaly", kcal: 1.1 },
+  lose: { label: t("Zhubnout"),  kcal: 0.85 },
+  keep: { label: t("Udržet váhu"), kcal: 1.0 },
+  gain: { label: t("Nabrat svaly"), kcal: 1.1 },
+};
+// Body type (somatotype). It nudges the goal a little:
+//   kcal    – multiplies the energy (a fast or slow metabolism)
+//   protein – extra grams of protein per kg of weight
+//   fat     – the share of energy that comes from fat (the rest after protein is carbs)
+const SOMATOTYPES = {
+  "":        { label: t("Nevím / neřeším"),                                kcal: 1.0,  protein: 0,   fat: 0.30 },
+  ectomorph: { label: t("Ektomorf: štíhlý, těžko přibírá"),               kcal: 1.05, protein: 0,   fat: 0.25 },
+  mesomorph: { label: t("Mezomorf: sportovní postava, snadno nabírá svaly"), kcal: 1.0,  protein: 0.1, fat: 0.30 },
+  endomorph: { label: t("Endomorf: robustní, snadno přibírá"),            kcal: 0.95, protein: 0.2, fat: 0.35 },
 };
 const MACROS = [
-  { key: "kcal",    label: "kcal",      unit: "" },
-  { key: "protein", label: "bílkoviny", unit: " g" },
-  { key: "carbs",   label: "sacharidy", unit: " g" },
-  { key: "fat",     label: "tuky",      unit: " g" },
+  { key: "kcal",    label: "kcal",         unit: "" },
+  { key: "protein", label: t("bílkoviny"), unit: " g" },
+  { key: "carbs",   label: t("sacharidy"), unit: " g" },
+  { key: "fat",     label: t("tuky"),      unit: " g" },
 ];
+
+// A word that depends on the sex in my profile: byGender("snědl", "snědla").
+function byGender(male, female) {
+  return profile && profile.sex === "f" ? female : male;
+}
 
 // Estimate a daily goal from body data.
 //  - Energy: Mifflin–St Jeor formula × activity, adjusted for the goal.
 //  - Protein: 1.6 g per kg (1.8 when losing weight, to keep muscles).
 //  - Fat: 30 % of energy. Carbs: the rest.
+//  - Body type (somatotype) shifts these a little, see SOMATOTYPES above.
 // It's a common rule of thumb, not medical advice.
 function calculateGoal(p) {
+  const type = SOMATOTYPES[p.somatotype] || SOMATOTYPES[""];
   const base = 10 * p.weight_kg + 6.25 * p.height_cm - 5 * p.age + (p.sex === "f" ? -161 : 5);
-  const kcal = Math.round(base * ACTIVITY[p.activity].factor * GOALS[p.goal].kcal / 10) * 10;
-  const protein = Math.round(p.weight_kg * (p.goal === "lose" ? 1.8 : 1.6));
-  const fat = Math.round(kcal * 0.30 / 9);
+  const kcal = Math.round(base * ACTIVITY[p.activity].factor * GOALS[p.goal].kcal * type.kcal / 10) * 10;
+  const protein = Math.round(p.weight_kg * ((p.goal === "lose" ? 1.8 : 1.6) + type.protein));
+  const fat = Math.round(kcal * type.fat / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
   return { kcal, protein, carbs, fat };
 }
@@ -54,7 +71,7 @@ function goalShare(values) {
 function goalShareText(meal) {
   const s = goalShare(meal.nutrition);
   if (!s) return "";
-  return `🎯 z denního cíle: ${s.kcal} % kcal · B ${s.protein} % · S ${s.carbs} % · T ${s.fat} %`;
+  return `🎯 ${t("z denního cíle")}: ${s.kcal} % kcal · ${t("B")} ${s.protein} % · ${t("S")} ${s.carbs} % · ${t("T")} ${s.fat} %`;
 }
 
 // Add up values of several meals / log rows.
@@ -85,17 +102,15 @@ function renderProgress() {
   if (!user) { box.hidden = true; return; }
   box.hidden = false;
   const links = `<div class="progress-links">
-      <button class="link" id="progress-scan">📷 Skenovat výrobek</button>
-      <button class="link" id="progress-stats">📊 Graf</button>
-      <button class="link" id="progress-list">Co jsem snědl (${todayLog.length})</button></div>`;
+      <button class="link" id="progress-scan">${SCAN_ICON} ${t("Skenovat")}</button>
+      <button class="link" id="progress-list">${byGender(t("Co jsem snědl"), t("Co jsem snědla"))} (${todayLog.length})</button></div>`;
   box.innerHTML = hasGoal()
-    ? `<div class="progress-head"><strong>Dnes</strong>${links}</div>
+    ? `<div class="progress-head"><strong>${t("Dnes")}</strong>${links}</div>
        <div class="bars">${progressBars(sumValues(todayLog))}</div>`
-    : `<div class="progress-head"><p>🎯 Nastav si denní cíl a uvidíš, jak ho během dne plníš.</p>${links}</div>
-       <button class="ghost" id="progress-setup">Nastavit cíl</button>`;
+    : `<div class="progress-head"><p>🎯 ${t("Nastav si denní cíl a uvidíš, jak ho během dne plníš.")}</p>${links}</div>
+       <button class="ghost" id="progress-setup">${t("Nastavit cíl")}</button>`;
   if (!hasGoal()) document.getElementById("progress-setup").addEventListener("click", openProfile);
   document.getElementById("progress-list").addEventListener("click", openTodayLog);
-  document.getElementById("progress-stats").addEventListener("click", openStats);
   document.getElementById("progress-scan").addEventListener("click", openScanner);
 }
 
@@ -111,7 +126,7 @@ async function reloadLog() {
   monthLog = user ? await loadMealLog(todayString(from), todayString()) : [];
   todayLog = monthLog.filter(row => row.eaten_on === todayString());
   renderProgress();
-  updateEatButton();   // app.js: the green tick on "Snědl jsem"
+  updateEatButton();   // app.js: the green tick and the wording of the "I ate this" button
 }
 
 // "I ate this": save the meal's values to my log for today.
@@ -123,7 +138,7 @@ async function eatMeal(meal, advance = true) {
   const course = meal.course === "snack" && dayStep === 3 ? "snack2" : meal.course;
   if (!(await logMeal(meal, course))) return false;
   await reloadLog();
-  toast(`✓ ${meal.name} zapsáno`);
+  toast(`✓ ${mealName(meal)}: ${t("zapsáno")}`);
   if (advance) afterEating(meal);   // app.js: move on to the next meal of the day
   return true;
 }
@@ -190,10 +205,10 @@ function rankByGoal(meals, course, soup = null) {
 function openTodayLog() {
   const dialog = document.getElementById("today");
   const list = todayLog.length
-    ? todayLog.map(row => `<li><span>${escapeHtml(row.meal_name)} <small>${Math.round(row.kcal)} kcal</small></span>
-                             <button class="round small" data-id="${row.id}" title="Odebrat">✕</button></li>`).join("")
-    : `<li>Dnes zatím nic.</li>`;
-  document.getElementById("today-body").innerHTML = `<h3>Dnes jsem snědl</h3><ul class="log">${list}</ul>`;
+    ? todayLog.map(row => `<li><span>${escapeHtml(mealNameOf(row.meal_name))} <small>${Math.round(row.kcal)} kcal</small></span>
+                             <button class="round small" data-id="${row.id}" title="${t("Odebrat")}">✕</button></li>`).join("")
+    : `<li>${t("Dnes zatím nic.")}</li>`;
+  document.getElementById("today-body").innerHTML = `<h3>${byGender(t("Dnes jsem snědl"), t("Dnes jsem snědla"))}</h3><ul class="log">${list}</ul>`;
   dialog.querySelectorAll("button[data-id]").forEach(button => {
     button.addEventListener("click", async () => {
       if (await removeLogEntry(button.dataset.id)) {
@@ -207,7 +222,7 @@ function openTodayLog() {
 
 // ---------- Chart: how my calories spread over the day ----------
 
-const DAY_PARTS = ["Snídaně", "Ranní svačina", "Oběd", "Odpolední svačina", "Večeře"];
+const DAY_PARTS = [t("Snídaně"), t("Ranní svačina"), t("Oběd"), t("Odpolední svačina"), t("Večeře")];
 
 // Which of the 5 parts of the day a log row belongs to.
 function partOfDay(row) {
@@ -234,8 +249,8 @@ function openStats() {
 
   const columns = average.map((kcal, i) => {
     const share = sum ? Math.round(100 * kcal / sum) : 0;
-    const tip = `${DAY_PARTS[i]}: průměrně ${Math.round(kcal)} kcal (${share} % dne)` +
-                (targets ? `, doporučeno asi ${Math.round(targets[i])} kcal` : "");
+    const tip = t("{part}: průměrně {kcal} kcal ({share} % dne)", { part: DAY_PARTS[i], kcal: Math.round(kcal), share }) +
+                (targets ? t(", doporučeno asi {kcal} kcal", { kcal: Math.round(targets[i]) }) : "");
     return `<div class="day-col" title="${tip}">
       <div class="col" style="height:${(92 * kcal / top).toFixed(1)}%"></div>
       ${targets ? `<div class="target" style="bottom:${(92 * targets[i] / top).toFixed(1)}%"></div>` : ""}
@@ -243,15 +258,16 @@ function openStats() {
   }).join("");
 
   document.getElementById("stats-body").innerHTML = `
-    <h3>Kalorie během dne</h3>
+    <h3>${t("Kalorie během dne")}</h3>
     <p class="recipe-note">${days
-      ? `Průměr za posledních 30 dní (${days} ${days === 1 ? "den" : days < 5 ? "dny" : "dní"} se záznamem), v kcal. Celkem ${Math.round(sum)} kcal za den.`
-      : "Zatím tu nic není. Klikej na „Snědl jsem“ a graf se začne plnit."}</p>
+      ? t("Průměr za posledních 30 dní ({days} se záznamem), v kcal. Celkem {sum} kcal za den.",
+          { days: `${days} ${days === 1 ? t("den") : days < 5 ? t("dny") : t("dní")}`, sum: Math.round(sum) })
+      : t("Zatím tu nic není. Klikej na „{button}“ a graf se začne plnit.", { button: enjoyedText() })}</p>
     <div class="day-chart">${columns}</div>
     <div class="day-axis">${DAY_PARTS.map((name, i) =>
       `<span>${name}<b>${Math.round(average[i])}</b><small>${sum ? Math.round(100 * average[i] / sum) : 0} %</small></span>`).join("")}</div>
-    <div class="chart-legend"><span><i></i>průměrně snědeno</span>
-      ${targets ? `<span><i class="dash"></i>doporučený podíl z cíle ${profile.kcal} kcal</span>` : ""}</div>`;
+    <div class="chart-legend"><span><i></i>${t("průměrně snědeno")}</span>
+      ${targets ? `<span><i class="dash"></i>${t("doporučený podíl z cíle {kcal} kcal", { kcal: profile.kcal })}</span>` : ""}</div>`;
   document.getElementById("stats").showModal();
 }
 document.getElementById("stats-close").addEventListener("click", () => document.getElementById("stats").close());
@@ -268,27 +284,28 @@ function openProfile() {
   const p = profile || {};
   const dialog = document.getElementById("profile");
   document.getElementById("profile-body").innerHTML = `
-    <h3>Můj profil a denní cíl</h3>
-    <p class="recipe-note">Vyplň údaje a nech cíl spočítat, nebo ho zadej ručně.</p>
+    <h3>${t("Můj profil a denní cíl")}</h3>
+    <p class="recipe-note">${t("Vyplň údaje a nech cíl spočítat, nebo ho zadej ručně.")}</p>
     <div class="form-grid">
-      <label>Pohlaví <select id="pf-sex">
-        <option value="m" ${p.sex !== "f" ? "selected" : ""}>Muž</option>
-        <option value="f" ${p.sex === "f" ? "selected" : ""}>Žena</option></select></label>
-      <label>Věk <input id="pf-age" type="number" min="10" max="100" value="${p.age ?? ""}"></label>
-      <label>Váha (kg) <input id="pf-weight" type="number" min="30" max="250" value="${p.weight_kg ?? ""}"></label>
-      <label>Výška (cm) <input id="pf-height" type="number" min="120" max="230" value="${p.height_cm ?? ""}"></label>
-      <label class="wide">Pohyb <select id="pf-activity">${options(ACTIVITY, p.activity || "light")}</select></label>
-      <label class="wide">Cíl <select id="pf-goal">${options(GOALS, p.goal || "keep")}</select></label>
+      <label>${t("Pohlaví")} <select id="pf-sex">
+        <option value="m" ${p.sex !== "f" ? "selected" : ""}>${t("Muž")}</option>
+        <option value="f" ${p.sex === "f" ? "selected" : ""}>${t("Žena")}</option></select></label>
+      <label>${t("Věk")} <input id="pf-age" type="number" min="10" max="100" value="${p.age ?? ""}"></label>
+      <label>${t("Váha (kg)")} <input id="pf-weight" type="number" min="30" max="250" value="${p.weight_kg ?? ""}"></label>
+      <label>${t("Výška (cm)")} <input id="pf-height" type="number" min="120" max="230" value="${p.height_cm ?? ""}"></label>
+      <label class="wide">${t("Pohyb")} <select id="pf-activity">${options(ACTIVITY, p.activity || "light")}</select></label>
+      <label class="wide">${t("Somatotyp (typ postavy)")} <select id="pf-somatotype">${options(SOMATOTYPES, p.somatotype || "")}</select></label>
+      <label class="wide">${t("Cíl")} <select id="pf-goal">${options(GOALS, p.goal || "keep")}</select></label>
     </div>
-    <button class="ghost" id="pf-calc">🧮 Spočítat cíl automaticky</button>
-    <h3>Denní cíl</h3>
+    <button class="ghost" id="pf-calc">🧮 ${t("Spočítat cíl automaticky")}</button>
+    <h3>${t("Denní cíl")}</h3>
     <div class="form-grid four">
       <label>kcal <input id="pf-kcal" type="number" value="${p.kcal ?? ""}"></label>
-      <label>Bílkoviny (g) <input id="pf-protein" type="number" value="${p.protein ?? ""}"></label>
-      <label>Sacharidy (g) <input id="pf-carbs" type="number" value="${p.carbs ?? ""}"></label>
-      <label>Tuky (g) <input id="pf-fat" type="number" value="${p.fat ?? ""}"></label>
+      <label>${t("Bílkoviny (g)")} <input id="pf-protein" type="number" value="${p.protein ?? ""}"></label>
+      <label>${t("Sacharidy (g)")} <input id="pf-carbs" type="number" value="${p.carbs ?? ""}"></label>
+      <label>${t("Tuky (g)")} <input id="pf-fat" type="number" value="${p.fat ?? ""}"></label>
     </div>
-    <p class="recipe-note">Výpočet je běžný odhad (Mifflin–St Jeor), ne lékařská rada.</p>`;
+    <p class="recipe-note">${t("Výpočet je běžný odhad (Mifflin–St Jeor), ne lékařská rada. Somatotyp ho jen lehce upraví: ektomorf má o 5 % víc energie a víc sacharidů, endomorf o 5 % méně energie, víc bílkovin a méně sacharidů.")}</p>`;
 
   const num = id => Number(document.getElementById(id).value) || null;
 
@@ -297,9 +314,10 @@ function openProfile() {
       sex: document.getElementById("pf-sex").value, age: num("pf-age"),
       weight_kg: num("pf-weight"), height_cm: num("pf-height"),
       activity: document.getElementById("pf-activity").value, goal: document.getElementById("pf-goal").value,
+      somatotype: document.getElementById("pf-somatotype").value,
     };
     if (!body.age || !body.weight_kg || !body.height_cm) {
-      toast("Vyplň věk, váhu a výšku.", true);
+      toast(t("Vyplň věk, váhu a výšku."), true);
       return;
     }
     const g = calculateGoal(body);
@@ -311,18 +329,20 @@ function openProfile() {
       sex: document.getElementById("pf-sex").value, age: num("pf-age"),
       weight_kg: num("pf-weight"), height_cm: num("pf-height"),
       activity: document.getElementById("pf-activity").value, goal: document.getElementById("pf-goal").value,
+      somatotype: document.getElementById("pf-somatotype").value || null,
       kcal: num("pf-kcal"), protein: num("pf-protein"), carbs: num("pf-carbs"), fat: num("pf-fat"),
     };
     if (!data.kcal || !data.protein || !data.carbs || !data.fat) {
-      toast("Vyplň denní cíl, nebo ho nech spočítat.", true);
+      toast(t("Vyplň denní cíl, nebo ho nech spočítat."), true);
       return;
     }
     if (await saveProfile(data)) {
       profile = { ...profile, ...data };
       dialog.close();
       renderProgress();
+      updateEatButton();   // the wording follows the sex in the profile
       if (currentMeal) document.getElementById("hero-share").textContent = goalShareText(currentMeal);
-      toast("🎯 Cíl uložen");
+      toast("🎯 " + t("Cíl uložen"));
     }
   };
   dialog.showModal();

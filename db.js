@@ -46,7 +46,7 @@ async function loadFavorites() {
   if (!db) return [];
   const { data, error } = await db.from("favorites").select("user_id, meal_name");
   if (error) {
-    toast("Chyba při načítání oblíbených: " + error.message, true);
+    toast(t("Chyba při načítání oblíbených") + ": " + error.message, true);
     return [];
   }
   return data;
@@ -54,7 +54,7 @@ async function loadFavorites() {
 
 async function addFavorite(mealName) {
   const { error } = await db.from("favorites").insert({ meal_name: mealName });
-  if (error) toast("Chyba při ukládání: " + error.message, true);
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
   return !error;
 }
 
@@ -62,7 +62,7 @@ async function removeFavorite(mealName, userId) {
   const { error } = await db.from("favorites").delete()
     .eq("meal_name", mealName)
     .eq("user_id", userId);
-  if (error) toast("Chyba při odebírání: " + error.message, true);
+  if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
   return !error;
 }
 
@@ -75,7 +75,7 @@ async function loadMealPhotos() {
     .select("id, user_id, meal_name, url")
     .order("created_at", { ascending: false });
   if (error) {
-    toast("Chyba při načítání fotek: " + error.message, true);
+    toast(t("Chyba při načítání fotek") + ": " + error.message, true);
     return [];
   }
   return data;
@@ -95,7 +95,7 @@ function shrinkImage(file, maxSize = 1200) {
       canvas.toBlob(resolve, "image/jpeg", 0.85);
       URL.revokeObjectURL(img.src);
     };
-    img.onerror = () => reject(new Error("Soubor není obrázek."));
+    img.onerror = () => reject(new Error(t("Soubor není obrázek.")));
     img.src = URL.createObjectURL(file);
   });
 }
@@ -108,7 +108,7 @@ async function uploadMealPhoto(mealName, file) {
   const { error } = await db.storage.from("meal-photos")
     .upload(path, blob, { contentType: "image/jpeg" });
   if (error) {
-    toast("Chyba při nahrávání fotky: " + error.message, true);
+    toast(t("Chyba při nahrávání fotky") + ": " + error.message, true);
     return false;
   }
   const url = db.storage.from("meal-photos").getPublicUrl(path).data.publicUrl;
@@ -119,7 +119,7 @@ async function uploadMealPhoto(mealName, file) {
 async function saveMealPhotoUrl(mealName, url) {
   const { error } = await db.from("meal_photos").insert({ meal_name: mealName, url });
   if (error) {
-    toast("Chyba při ukládání fotky: " + error.message, true);
+    toast(t("Chyba při ukládání fotky") + ": " + error.message, true);
     return false;
   }
   return true;
@@ -127,7 +127,7 @@ async function saveMealPhotoUrl(mealName, url) {
 
 async function removeMealPhoto(id) {
   const { error } = await db.from("meal_photos").delete().eq("id", id);
-  if (error) toast("Chyba při odebírání fotky: " + error.message, true);
+  if (error) toast(t("Chyba při odebírání fotky") + ": " + error.message, true);
   return !error;
 }
 
@@ -143,16 +143,23 @@ async function loadProfile() {
   if (!db) return null;
   const { data, error } = await db.from("profiles").select("*").maybeSingle();
   if (error) {
-    toast("Chyba při načítání profilu: " + error.message, true);
+    toast(t("Chyba při načítání profilu") + ": " + error.message, true);
     return null;
   }
   return data;
 }
 
 async function saveProfile(profile) {
-  const { error } = await db.from("profiles")
-    .upsert({ ...profile, user_id: user.id, updated_at: new Date().toISOString() });
-  if (error) toast("Chyba při ukládání profilu: " + error.message, true);
+  const row = { ...profile, user_id: user.id, updated_at: new Date().toISOString() };
+  let { error } = await db.from("profiles").upsert(row);
+  // The "somatotype" column is new. If the database doesn't have it yet
+  // (supabase/somatotype.sql wasn't run), save the rest so nothing is lost.
+  if (error && /somatotype/.test(error.message)) {
+    delete row.somatotype;
+    ({ error } = await db.from("profiles").upsert(row));
+    if (!error) toast(t("Uloženo, jen somatotyp ne: v Supabase ještě chybí sloupec (spusť supabase/somatotype.sql)."), true);
+  }
+  if (error) toast(t("Chyba při ukládání profilu") + ": " + error.message, true);
   return !error;
 }
 
@@ -164,7 +171,7 @@ async function loadMealLog(fromDate, toDate = fromDate) {
     .gte("eaten_on", fromDate).lte("eaten_on", toDate)
     .order("created_at", { ascending: true });
   if (error) {
-    toast("Chyba při načítání snědených jídel: " + error.message, true);
+    toast(t("Chyba při načítání snědených jídel") + ": " + error.message, true);
     return [];
   }
   return data;
@@ -177,13 +184,13 @@ async function logMeal(meal, course = meal.course, date = todayString()) {
     eaten_on: date, meal_name: meal.name, course,
     kcal: n.kcal, protein: n.protein, carbs: n.carbs, fat: n.fat,
   });
-  if (error) toast("Chyba při ukládání: " + error.message, true);
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
   return !error;
 }
 
 async function removeLogEntry(id) {
   const { error } = await db.from("meal_log").delete().eq("id", id);
-  if (error) toast("Chyba při odebírání: " + error.message, true);
+  if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
   return !error;
 }
 
@@ -193,7 +200,7 @@ async function loadCustomMeals() {
   if (!db) return [];
   const { data, error } = await db.from("custom_meals").select("key, meal");
   if (error) {
-    toast("Chyba při načítání vlastních jídel: " + error.message, true);
+    toast(t("Chyba při načítání vlastních jídel") + ": " + error.message, true);
     return [];
   }
   return data;
@@ -202,13 +209,13 @@ async function loadCustomMeals() {
 async function saveCustomMeal(key, meal) {
   const { error } = await db.from("custom_meals")
     .upsert({ key, meal, user_id: user.id, updated_at: new Date().toISOString() });
-  if (error) toast("Chyba při ukládání jídla: " + error.message, true);
+  if (error) toast(t("Chyba při ukládání jídla") + ": " + error.message, true);
   return !error;
 }
 
 async function removeCustomMeal(key) {
   const { error } = await db.from("custom_meals").delete().eq("key", key);
-  if (error) toast("Chyba při mazání jídla: " + error.message, true);
+  if (error) toast(t("Chyba při mazání jídla") + ": " + error.message, true);
   return !error;
 }
 
@@ -218,7 +225,7 @@ async function loadWeekPlan(weekStart) {
   if (!db) return {};
   const { data, error } = await db.from("week_plans").select("plan").eq("week_start", weekStart).maybeSingle();
   if (error) {
-    toast("Chyba při načítání plánu: " + error.message, true);
+    toast(t("Chyba při načítání plánu") + ": " + error.message, true);
     return {};
   }
   return data ? data.plan : {};
@@ -227,6 +234,6 @@ async function loadWeekPlan(weekStart) {
 async function saveWeekPlan(weekStart, plan) {
   const { error } = await db.from("week_plans")
     .upsert({ week_start: weekStart, plan, user_id: user.id, updated_at: new Date().toISOString() });
-  if (error) toast("Chyba při ukládání plánu: " + error.message, true);
+  if (error) toast(t("Chyba při ukládání plánu") + ": " + error.message, true);
   return !error;
 }

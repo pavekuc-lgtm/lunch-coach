@@ -24,19 +24,19 @@ function loadScannerLibrary() {
 
 async function openScanner() {
   if (!user) {
-    toast("Pro zapisování jídel se nejdřív přihlas.", true);
+    toast(t("Pro zapisování jídel se nejdřív přihlas."), true);
     document.getElementById("login").showModal();
     return;
   }
   scannedFood = null;
   document.getElementById("scan-eat").hidden = true;
   document.getElementById("scan-body").innerHTML = `
-    <h3>📷 Skenovat výrobek</h3>
-    <p class="recipe-note">Namiř foťák na čárový kód (EAN) na obalu. Nebo číslo pod kódem opiš ručně.</p>
+    <h3>${SCAN_ICON} ${t("Skenovat")}</h3>
+    <p class="recipe-note">${t("Namiř foťák na čárový kód (EAN) na obalu. Nebo číslo pod kódem opiš ručně.")}</p>
     <div id="scan-reader"></div>
     <div class="url-row">
-      <input id="scan-code" inputmode="numeric" placeholder="např. 8594001234567">
-      <button class="ghost" id="scan-find">Vyhledat</button>
+      <input id="scan-code" inputmode="numeric" placeholder="${t("např.")} 8594001234567">
+      <button class="ghost" id="scan-find">${t("Vyhledat")}</button>
     </div>
     <div id="scan-result"></div>`;
   document.getElementById("scan-find").addEventListener("click", () => {
@@ -69,8 +69,7 @@ async function startCamera() {
     );
   } catch (error) {
     scanner = null;
-    reader.innerHTML = `<p class="recipe-note" style="padding:12px">Foťák se nepodařilo spustit
-      (chybí povolení, nebo ho zařízení nemá). Opiš číslo pod čárovým kódem ručně.</p>`;
+    reader.innerHTML = `<p class="recipe-note" style="padding:12px">${t("Foťák se nepodařilo spustit (chybí povolení, nebo ho zařízení nemá). Opiš číslo pod čárovým kódem ručně.")}</p>`;
   }
 }
 
@@ -87,24 +86,24 @@ async function stopCamera() {
 // Ask Open Food Facts about the product and show what we found.
 async function lookUpProduct(code) {
   const box = document.getElementById("scan-result");
-  if (code.length < 8) { toast("Čárový kód má 8 až 13 číslic.", true); return; }
-  box.innerHTML = `<p class="recipe-note">Hledám výrobek ${code}…</p>`;
+  if (code.length < 8) { toast(t("Čárový kód má 8 až 13 číslic."), true); return; }
+  box.innerHTML = `<p class="recipe-note">${t("Hledám výrobek {code}…", { code })}</p>`;
   let product = null;
   try {
     const answer = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json` +
-      "?fields=product_name,product_name_cs,brands,nutriments,serving_quantity,image_front_small_url");
+      "?fields=product_name,product_name_cs,product_name_en,brands,nutriments,serving_quantity,image_front_small_url");
     const data = await answer.json();
     if (data.status === 1) product = data.product;
   } catch (error) {
-    box.innerHTML = `<p class="recipe-note">Databázi výrobků se nepodařilo načíst. Zkus to znovu.</p>`;
+    box.innerHTML = `<p class="recipe-note">${t("Databázi výrobků se nepodařilo načíst. Zkus to znovu.")}</p>`;
     return;
   }
   const n = product ? product.nutriments || {} : {};
   if (!product || n["energy-kcal_100g"] === undefined) {
     box.innerHTML = `<p class="recipe-note">${product
-      ? "Tento výrobek v databázi nemá výživové hodnoty."
-      : "Výrobek s tímto kódem v databázi Open Food Facts není."}
-      Můžeš ho přidat přes „＋ Přidat vlastní jídlo“.</p>`;
+      ? t("Tento výrobek v databázi nemá výživové hodnoty.")
+      : t("Výrobek s tímto kódem v databázi Open Food Facts není.")}
+      ${t("Můžeš ho přidat přes „＋ Přidat vlastní jídlo“.")}</p>`;
     scannedFood = null;
     document.getElementById("scan-eat").hidden = true;
     return;
@@ -112,7 +111,7 @@ async function lookUpProduct(code) {
 
   const number = key => Number(n[key]) || 0;
   scannedFood = {
-    name: [product.product_name_cs || product.product_name || "Výrobek " + code, product.brands?.split(",")[0]]
+    name: [(LANG === "en" ? product.product_name_en : product.product_name_cs) || product.product_name || t("Výrobek") + " " + code, product.brands?.split(",")[0]]
       .filter(Boolean).join(", "),
     per100: { kcal: number("energy-kcal_100g"), protein: number("proteins_100g"),
               carbs: number("carbohydrates_100g"), fat: number("fat_100g") },
@@ -122,13 +121,13 @@ async function lookUpProduct(code) {
     <div class="scan-product">
       ${product.image_front_small_url ? `<img src="${escapeHtml(product.image_front_small_url)}" alt="">` : ""}
       <div><strong>${escapeHtml(scannedFood.name)}</strong>
-        <span>na 100 g: ${Math.round(scannedFood.per100.kcal)} kcal · B ${scannedFood.per100.protein} g ·
-          S ${scannedFood.per100.carbs} g · T ${scannedFood.per100.fat} g</span></div>
+        <span>${t("na 100 g")}: ${Math.round(scannedFood.per100.kcal)} kcal · ${t("B")} ${scannedFood.per100.protein} g ·
+          ${t("S")} ${scannedFood.per100.carbs} g · ${t("T")} ${scannedFood.per100.fat} g</span></div>
     </div>
-    <div class="form-grid"><label class="wide">Kolik jsem snědl (g nebo ml)
+    <div class="form-grid"><label class="wide">${byGender(t("Kolik jsem snědl (g nebo ml)"), t("Kolik jsem snědla (g nebo ml)"))}
       <input id="scan-grams" type="number" min="1" value="${grams}"></label></div>
     <p class="recipe-note" id="scan-total"></p>
-    <p class="recipe-note">Data: <a href="https://world.openfoodfacts.org/product/${code}" target="_blank">Open Food Facts</a></p>`;
+    <p class="recipe-note">${t("Data")}: <a href="https://world.openfoodfacts.org/product/${code}" target="_blank">Open Food Facts</a></p>`;
   document.getElementById("scan-grams").addEventListener("input", showScanTotal);
   document.getElementById("scan-eat").hidden = false;
   showScanTotal();
@@ -147,15 +146,15 @@ function showScanTotal() {
   const { portion } = scanPortion();
   const share = goalShare(portion);
   document.getElementById("scan-total").textContent =
-    `Započítá se: ${portion.kcal} kcal · bílkoviny ${portion.protein} g · sacharidy ${portion.carbs} g · tuky ${portion.fat} g` +
-    (share ? ` (${share.kcal} % denního cíle)` : "");
+    `${t("Započítá se")}: ${portion.kcal} kcal · ${t("bílkoviny")} ${portion.protein} g · ${t("sacharidy")} ${portion.carbs} g · ${t("tuky")} ${portion.fat} g` +
+    (share ? ` (${share.kcal} ${t("% denního cíle")})` : "");
 }
 
 // "I ate this": save it like a meal, into the part of the day the app is at.
 document.getElementById("scan-eat").addEventListener("click", async () => {
   if (!scannedFood) return;
   const { grams, portion } = scanPortion();
-  if (grams <= 0) { toast("Zadej, kolik jsi snědl.", true); return; }
+  if (grams <= 0) { toast(t("Zadej, kolik gramů to bylo."), true); return; }
   const course = activeCourse === "lunch" ? "main" : activeCourse;
   const food = { name: `${scannedFood.name} (${grams} g)`, course, nutrition: portion };
   if (await eatMeal(food, false)) scanDialog.close();

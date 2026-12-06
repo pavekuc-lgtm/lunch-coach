@@ -121,7 +121,13 @@ h1 .light { font-weight: 300; color: var(--muted); }
 .hero { position: relative; text-align: center; margin-top: 24px; }
 
 .hero-row { display: flex; align-items: center; justify-content: center; gap: 28px; }
-.hero-badges { display: flex; justify-content: center; gap: 18px; margin-top: 14px; min-height: 1.2em; }
+/* An arrow with a small thing right under it (the time on the left, "Recept" on the right). */
+.hero-side { position: relative; display: flex; }
+.under {
+  position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; color: var(--muted); font-size: 0.9rem;
+}
+button.under { padding: 6px 14px; }
 .arrow {
   width: 60px; height: 60px; border-radius: 50%; flex-shrink: 0;
   border: 2px solid #555; background: var(--panel);
@@ -154,14 +160,27 @@ h1 .light { font-weight: 300; color: var(--muted); }
 }
 .cta:hover { background: var(--accent-dark); }
 
-/* "Snědl jsem": an outline first, filled green once the meal is eaten today. */
+/* "Pochutnal jsem si": grey at first, filled green once the meal is eaten today. */
 .eat {
-  background: transparent; color: var(--accent);
-  border: 2px solid var(--accent); border-radius: 30px;
+  background: transparent; color: var(--muted);
+  border: 2px solid #555; border-radius: 30px;
   padding: 12px 36px; font-size: 1.05rem; font-weight: 600;
 }
-.eat:hover { background: rgba(255, 255, 255, 0.05); }
-.eat.done { background: var(--accent); color: #111; }
+.eat:hover { color: var(--text); border-color: var(--muted); }
+.eat.done, .eat.done:hover { background: var(--accent); border-color: var(--accent); color: #111; }
+
+/* Small drawn icons (SVG) take the size and colour of the text around them. */
+.icon { width: 1.5em; height: 1.5em; vertical-align: -0.35em; }
+.nav-icon .icon { width: 22px; height: 22px; }
+
+/* Language flags in the header. */
+.lang { margin-left: auto; display: flex; gap: 4px; }
+.lang button {
+  background: transparent; border: 2px solid transparent; border-radius: 50%;
+  width: 36px; height: 36px; padding: 0; font-size: 1.25rem; line-height: 1; opacity: 0.45;
+}
+.lang button:hover { opacity: 0.8; }
+.lang button.active { opacity: 1; border-color: var(--accent); }
 
 /* A small fade-in each time the meal changes. */
 .pop { animation: pop 0.35s ease; }
@@ -185,7 +204,7 @@ h1 .light { font-weight: 300; color: var(--muted); }
 .empty { color: var(--muted); padding: 40px 0; }
 
 /* ---------- Account, hearts and sign-in ---------- */
-.account { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.account { display: flex; align-items: center; gap: 10px; }
 .avatar {
   width: 46px; height: 46px; border-radius: 50%;
   background: var(--panel-light); border: 2px solid var(--accent);
@@ -345,7 +364,8 @@ dialog textarea {
 .ai-box .cta { padding: 10px 18px; font-size: 0.95rem; }
 .chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .ghost.danger { margin-right: auto; color: #ff8a80; }
-.add-meal { width: 100%; margin-top: 12px; }
+/* Buttons under the ideas: weekly plan, chart, add a meal. */
+.side-actions { display: grid; gap: 10px; margin-top: 12px; }
 
 /* Weekly plan */
 dialog.week { width: min(1100px, 96vw); }
@@ -418,6 +438,11 @@ dialog a { color: var(--accent); }
 @media (max-width: 800px) {
   .arrow { width: 48px; height: 48px; font-size: 2rem; padding-bottom: 5px; }
   .hero-row { gap: 10px; }
+  .under { font-size: 0.75rem; top: calc(100% + 8px); }
+  button.under { padding: 5px 9px; }
+  .side-actions { grid-template-columns: 1fr 1fr; }
+  .side-actions .wide { grid-column: 1 / -1; }
+  .lang button { width: 30px; height: 30px; font-size: 1.05rem; }
   .fav-row .plate { width: 56px; height: 56px; font-size: 1.7rem; }
   .fav-row { gap: 12px; padding: 10px 12px; }
   .day-chart { gap: 4px; height: 190px; }
@@ -431,7 +456,7 @@ dialog a { color: var(--accent); }
   .main { min-width: 0; }
   .sidebar { display: none; }
   .main { padding: 20px 16px; }
-  .header { gap: 16px; }
+  .header { gap: 8px; }
   h1 { font-size: 1.8rem; }
   .heart { width: 44px; height: 44px; font-size: 1.3rem; }
   .account .ghost { padding: 6px 10px; font-size: 0.8rem; }
@@ -441,9 +466,8 @@ dialog a { color: var(--accent); }
   .day-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 16px; }
   .bars { grid-template-columns: repeat(2, 1fr); }
   .form-grid.four { grid-template-columns: repeat(2, 1fr); }
-  .day-tab { padding: 7px 2px; font-size: 0.7rem; line-height: 1.2; }
-  .day-tab span { display: block; font-size: 1rem; }
-  .hero-buttons .eat, .hero-buttons .ghost.big { padding: 12px 20px; font-size: 0.95rem; }
+  .day-tab { padding: 8px 2px; font-size: 0.72rem; line-height: 1.2; }
+  .hero-buttons .eat { padding: 12px 28px; font-size: 0.95rem; }
   .nutrition { font-size: 0.8rem; }
   .recipe-top .plate { width: 80px; height: 80px; font-size: 2.4rem; }
   .recipe-top h2 { font-size: 1.25rem; }

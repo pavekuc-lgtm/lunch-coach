@@ -27,6 +27,9 @@
       <span class="nav-icon" id="nav-fav" title="Oblíbené">♡</span>
       <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
       <span class="nav-icon" id="nav-plan" title="Týdenní plán">▦</span>
+      <span class="nav-icon" id="nav-stats" title="Graf: kalorie během dne">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 13h4v8H3zM10 4h4v17h-4zM17 9h4v12h-4z"/></svg>
+      </span>
     </nav>
 
     <!-- Middle: header, filters and the main suggestion. -->
@@ -36,7 +39,12 @@
         <div class="brand">
           <img src="logo.svg" alt="">
           <span>spoonora</span>
-          <span class="visually-hidden"><span id="count">0</span> jídel v nabídce</span>
+          <span class="visually-hidden"><span id="count">0</span> <span data-t>jídel v nabídce</span></span>
+        </div>
+        <!-- Language: Czech or English. The choice is remembered in the browser. -->
+        <div class="lang" id="lang">
+          <button data-lang="cs" title="Česky">🇨🇿</button>
+          <button data-lang="en" title="English">🇬🇧</button>
         </div>
         <!-- Sign-in button, or the signed-in person's initial. JavaScript fills this in. -->
         <div class="account" id="account"></div>
@@ -44,11 +52,11 @@
 
       <!-- Parts of the day. One is active; the app picks it by the clock when it opens. -->
       <nav class="day-tabs" id="day-tabs">
-        <button class="day-tab" data-step="0"><span>🌅</span> Snídaně</button>
-        <button class="day-tab" data-step="1"><span>🍎</span> Ranní svačina</button>
-        <button class="day-tab" data-step="2"><span>🍲</span> Oběd</button>
-        <button class="day-tab" data-step="3"><span>🍐</span> Odpolední svačina</button>
-        <button class="day-tab" data-step="4"><span>🌙</span> Večeře</button>
+        <button class="day-tab" data-step="0" data-t>Snídaně</button>
+        <button class="day-tab" data-step="1" data-t>Ranní svačina</button>
+        <button class="day-tab" data-step="2" data-t>Oběd</button>
+        <button class="day-tab" data-step="3" data-t>Odpolední svačina</button>
+        <button class="day-tab" data-step="4" data-t>Večeře</button>
       </nav>
 
       <!-- Today's progress against my daily goal (only when signed in). -->
@@ -56,22 +64,22 @@
 
       <!-- Filters: one is active at a time. data-filter says what it keeps. -->
       <div class="pills" id="pills">
-        <button class="pill active" data-filter="all">🍽️ Vše</button>
-        <button class="pill" data-filter="fav">♥ Oblíbené</button>
-        <button class="pill" data-filter="cz">🇨🇿 Česká</button>
-        <button class="pill" data-filter="eu">🇪🇺 Evropská</button>
-        <button class="pill" data-filter="it">🇮🇹 Italská</button>
-        <button class="pill" data-filter="light">🥗 Lehká</button>
-        <button class="pill" data-filter="vegetarian">🥦 Vegetariánská</button>
-        <!-- More countries in a drop-down list. -->
+        <button class="pill active" data-filter="all">🍽️ <span data-t>Vše</span></button>
+        <button class="pill" data-filter="fav">♥ <span data-t>Oblíbené</span></button>
+        <button class="pill" data-filter="cz">🇨🇿 <span data-t>Česká</span></button>
+        <button class="pill" data-filter="eu">🇪🇺 <span data-t>Evropská</span></button>
+        <button class="pill" data-filter="it">🇮🇹 <span data-t>Italská</span></button>
+        <button class="pill" data-filter="light">🥗 <span data-t>Lehká</span></button>
+        <button class="pill" data-filter="vegetarian">🥦 <span data-t>Vegetariánská</span></button>
+        <!-- More countries in a drop-down list. (data-t-icon: the symbol stays, the word is translated.) -->
         <select class="pill pill-select" id="more-cuisines" title="Další země">
-          <option value="">🌍 Další země</option>
-          <option value="us">🇺🇸 Americká</option>
-          <option value="es">🇪🇸 Španělská</option>
-          <option value="fr">🇫🇷 Francouzská</option>
-          <option value="in">🇮🇳 Indická</option>
-          <option value="as">🥢 Asijská</option>
-          <option value="gr">🇬🇷 Řecká</option>
+          <option value="" data-t-icon>🌍 Další země</option>
+          <option value="us" data-t-icon>🇺🇸 Americká</option>
+          <option value="es" data-t-icon>🇪🇸 Španělská</option>
+          <option value="fr" data-t-icon>🇫🇷 Francouzská</option>
+          <option value="in" data-t-icon>🇮🇳 Indická</option>
+          <option value="as" data-t-icon>🥢 Asijská</option>
+          <option value="gr" data-t-icon>🇬🇷 Řecká</option>
         </select>
       </div>
 
@@ -82,11 +90,11 @@
       <section class="soup" id="soup" hidden>
         <div class="plate small" id="soup-plate"></div>
         <div class="soup-text">
-          <span class="soup-label">Polévka</span>
+          <span class="soup-label" data-t>Polévka</span>
           <strong id="soup-name"></strong>
           <span class="soup-kcal" id="soup-kcal"></span>
         </div>
-        <button class="round" id="soup-eat" title="Snědl jsem">✓</button>
+        <button class="round" id="soup-eat">✓</button>
         <button class="round" id="soup-next" title="Jiná polévka">↻</button>
       </section>
 
@@ -94,33 +102,38 @@
       <section class="hero" id="hero">
         <button class="heart" id="hero-heart" title="Přidat do oblíbených">♡</button>
         <!-- Arrows on both sides of the photo: back to the previous idea, or on to the next. -->
+        <!-- Under the left arrow: how long it takes. Under the right arrow: the recipe. -->
         <div class="hero-row">
-          <button class="arrow" id="hero-prev" title="Předchozí návrh">‹</button>
+          <div class="hero-side">
+            <button class="arrow" id="hero-prev" title="Předchozí návrh">‹</button>
+            <span class="under" id="hero-time"></span>
+          </div>
           <div class="plate" id="hero-plate"></div>
-          <button class="arrow" id="hero-next" title="Další návrh">›</button>
-        </div>
-        <div class="hero-badges">
-          <span class="badge" id="hero-time"></span>
-          <span class="badge" id="hero-kind"></span>
+          <div class="hero-side">
+            <button class="arrow" id="hero-next" title="Další návrh">›</button>
+            <button class="under ghost" id="open-recipe">📖 <span data-t>Recept</span></button>
+          </div>
         </div>
         <h2 id="hero-name"></h2>
         <div class="nutrition" id="hero-nutrition"></div>
         <div class="goal-share" id="hero-share"></div>
         <div class="hero-buttons">
-          <button class="ghost big" id="open-recipe">📖 Recept</button>
-          <button class="eat" id="eat-main">Snědl jsem</button>
+          <button class="eat" id="eat-main"></button>
         </div>
       </section>
     </main>
 
     <!-- Right: a few more ideas. Click one to show it in the middle. -->
     <aside class="side">
-      <h3>Další nápady</h3>
+      <h3 data-t>Další nápady</h3>
       <div id="side-list"></div>
-      <button class="ghost add-meal" id="open-plan">📅 Týdenní plán</button>
-      <button class="ghost add-meal" id="add-meal">＋ Přidat vlastní jídlo</button>
-      <p class="credits">Fotky: <a href="https://unsplash.com/?utm_source=lunch_coach&amp;utm_medium=referral" target="_blank">Unsplash</a>
-        a <a href="https://www.wikipedia.org" target="_blank">Wikipedie</a></p>
+      <div class="side-actions">
+        <button class="ghost" id="open-plan">📅 <span data-t>Týdenní plán</span></button>
+        <button class="ghost" id="open-stats">📊 <span data-t>Graf</span></button>
+        <button class="ghost wide" id="add-meal">＋ <span data-t>Přidat vlastní jídlo</span></button>
+      </div>
+      <p class="credits"><span data-t>Fotky</span>: <a href="https://unsplash.com/?utm_source=lunch_coach&amp;utm_medium=referral" target="_blank">Unsplash</a>
+        <span data-t>a</span> <a href="https://www.wikipedia.org" target="_blank" data-t>Wikipedie</a></p>
     </aside>
 
   </div>
@@ -132,9 +145,9 @@
   <dialog id="recipe" class="recipe">
     <div id="recipe-body"></div>
     <div class="login-buttons">
-      <button type="button" class="ghost" id="recipe-edit">✏️ Upravit</button>
-      <button type="button" class="ghost" id="recipe-eat">✓ Snědl jsem</button>
-      <button type="button" class="cta" id="recipe-close" autofocus>Zavřít</button>
+      <button type="button" class="ghost" id="recipe-edit">✏️ <span data-t>Upravit</span></button>
+      <button type="button" class="ghost" id="recipe-eat"></button>
+      <button type="button" class="cta" id="recipe-close" autofocus data-t>Zavřít</button>
     </div>
   </dialog>
 
@@ -143,8 +156,8 @@
     <div id="editor-body"></div>
     <div class="login-buttons">
       <button type="button" class="ghost danger" id="editor-remove" hidden></button>
-      <button type="button" class="ghost" id="editor-close">Zavřít</button>
-      <button type="button" class="cta" id="editor-save">Uložit</button>
+      <button type="button" class="ghost" id="editor-close" data-t>Zavřít</button>
+      <button type="button" class="cta" id="editor-save" data-t>Uložit</button>
     </div>
   </dialog>
 
@@ -152,7 +165,7 @@
   <dialog id="week" class="recipe week">
     <div id="week-body"></div>
     <div class="login-buttons">
-      <button type="button" class="cta" id="week-close">Zavřít</button>
+      <button type="button" class="cta" id="week-close" data-t>Zavřít</button>
     </div>
   </dialog>
 
@@ -160,8 +173,8 @@
   <dialog id="scan" class="recipe">
     <div id="scan-body"></div>
     <div class="login-buttons">
-      <button type="button" class="ghost" id="scan-close">Zavřít</button>
-      <button type="button" class="cta" id="scan-eat" hidden>✓ Snědl jsem</button>
+      <button type="button" class="ghost" id="scan-close" data-t>Zavřít</button>
+      <button type="button" class="cta" id="scan-eat" hidden></button>
     </div>
   </dialog>
 
@@ -169,7 +182,7 @@
   <dialog id="stats" class="recipe">
     <div id="stats-body"></div>
     <div class="login-buttons">
-      <button type="button" class="cta" id="stats-close">Zavřít</button>
+      <button type="button" class="cta" id="stats-close" data-t>Zavřít</button>
     </div>
   </dialog>
 
@@ -177,8 +190,8 @@
   <dialog id="profile" class="recipe">
     <div id="profile-body"></div>
     <div class="login-buttons">
-      <button type="button" class="ghost" id="profile-close">Zavřít</button>
-      <button type="button" class="cta" id="profile-save">Uložit</button>
+      <button type="button" class="ghost" id="profile-close" data-t>Zavřít</button>
+      <button type="button" class="cta" id="profile-save" data-t>Uložit</button>
     </div>
   </dialog>
 
@@ -186,30 +199,34 @@
   <dialog id="today">
     <div id="today-body"></div>
     <div class="login-buttons">
-      <button type="button" class="cta" id="today-close" autofocus>Zavřít</button>
+      <button type="button" class="cta" id="today-close" autofocus data-t>Zavřít</button>
     </div>
   </dialog>
 
   <!-- Sign-in window: a small form that opens over the page. -->
   <dialog id="login">
     <form id="login-form">
-      <h3>Přihlášení</h3>
-      <p>Zadej e-mail a pošleme ti odkaz pro přihlášení. Žádné heslo.</p>
+      <h3 data-t>Přihlášení</h3>
+      <p data-t>Zadej e-mail a pošleme ti odkaz pro přihlášení. Žádné heslo.</p>
       <input type="email" id="login-email" placeholder="tvuj@email.cz" required>
       <p class="login-msg" id="login-msg"></p>
       <div class="login-buttons">
-        <button type="button" class="ghost" id="login-close">Zavřít</button>
-        <button type="submit" class="cta">Poslat odkaz</button>
+        <button type="button" class="ghost" id="login-close" data-t>Zavřít</button>
+        <button type="submit" class="cta" data-t>Poslat odkaz</button>
       </div>
     </form>
   </dialog>
 
   <!-- The Supabase library, then our database helper. -->
+  <!-- The language (Czech / English) comes first: everything else uses it for its texts. -->
+  <script src="i18n.js"></script>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="db.js"></script>
 
   <!-- Load the meal list first, then the logic that uses it. -->
   <script src="meals.js"></script>
+  <script src="meals-en.js"></script>
   <script src="photos.js"></script>
   <script src="goals.js"></script>
   <script src="editor.js"></script>
