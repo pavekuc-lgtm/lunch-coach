@@ -12,7 +12,7 @@ const BUILTIN_NAMES = new Set(BUILTIN_MEALS.map(m => m.name));
 
 // Mix the family's rows into MEALS. Each meal remembers its `key`,
 // so the editor knows which database row to update.
-function applyCustomMeals(rows) {
+function applyCustomMeals(rows, hidden = []) {
   const changes = {};
   for (const row of rows) changes[row.key] = row.meal;
 
@@ -21,12 +21,22 @@ function applyCustomMeals(rows) {
   for (const row of rows) {
     if (!BUILTIN_NAMES.has(row.key)) merged.push({ ...row.meal, key: row.key, custom: true });
   }
+  // Meals the administrator removed from the menu stay out (admin.js can bring them back).
+  const gone = new Set(hidden);
+  hiddenMeals = merged.filter(meal => gone.has(meal.key || meal.name));
   // MEALS is a const list, so we swap its contents instead of the list itself.
-  MEALS.splice(0, MEALS.length, ...merged);
+  MEALS.splice(0, MEALS.length, ...merged.filter(meal => !gone.has(meal.key || meal.name)));
 }
 
+let hiddenMeals = [];   // removed from the menu by the administrator
+let isAdmin = false;    // may the signed-in person manage all meals?
+
 async function refreshCustomMeals() {
-  applyCustomMeals(user ? await loadCustomMeals() : []);
+  const [rows, hidden, admin] = await Promise.all([
+    user ? loadCustomMeals() : [], loadHiddenMeals(), checkAdmin()]);
+  isAdmin = admin;
+  applyCustomMeals(rows, hidden);
+  document.querySelectorAll(".admin-only").forEach(el => { el.hidden = !isAdmin; });
 }
 
 // ---------- The editor window ----------

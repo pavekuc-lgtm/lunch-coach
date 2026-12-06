@@ -168,6 +168,12 @@ const EN = {
   "Vyplň aspoň kalorie.": "Fill in at least the calories.",
   "Recept uložen": "Recipe saved", "Jídlo přidáno": "Meal added",
   "Opravdu smazat „{name}“?": "Really delete “{name}”?",
+  "Správa jídel": "Manage meals", "Hledat jídlo…": "Search meals…", "Všechny chody": "All courses",
+  "Všechny kuchyně": "All cuisines", "Upravit celý recept": "Edit the whole recipe", "Smazat z nabídky": "Remove from the menu",
+  "Opravdu odebrat „{name}“ z nabídky?": "Really remove “{name}” from the menu?", "Odebráno z nabídky": "Removed from the menu",
+  "Odebraná jídla": "Removed meals", "Vrátit": "Restore", "Vráceno do nabídky": "Back on the menu", "Uloženo": "Saved",
+  "{n} jídel": "{n} meals", "Nic nenalezeno.": "Nothing found.", "vlastní": "own", "upravené": "edited",
+  "Změny se ukládají hned a platí pro všechny.": "Changes are saved right away and apply to everyone.",
   "Jídlo smazáno": "Meal deleted", "Původní recept vrácen": "Original recipe restored",
 
   // Database errors
@@ -261,10 +267,12 @@ const PHOTO_AI_ICON = `<svg class="icon" viewBox="0 0 34 28" aria-hidden="true">
 // Weekly plan (a grid) and chart (three bars): the same simple style as in the left menu.
 const PLAN_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h5v5H3zM9.5 3h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zM9.5 16h5v5h-5zM16 16h5v5h-5z"/></svg>`;
 const CHART_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 13h4v8H3zM10 4h4v17h-4zM17 9h4v12h-4z"/></svg>`;
+// Managing the meals: a fork and a knife with a cogwheel.
+const ADMIN_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2v5.5a2.5 2.5 0 0 0 1.75 2.4V22h1.5V9.9A2.5 2.5 0 0 0 7 7.500V2H5.900v5H5.050V2h-1.100v5H3.100V2zM11 2C9.600 2.900 8.800 4.800 8.800 7.500V12h1.200v10h1.500V2z"/><circle cx="17.500" cy="16.500" r="4.400" fill="none" stroke="currentColor" stroke-width="2.400" stroke-dasharray="1.730 1.730"/><circle cx="17.500" cy="16.500" r="2.900" fill="none" stroke="currentColor" stroke-width="1.800"/></svg>`;
 
 // Put an icon into every element that asks for one: <span data-icon="plan"></span>
 document.querySelectorAll("[data-icon]").forEach(el => {
-  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON }[el.dataset.icon] || "";
+  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON }[el.dataset.icon] || "";
 });
 
 // "Scan": a camera with a barcode in its lens ----------
