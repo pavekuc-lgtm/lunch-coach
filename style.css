@@ -513,6 +513,9 @@ dialog a { color: var(--accent); }
 /* ---------- Administrator: the whole list of meals ---------- */
 .admin-only[hidden] { display: none; }
 dialog.admin { width: min(860px, 96vw); }
+.admin-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+dialog.recipe .admin-head h3 { margin: 0; }
+.admin-head .ghost { padding: 8px 14px; font-size: 0.85rem; white-space: nowrap; }
 dialog.admin h3 .icon { vertical-align: -3px; }
 .admin-filters { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin: 12px 0 4px; }
 dialog.admin input, dialog.admin select {

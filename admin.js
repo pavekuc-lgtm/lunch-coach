@@ -18,7 +18,10 @@ function openAdmin() {
   if (!isAdmin) return;
   adminSearch = adminCourse = adminCuisine = "";
   document.getElementById("admin-body").innerHTML = `
-    <h3>${ADMIN_ICON} ${t("Správa jídel")}</h3>
+    <div class="admin-head">
+      <h3>${ADMIN_ICON} ${t("Správa jídel")}</h3>
+      <button class="ghost add-own" id="admin-add">＋ ${t("Přidat vlastní jídlo")}</button>
+    </div>
     <p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")}</p>
     <div class="admin-filters">
       <input id="admin-search" type="search" placeholder="${t("Hledat jídlo…")}">
@@ -31,6 +34,7 @@ function openAdmin() {
   document.getElementById("admin-search").addEventListener("input", event => { adminSearch = event.target.value; renderAdminList(); });
   document.getElementById("admin-course").addEventListener("change", event => { adminCourse = event.target.value; renderAdminList(); });
   document.getElementById("admin-cuisine").addEventListener("change", event => { adminCuisine = event.target.value; renderAdminList(); });
+  document.getElementById("admin-add").addEventListener("click", addMeal);   // the editor opens over this window
   renderAdminList();
   adminDialog.showModal();
 }
