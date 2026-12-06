@@ -329,7 +329,9 @@ dialog.recipe ol li::marker { color: var(--accent); font-weight: 700; }
 }
 .progress[hidden] { display: none; }
 .progress p { margin: 0; color: var(--muted); }
-.progress-head { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+/* Three equal columns, so the middle one ("Skenovat") is always exactly in the centre. */
+.progress-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; width: 100%; }
+.progress-head > :last-child { justify-self: end; }
 .bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; }
 .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
 .bar-track { height: 8px; background: var(--panel-light); border-radius: 4px; overflow: hidden; }
@@ -373,7 +375,7 @@ dialog textarea {
 .ghost.danger { margin-right: auto; color: #ff8a80; }
 /* Buttons under the ideas: add a meal, weekly plan, chart. */
 .side-actions { display: grid; gap: 10px; margin-top: 12px; }
-.add-own { color: var(--accent); }
+.add-own { color: var(--accent); border-color: var(--accent); }
 .add-own:hover { color: var(--accent); border-color: var(--accent); }
 /* A computer shows 3 more ideas; the rest are for swiping on a phone. */
 .side-card:nth-child(n+4) { display: none; }
