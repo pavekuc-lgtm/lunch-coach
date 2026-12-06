@@ -32,11 +32,13 @@ async function refreshCustomMeals() {
 // ---------- The editor window ----------
 
 const editorDialog = document.getElementById("editor");
-const COURSES = { breakfast: "🌅 Snídaně", soup: "🥣 Polévka", main: "🍲 Oběd (teplé jídlo)", snack: "🍎 Svačina", dinner: "🌙 Večeře" };
-const ALLERGENS = { gluten: "lepek", dairy: "mléko", egg: "vejce", nuts: "ořechy", fish: "ryby" };
-const TAGS = { vegetarian: "vegetariánské" };
-const CUISINES = { cz: "🇨🇿 Česká", eu: "🇪🇺 Evropská", it: "🇮🇹 Italská", es: "🇪🇸 Španělská", fr: "🇫🇷 Francouzská",
-                   gr: "🇬🇷 Řecká", us: "🇺🇸 Americká", in: "🇮🇳 Indická", as: "🥢 Asijská" };
+const COURSES = { breakfast: "🌅 " + t("Snídaně"), soup: "🥣 " + t("Polévka"), main: "🍲 " + t("Oběd (teplé jídlo)"),
+                  snack: "🍎 " + t("Svačina"), dinner: "🌙 " + t("Večeře") };
+const ALLERGENS = { gluten: t("lepek"), dairy: t("mléko"), egg: t("vejce"), nuts: t("ořechy"), fish: t("ryby") };
+const TAGS = { vegetarian: t("vegetariánské") };
+const CUISINES = { cz: "🇨🇿 " + t("Česká"), eu: "🇪🇺 " + t("Evropská"), it: "🇮🇹 " + t("Italská"), es: "🇪🇸 " + t("Španělská"),
+                   fr: "🇫🇷 " + t("Francouzská"), gr: "🇬🇷 " + t("Řecká"), us: "🇺🇸 " + t("Americká"), in: "🇮🇳 " + t("Indická"),
+                   as: "🥢 " + t("Asijská") };
 
 let editing = null;   // the meal being changed (null = a brand new meal)
 
@@ -62,59 +64,60 @@ function escapeHtml(text) {
 // Open the editor. `meal` = change this meal; nothing = add a new one.
 function openEditor(meal = null, course = null) {
   if (!user) {
-    toast("Pro přidání nebo úpravu jídla se nejdřív přihlas.", true);
+    toast(t("Pro přidání nebo úpravu jídla se nejdřív přihlas."), true);
     document.getElementById("login").showModal();
     return;
   }
   editing = meal;
-  const start = meal || {
+  // A built-in meal opened in English starts from its English name and recipe.
+  const start = meal ? { ...meal, name: mealName(meal), recipe: mealRecipe(meal) } : {
     name: "", course: course || "main", minutes: 30, cuisine: "cz", tags: [], allergens: [],
     emoji: "🍽️", nutrition: { kcal: "", protein: "", carbs: "", fat: "" }, recipe: { ingredients: [], steps: [] },
   };
 
   document.getElementById("editor-body").innerHTML = `
-    <h3>${meal ? "Upravit recept" : "Přidat vlastní jídlo"}</h3>
+    <h3>${meal ? t("Upravit recept") : t("Přidat vlastní jídlo")}</h3>
     ${meal ? "" : `
       <div class="ai-box">
         <div class="plate" id="ed-plate"></div>
         <div>
-          <strong>✨ Napiš, na co máš chuť</strong>
-          <p class="recipe-note">Např. „Brynzové halušky“. Spoonora dohledá zbytek: výživu, suroviny, postup i fotku.</p>
+          <strong>✨ ${t("Napiš, na co máš chuť")}</strong>
+          <p class="recipe-note">${t("Např. „Brynzové halušky“. Spoonora dohledá zbytek: výživu, suroviny, postup i fotku.")}</p>
           <div class="url-row">
-            <input id="ed-ai-name" placeholder="Název jídla…">
-            <button class="cta" id="ed-ai">Doplnit</button>
+            <input id="ed-ai-name" placeholder="${t("Název jídla…")}">
+            <button class="cta" id="ed-ai">${t("Doplnit")}</button>
           </div>
         </div>
       </div>
-      <p class="recipe-note">Nebo vyplň vše ručně, případně začni od podobného jídla, které už v nabídce je:</p>
+      <p class="recipe-note">${t("Nebo vyplň vše ručně, případně začni od podobného jídla, které už v nabídce je:")}</p>
       <div class="url-row">
-        <input id="ed-similar" list="ed-meal-names" placeholder="Podobné jídlo, např. Svíčková…">
-        <button class="ghost" id="ed-copy">Předvyplnit</button>
+        <input id="ed-similar" list="ed-meal-names" placeholder="${t("Podobné jídlo, např. Svíčková…")}">
+        <button class="ghost" id="ed-copy">${t("Předvyplnit")}</button>
       </div>
-      <datalist id="ed-meal-names">${MEALS.map(m => `<option value="${escapeHtml(m.name)}">`).join("")}</datalist>`}
+      <datalist id="ed-meal-names">${MEALS.map(m => `<option value="${escapeHtml(mealName(m))}">`).join("")}</datalist>`}
     <div class="form-grid">
-      <label class="wide">Název <input id="ed-name" required></label>
-      <label>Chod <select id="ed-course">${selectOptions(COURSES, start.course)}</select></label>
-      <label>Kuchyně <select id="ed-cuisine">${selectOptions(CUISINES, start.cuisine)}</select></label>
-      <label>Příprava (minut) <input id="ed-minutes" type="number" min="1" max="600"></label>
-      <label>Ikona (emoji) <input id="ed-emoji" maxlength="4"></label>
+      <label class="wide">${t("Název")} <input id="ed-name" required></label>
+      <label>${t("Chod")} <select id="ed-course">${selectOptions(COURSES, start.course)}</select></label>
+      <label>${t("Kuchyně")} <select id="ed-cuisine">${selectOptions(CUISINES, start.cuisine)}</select></label>
+      <label>${t("Příprava (minut)")} <input id="ed-minutes" type="number" min="1" max="600"></label>
+      <label>${t("Ikona (emoji)")} <input id="ed-emoji" maxlength="4"></label>
     </div>
     <div class="chips-row">${checkboxes(TAGS, start.tags, "ed-tag")}</div>
-    <div class="chips-row"><span class="options-label">Obsahuje:</span>${checkboxes(ALLERGENS, start.allergens, "ed-allergen")}</div>
-    <h3>Výživové hodnoty <small>(1 porce)</small></h3>
+    <div class="chips-row"><span class="options-label">${t("Obsahuje:")}</span>${checkboxes(ALLERGENS, start.allergens, "ed-allergen")}</div>
+    <h3>${t("Výživové hodnoty")} <small>(${t("1 porce")})</small></h3>
     <div class="form-grid four">
       <label>kcal <input id="ed-kcal" type="number" min="0"></label>
-      <label>Bílkoviny (g) <input id="ed-protein" type="number" min="0"></label>
-      <label>Sacharidy (g) <input id="ed-carbs" type="number" min="0"></label>
-      <label>Tuky (g) <input id="ed-fat" type="number" min="0"></label>
+      <label>${t("Bílkoviny (g)")} <input id="ed-protein" type="number" min="0"></label>
+      <label>${t("Sacharidy (g)")} <input id="ed-carbs" type="number" min="0"></label>
+      <label>${t("Tuky (g)")} <input id="ed-fat" type="number" min="0"></label>
     </div>
-    <h3>Suroviny <small>(${SERVINGS} porce, každá na nový řádek)</small></h3>
+    <h3>${t("Suroviny")} <small>(${SERVINGS} ${t("porce, každá na nový řádek")})</small></h3>
     <textarea id="ed-ingredients" rows="6"></textarea>
-    <h3>Postup <small>(každý krok na nový řádek)</small></h3>
+    <h3>${t("Postup")} <small>(${t("každý krok na nový řádek")})</small></h3>
     <textarea id="ed-steps" rows="6"></textarea>
     ${meal && !meal.custom ? "" : `
-      <div class="form-grid"><label class="wide">Anglický název pro hledání fotky (nepovinné)
-        <input id="ed-photo" placeholder="např. beef goulash"></label></div>`}`;
+      <div class="form-grid"><label class="wide">${t("Anglický název pro hledání fotky (nepovinné)")}
+        <input id="ed-photo" placeholder="${t("např.")} beef goulash"></label></div>`}`;
 
   fillEditor(start);
   aiWiki = "";
@@ -125,22 +128,23 @@ function openEditor(meal = null, course = null) {
     // The name of the copied meal is NOT taken over: a new meal needs its own name.
     const similar = document.getElementById("ed-similar");
     const copy = () => {
-      const source = MEALS.find(m => m.name === similar.value.trim());
+      const source = MEALS.find(m => mealName(m) === similar.value.trim());
       if (!source) {
-        toast("Takové jídlo neznám. Vyber ho z nabídky.", true);
+        toast(t("Takové jídlo neznám. Vyber ho z nabídky."), true);
         return;
       }
-      fillEditor({ ...source, name: document.getElementById("ed-name").value });
-      toast(`Předvyplněno podle: ${source.name}`);
+      // In English, the recipe is copied in English too.
+      fillEditor({ ...source, recipe: mealRecipe(source), name: document.getElementById("ed-name").value });
+      toast(`${t("Předvyplněno podle")}: ${mealName(source)}`);
     };
     document.getElementById("ed-copy").addEventListener("click", copy);
-    similar.addEventListener("change", () => { if (MEALS.some(m => m.name === similar.value.trim())) copy(); });
+    similar.addEventListener("change", () => { if (MEALS.some(m => mealName(m) === similar.value.trim())) copy(); });
   }
 
   // "Delete" for own meals, "Back to the original" for a changed built-in meal.
   const removeButton = document.getElementById("editor-remove");
   removeButton.hidden = !(meal && (meal.custom || meal.edited));
-  removeButton.textContent = meal && meal.custom ? "🗑 Smazat jídlo" : "↺ Vrátit původní recept";
+  removeButton.textContent = meal && meal.custom ? "🗑 " + t("Smazat jídlo") : "↺ " + t("Vrátit původní recept");
 
   editorDialog.showModal();
 }
@@ -150,20 +154,20 @@ function openEditor(meal = null, course = null) {
 let aiWiki = "";   // Wikipedia page the AI suggested (for the photo)
 
 async function fillFromAI(name) {
-  if (!name) { toast("Napiš název jídla.", true); return; }
+  if (!name) { toast(t("Napiš název jídla."), true); return; }
   const button = document.getElementById("ed-ai");
   button.disabled = true;
-  button.textContent = "Hledám…";
+  button.textContent = t("Hledám…");
   try {
-    const answer = await fetch("/.netlify/functions/meal-ai?name=" + encodeURIComponent(name));
+    const answer = await fetch("/.netlify/functions/meal-ai?lang=" + LANG + "&name=" + encodeURIComponent(name));
     const data = await answer.json().catch(() => ({}));
     if (!answer.ok) {
       const why = {
-        "no key": "doplňování ještě není zapnuté (chybí klíč v Netlify)",
-        "bad key": "klíč v Netlify nefunguje",
-        "busy": "služba je přetížená, zkus to za chvíli",
-      }[data.error] || "nepovedlo se (" + (data.error || answer.status) + ")";
-      toast("Automatické doplnění: " + why, true);
+        "no key": t("doplňování ještě není zapnuté (chybí klíč v Netlify)"),
+        "bad key": t("klíč v Netlify nefunguje"),
+        "busy": t("služba je přetížená, zkus to za chvíli"),
+      }[data.error] || t("nepovedlo se") + " (" + (data.error || answer.status) + ")";
+      toast(t("Automatické doplnění") + ": " + why, true);
       return;
     }
     aiWiki = data.wikiTitle ? "en:" + data.wikiTitle : "";
@@ -178,12 +182,12 @@ async function fillFromAI(name) {
     const preview = { name: data.name || name, emoji: data.emoji || "🍽️", image: "", photoQuery: data.photoQuery, wiki: aiWiki };
     plate.dataset.meal = preview.name;
     fillPlate(plate, preview);
-    toast("✨ Doplněno. Zkontroluj a ulož.");
+    toast("✨ " + t("Doplněno. Zkontroluj a ulož."));
   } catch (error) {
-    toast("Automatické doplnění: bez připojení k internetu?", true);
+    toast(t("Automatické doplnění") + ": " + t("bez připojení k internetu?"), true);
   } finally {
     button.disabled = false;
-    button.textContent = "Doplnit";
+    button.textContent = t("Doplnit");
   }
 }
 
@@ -209,11 +213,14 @@ function readEditor() {
   const number = id => Number(value(id));
   const lines = id => value(id).split("\n").map(line => line.trim()).filter(Boolean);
 
-  const name = value("ed-name");
-  if (!name) { toast("Vyplň název jídla.", true); return null; }
+  let name = value("ed-name");
+  // A built-in meal edited in English keeps its original (Czech) name underneath,
+  // so favourites and the food log still find it.
+  if (editing && !editing.custom && name === mealName(editing)) name = editing.name;
+  if (!name) { toast(t("Vyplň název jídla."), true); return null; }
   const clash = MEALS.find(m => m.name.toLowerCase() === name.toLowerCase() && m !== editing);
-  if (clash) { toast("Jídlo s tímto názvem už existuje.", true); return null; }
-  if (!value("ed-kcal")) { toast("Vyplň aspoň kalorie.", true); return null; }
+  if (clash) { toast(t("Jídlo s tímto názvem už existuje."), true); return null; }
+  if (!value("ed-kcal")) { toast(t("Vyplň aspoň kalorie."), true); return null; }
 
   const photo = document.getElementById("ed-photo");
   const photoQuery = photo ? photo.value.trim() : "";
@@ -255,17 +262,17 @@ document.getElementById("editor-save").addEventListener("click", async () => {
   const key = editing ? (editing.key || editing.name) : meal.name;
   if (await saveCustomMeal(key, meal)) {
     await afterEditorChange(meal.name);
-    toast(editing ? "✏️ Recept uložen" : "➕ Jídlo přidáno");
+    toast(editing ? "✏️ " + t("Recept uložen") : "➕ " + t("Jídlo přidáno"));
   }
 });
 
 document.getElementById("editor-remove").addEventListener("click", async () => {
   if (!editing) return;
   const custom = editing.custom;
-  if (custom && !confirm(`Opravdu smazat „${editing.name}“?`)) return;
+  if (custom && !confirm(t("Opravdu smazat „{name}“?", { name: editing.name }))) return;
   if (await removeCustomMeal(editing.key)) {
     await afterEditorChange(custom ? null : editing.key);
-    toast(custom ? "Jídlo smazáno" : "↺ Původní recept vrácen");
+    toast(custom ? t("Jídlo smazáno") : "↺ " + t("Původní recept vrácen"));
   }
 });
 

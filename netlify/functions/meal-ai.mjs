@@ -16,7 +16,7 @@ const SCHEMA = {
   required: ["name", "course", "minutes", "cuisine", "tags", "allergens", "emoji",
              "nutrition", "ingredients", "steps", "photoQuery", "wikiTitle"],
   properties: {
-    name:       { type: "string", description: "Czech name of the meal, properly capitalised with diacritics" },
+    name:       { type: "string", description: "Name of the meal in the requested language, properly capitalised" },
     course:     { type: "string", enum: ["breakfast", "soup", "main", "snack", "dinner"] },
     minutes:    { type: "integer" },
     cuisine:    { type: "string", enum: ["cz", "eu", "it", "es", "fr", "gr", "us", "in", "as"] },
@@ -38,23 +38,26 @@ const SCHEMA = {
   },
 };
 
-const PROMPT = `You fill in a family meal app (Czech family). The user typed the name of a meal they want to add.
+// LANGUAGE is replaced by "Czech" or "English", the language the app is shown in.
+const PROMPT = `You fill in a family meal app. The user typed the name of a meal they want to add.
 Return its details:
-- name: the usual Czech name of the dish.
+- name: the usual LANGUAGE name of the dish.
 - course: "breakfast", "soup", "main" (warm lunch), "snack" or "dinner" (usually cold).
 - minutes: typical home preparation time. cuisine: "cz" Czech/Slovak, "it" Italian, "es" Spanish, "fr" French, "gr" Greek, "us" American, "in" Indian, "as" Asian, "eu" any other.
 - tags: "vegetarian" if it has no meat or fish, "kids" if children usually like it.
 - allergens: only from the list given.
 - nutrition: one normal adult portion, realistic estimates (kcal, grams of protein, carbs, fat).
-- ingredients: for 4 portions, in Czech, with amounts, 4-10 items.
-- steps: short Czech steps, 3-7 items.
+- ingredients: for 4 portions, in LANGUAGE, metric amounts, 4-10 items.
+- steps: short LANGUAGE steps, 3-7 items.
 - photoQuery: English words to find a photo. wikiTitle: English Wikipedia article title if one exists, else "".
 If the text is not a meal, still return your best guess of a meal with that name.
 
 Meal: `;
 
 export default async (request) => {
-  const name = (new URL(request.url).searchParams.get("name") || "").trim().slice(0, 80);
+  const params = new URL(request.url).searchParams;
+  const name = (params.get("name") || "").trim().slice(0, 80);
+  const language = params.get("lang") === "en" ? "English" : "Czech";
   if (!name) return Response.json({ error: "missing name" }, { status: 400 });
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ error: "no key" }, { status: 500 });
 
@@ -70,7 +73,7 @@ export default async (request) => {
         effort: "low",   // a simple task: keep it quick and cheap
         format: { type: "json_schema", schema: SCHEMA },
       },
-      messages: [{ role: "user", content: PROMPT + name }],
+      messages: [{ role: "user", content: PROMPT.replaceAll("LANGUAGE", language) + name }],
     });
 
     if (response.stop_reason === "refusal") {

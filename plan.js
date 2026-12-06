@@ -4,13 +4,13 @@
 // The plan is saved in Supabase (table week_plans), one row per week, shared by the family.
 
 const SLOTS = [
-  { key: "breakfast", emoji: "🌅", label: "Snídaně" },
-  { key: "soup",      emoji: "🥣", label: "Polévka" },
-  { key: "main",      emoji: "🍲", label: "Oběd" },
-  { key: "snack",     emoji: "🍎", label: "Svačina" },
-  { key: "dinner",    emoji: "🌙", label: "Večeře" },
+  { key: "breakfast", emoji: "🌅", label: t("Snídaně") },
+  { key: "soup",      emoji: "🥣", label: t("Polévka") },
+  { key: "main",      emoji: "🍲", label: t("Oběd") },
+  { key: "snack",     emoji: "🍎", label: t("Svačina") },
+  { key: "dinner",    emoji: "🌙", label: t("Večeře") },
 ];
-const DAY_NAMES = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"];
+const DAY_NAMES = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"].map(day => t(day));
 
 const planDialog = document.getElementById("week");
 let weekStart = mondayOf(new Date());   // a Date: the Monday of the week on screen
@@ -99,7 +99,7 @@ function planScore(day) {
 
 async function openPlan() {
   if (!user) {
-    toast("Pro týdenní plán se nejdřív přihlas.", true);
+    toast(t("Pro týdenní plán se nejdřív přihlas."), true);
     document.getElementById("login").showModal();
     return;
   }
@@ -113,7 +113,7 @@ function renderPlan() {
   const today = todayString();
   const label = date => {
     const [y, m, d] = date.split("-").map(Number);
-    return `${d}. ${m}.`;
+    return LANG === "en" ? `${d}/${m}` : `${d}. ${m}.`;
   };
 
   // Average per day, counting only days that have something planned.
@@ -123,18 +123,18 @@ function renderPlan() {
 
   document.getElementById("week-body").innerHTML = `
     <div class="week-head">
-      <button class="round small" id="week-prev" title="Předchozí týden">‹</button>
-      <h3>Týden ${label(days[0])} – ${label(days[6])}</h3>
-      <button class="round small" id="week-next" title="Další týden">›</button>
+      <button class="round small" id="week-prev" title="${t("Předchozí týden")}">‹</button>
+      <h3>${t("Týden")} ${label(days[0])} – ${label(days[6])}</h3>
+      <button class="round small" id="week-next" title="${t("Další týden")}">›</button>
     </div>
     <div class="week-actions">
-      <button class="cta" id="week-fill">🎲 Doplnit prázdná místa</button>
-      <button class="ghost" id="week-clear">Vymazat týden</button>
+      <button class="cta" id="week-fill">🎲 ${t("Doplnit prázdná místa")}</button>
+      <button class="ghost" id="week-clear">${t("Vymazat týden")}</button>
     </div>
     ${hasGoal()
-      ? `<div class="week-summary"><strong>Průměr na den</strong> <small>(${plannedDays.length} dní s plánem)</small>
+      ? `<div class="week-summary"><strong>${t("Průměr na den")}</strong> <small>(${t("{n} dní s plánem", { n: plannedDays.length })})</small>
            <div class="bars">${progressBars(average)}</div></div>`
-      : `<p class="recipe-note">🎯 Nastav si v profilu denní cíl a uvidíš, jak ho plán plní.</p>`}
+      : `<p class="recipe-note">🎯 ${t("Nastav si v profilu denní cíl a uvidíš, jak ho plán plní.")}</p>`}
     <div class="week-grid">
       ${days.map((date, i) => `
         <div class="day-card ${date === today ? "today" : ""}">
@@ -180,10 +180,10 @@ function slotRow(date, slot) {
     <span class="slot-label" title="${slot.label}">${slot.emoji}<span class="slot-text"> ${slot.label}</span></span>
     <select data-date="${date}" data-slot="${slot.key}">
       <option value="">—</option>
-      ${names.map(name => `<option ${name === chosen ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}
+      ${names.map(name => `<option value="${escapeHtml(name)}" ${name === chosen ? "selected" : ""}>${escapeHtml(mealNameOf(name))}</option>`).join("")}
     </select>
-    ${meal ? `<button class="round small open" data-name="${escapeHtml(chosen)}" title="Recept">📖</button>` : ""}
-    <button class="round small swap" data-date="${date}" data-slot="${slot.key}" title="Jiné jídlo">↻</button>
+    ${meal ? `<button class="round small open" data-name="${escapeHtml(chosen)}" title="${t("Recept")}">📖</button>` : ""}
+    <button class="round small swap" data-date="${date}" data-slot="${slot.key}" title="${t("Jiné jídlo")}">↻</button>
   </div>`;
 }
 

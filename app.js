@@ -53,7 +53,8 @@ function stepForCourse(course) {
   return DAY_STEPS.indexOf(course);
 }
 
-const COURSE_LABELS = { breakfast: "🌅 snídaně", soup: "🥣 polévka", main: "🍲 oběd", snack: "🍎 svačina", dinner: "🌙 večeře" };
+const COURSE_LABELS = { breakfast: "🌅 " + t("snídaně"), soup: "🥣 " + t("polévka"), main: "🍲 " + t("oběd"),
+                        snack: "🍎 " + t("svačina"), dinner: "🌙 " + t("večeře") };
 
 // Is this meal a favourite of the signed-in person? Of anyone in the family?
 function isMyFavorite(meal) {
@@ -118,7 +119,7 @@ function formatTime(minutes) {
 // Short nutrition line, e.g. "650 kcal · B 30 g · S 70 g · T 26 g".
 function nutritionText(meal) {
   const n = meal.nutrition;
-  return `${n.kcal} kcal · bílkoviny ${n.protein} g · sacharidy ${n.carbs} g · tuky ${n.fat} g`;
+  return `${n.kcal} kcal · ${t("bílkoviny")} ${n.protein} g · ${t("sacharidy")} ${n.carbs} g · ${t("tuky")} ${n.fat} g`;
 }
 
 // Point a round plate at a meal and let photos.js fill in the picture.
@@ -146,9 +147,8 @@ function displayMeal(meal) {
   void plate.offsetWidth;      // restart the animation
   plate.classList.add("pop");
 
-  document.getElementById("hero-name").textContent = meal.name;
+  document.getElementById("hero-name").textContent = mealName(meal);
   document.getElementById("hero-time").textContent = `⏱ ${formatTime(meal.minutes)}`;
-  document.getElementById("hero-kind").textContent = COURSE_LABELS[meal.course];
   document.getElementById("hero-nutrition").textContent = "🔥 " + nutritionText(meal);
   document.getElementById("hero-share").textContent = goalShareText(meal);
   document.getElementById("hero-prev").disabled = shownIndex <= 0;
@@ -157,13 +157,21 @@ function displayMeal(meal) {
   updateEatButton();
 }
 
-// "Snědl jsem" is only an outline at first. Once I ate this meal today,
-// it turns green and gets a tick.
+// "Pochutnal jsem si" / "Pochutnala jsem si", by the sex in my profile.
+function enjoyedText() {
+  return byGender(t("Pochutnal jsem si"), t("Pochutnala jsem si"));
+}
+
+// The button is grey at first. Once I ate this meal today, it turns green and gets a tick.
 function updateEatButton() {
   const button = document.getElementById("eat-main");
   const eaten = currentMeal !== null && todayLog.some(row => row.meal_name === currentMeal.name);
   button.classList.toggle("done", eaten);
-  button.textContent = eaten ? "✓ Snědl jsem" : "Snědl jsem";
+  button.textContent = eaten ? "✓ " + enjoyedText() : enjoyedText();
+  // The same words on the other "I ate this" buttons.
+  document.getElementById("recipe-eat").textContent = "✓ " + enjoyedText();
+  document.getElementById("scan-eat").textContent = "✓ " + enjoyedText();
+  document.getElementById("soup-eat").title = enjoyedText();
 }
 
 // The arrows: ‹ back to the previous idea, › forward (or a brand new idea at the end).
@@ -212,7 +220,7 @@ function showSoup(soup) {
   box.hidden = !soup;
   if (!soup) return;
   setPlate(document.getElementById("soup-plate"), soup);
-  document.getElementById("soup-name").textContent = soup.name;
+  document.getElementById("soup-name").textContent = mealName(soup);
   document.getElementById("soup-kcal").textContent =
     `${soup.nutrition.kcal} kcal${sideShare(soup)} · ⏱ ${formatTime(soup.minutes)}`;
 }
@@ -223,7 +231,7 @@ function updateHeart() {
   const on = currentMeal !== null && isMyFavorite(currentMeal);
   heart.textContent = on ? "♥" : "♡";
   heart.classList.toggle("on", on);
-  heart.title = on ? "Odebrat z oblíbených" : "Přidat do oblíbených";
+  heart.title = on ? t("Odebrat z oblíbených") : t("Přidat do oblíbených");
 }
 
 // 5. Show up to 3 other ideas on the side. Clicking one moves it to the middle.
@@ -236,7 +244,7 @@ function showSideList(options) {
     card.className = "side-card";
     const likes = familyLikes(meal);
     const likesText = likes > 0 ? `<span class="fav-count">♥ ${likes}</span>` : "";
-    card.innerHTML = `<div class="plate"></div><span>${escapeHtml(meal.name)}</span>
+    card.innerHTML = `<div class="plate"></div><span>${escapeHtml(mealName(meal))}</span>
                       <span class="side-kcal">${meal.nutrition.kcal} kcal${sideShare(meal)}</span>${likesText}`;
     setPlate(card.querySelector(".plate"), meal);
     card.addEventListener("click", () => {
@@ -250,7 +258,7 @@ function showSideList(options) {
 // " · 28 % cíle" after the calories, when I have a daily goal.
 function sideShare(meal) {
   const share = goalShare(meal.nutrition);
-  return share ? ` · ${share.kcal} % cíle` : "";
+  return share ? ` · ${share.kcal} ${t("% cíle")}` : "";
 }
 
 // 6. Start over for the active part of the day and filter: new soup, new idea.
@@ -283,9 +291,8 @@ function suggest() {
     plate.dataset.meal = "";
     plate.textContent = "🤷";
     plate.classList.add("emoji");
-    document.getElementById("hero-name").textContent = "Pro tuto část dne tu zatím nic není. Zkus jiný filtr.";
+    document.getElementById("hero-name").textContent = t("Pro tuto část dne tu zatím nic není. Zkus jiný filtr.");
     document.getElementById("hero-time").textContent = "";
-    document.getElementById("hero-kind").textContent = "";
     document.getElementById("hero-nutrition").textContent = "";
     document.getElementById("hero-share").textContent = "";
     document.getElementById("side-list").innerHTML = "";
@@ -315,13 +322,13 @@ function renderFavorites() {
   const box = document.getElementById("fav-list");
   box.innerHTML = "";
   if (!user) {
-    box.innerHTML = `<p class="empty">Pro oblíbená jídla se nejdřív přihlas.</p>`;
+    box.innerHTML = `<p class="empty">${t("Pro oblíbená jídla se nejdřív přihlas.")}</p>`;
     return;
   }
   const eaten = meal => monthLog.filter(row => row.meal_name === meal.name).length;
   const meals = MEALS.filter(meal => familyLikes(meal) > 0).sort((a, b) => eaten(b) - eaten(a));
   if (meals.length === 0) {
-    box.innerHTML = `<p class="empty">Zatím žádná oblíbená. Klikni na ♡ u jídla, které vám chutná.</p>`;
+    box.innerHTML = `<p class="empty">${t("Zatím žádná oblíbená. Klikni na ♡ u jídla, které vám chutná.")}</p>`;
     return;
   }
   for (const meal of meals) {
@@ -329,9 +336,9 @@ function renderFavorites() {
     const row = document.createElement("button");
     row.className = "fav-row";
     row.innerHTML = `<div class="plate"></div>
-      <div class="fav-text"><strong>${escapeHtml(meal.name)}</strong>
+      <div class="fav-text"><strong>${escapeHtml(mealName(meal))}</strong>
         <span>${COURSE_LABELS[meal.course]} · ${meal.nutrition.kcal} kcal · ♥ ${familyLikes(meal)}</span></div>
-      <div class="fav-eaten ${count ? "" : "none"}"><b>${count}×</b>za 30 dní</div>`;
+      <div class="fav-eaten ${count ? "" : "none"}"><b>${count}×</b>${t("za 30 dní")}</div>`;
     setPlate(row.querySelector(".plate"), meal);
     row.addEventListener("click", () => openRecipe(meal));
     box.appendChild(row);
@@ -356,29 +363,30 @@ function openRecipe(meal) {
   if (!meal) return;
   const n = meal.nutrition;
   const share = goalShare(n);
-  const shareTag = key => share ? `<em>${share[key]} % cíle</em>` : "";
+  const shareTag = key => share ? `<em>${share[key]} ${t("% cíle")}</em>` : "";
+  const recipe = mealRecipe(meal);
   recipeMeal = meal;
   document.getElementById("recipe-body").innerHTML = `
     <div class="recipe-top">
       <div class="plate" id="recipe-plate"></div>
       <div>
         <span class="badge">${COURSE_LABELS[meal.course]} · ⏱ ${formatTime(meal.minutes)}${
-          meal.custom ? " · 👪 vlastní jídlo" : meal.edited ? " · ✏️ upravený recept" : ""}</span>
-        <h2>${escapeHtml(meal.name)}</h2>
+          meal.custom ? " · 👪 " + t("vlastní jídlo") : meal.edited ? " · ✏️ " + t("upravený recept") : ""}</span>
+        <h2>${escapeHtml(mealName(meal))}</h2>
       </div>
     </div>
-    <p class="recipe-note">Výživové hodnoty na 1 běžnou porci (orientačně):</p>
+    <p class="recipe-note">${t("Výživové hodnoty na 1 běžnou porci (orientačně):")}</p>
     <div class="macros">
       <div><strong>${n.kcal}</strong><span>kcal</span>${shareTag("kcal")}</div>
-      <div><strong>${n.protein} g</strong><span>bílkoviny</span>${shareTag("protein")}</div>
-      <div><strong>${n.carbs} g</strong><span>sacharidy</span>${shareTag("carbs")}</div>
-      <div><strong>${n.fat} g</strong><span>tuky</span>${shareTag("fat")}</div>
+      <div><strong>${n.protein} g</strong><span>${t("bílkoviny")}</span>${shareTag("protein")}</div>
+      <div><strong>${n.carbs} g</strong><span>${t("sacharidy")}</span>${shareTag("carbs")}</div>
+      <div><strong>${n.fat} g</strong><span>${t("tuky")}</span>${shareTag("fat")}</div>
     </div>
-    <h3>Suroviny <small>(${SERVINGS} porce)</small></h3>
-    <ul>${meal.recipe.ingredients.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-    <h3>Postup</h3>
-    <ol>${meal.recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
-    <h3>Fotka</h3>
+    <h3>${t("Suroviny")} <small>(${SERVINGS} ${t("porce")})</small></h3>
+    <ul>${recipe.ingredients.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+    <h3>${t("Postup")}</h3>
+    <ol>${recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
+    <h3>${t("Fotka")}</h3>
     <div class="photo-tools" id="photo-tools"></div>`;
   setPlate(document.getElementById("recipe-plate"), meal);
   renderPhotoTools(meal);
@@ -389,20 +397,20 @@ function openRecipe(meal) {
 function renderPhotoTools(meal) {
   const box = document.getElementById("photo-tools");
   if (!user) {
-    box.innerHTML = `<p class="recipe-note">Pro přidání vlastní fotky se přihlas.</p>`;
+    box.innerHTML = `<p class="recipe-note">${t("Pro přidání vlastní fotky se přihlas.")}</p>`;
     return;
   }
   const photo = familyPhotos[meal.name];
   const mine = photo && photo.user_id === user.id;
   box.innerHTML = `
-    <label class="ghost big upload">📷 Vyfotit nebo nahrát fotku
+    <label class="ghost big upload">📷 ${t("Vyfotit nebo nahrát fotku")}
       <input type="file" accept="image/*" id="photo-file" hidden>
     </label>
     <div class="url-row">
-      <input type="url" id="photo-url" placeholder="nebo vlož odkaz na obrázek z internetu">
-      <button class="ghost" id="photo-url-save">Uložit</button>
+      <input type="url" id="photo-url" placeholder="${t("nebo vlož odkaz na obrázek z internetu")}">
+      <button class="ghost" id="photo-url-save">${t("Uložit")}</button>
     </div>
-    ${mine ? `<button class="ghost" id="photo-remove">Odebrat moji fotku</button>` : ""}`;
+    ${mine ? `<button class="ghost" id="photo-remove">${t("Odebrat moji fotku")}</button>` : ""}`;
 
   // After any change: reload family photos, redraw plates and this box.
   async function done(ok, message) {
@@ -415,22 +423,22 @@ function renderPhotoTools(meal) {
   document.getElementById("photo-file").addEventListener("change", async event => {
     const file = event.target.files[0];
     if (!file) return;
-    toast("Nahrávám fotku…");
-    done(await uploadMealPhoto(meal.name, file), "📷 Fotka uložena");
+    toast(t("Nahrávám fotku…"));
+    done(await uploadMealPhoto(meal.name, file), "📷 " + t("Fotka uložena"));
   });
 
   document.getElementById("photo-url-save").addEventListener("click", async () => {
     const url = document.getElementById("photo-url").value.trim();
     if (!url.startsWith("https://")) {
-      toast("Odkaz musí začínat https://", true);
+      toast(t("Odkaz musí začínat https://"), true);
       return;
     }
-    done(await saveMealPhotoUrl(meal.name, url), "🔗 Fotka uložena");
+    done(await saveMealPhotoUrl(meal.name, url), "🔗 " + t("Fotka uložena"));
   });
 
   if (mine) {
     document.getElementById("photo-remove").addEventListener("click", async () => {
-      done(await removeMealPhoto(photo.id), "Fotka odebrána");
+      done(await removeMealPhoto(photo.id), t("Fotka odebrána"));
     });
   }
 }
@@ -461,6 +469,8 @@ document.getElementById("add-meal").addEventListener("click", addMeal);
 document.getElementById("nav-add").addEventListener("click", addMeal);
 document.getElementById("open-plan").addEventListener("click", openPlan);
 document.getElementById("nav-plan").addEventListener("click", openPlan);
+document.getElementById("open-stats").addEventListener("click", openStats);
+document.getElementById("nav-stats").addEventListener("click", openStats);
 document.getElementById("soup-next").addEventListener("click", () => {
   showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
 });
@@ -519,9 +529,9 @@ document.getElementById("hero-heart").addEventListener("click", async () => {
     return;
   }
   if (isMyFavorite(currentMeal)) {
-    if (await removeFavorite(currentMeal.name, user.id)) toast("Odebráno z oblíbených");
+    if (await removeFavorite(currentMeal.name, user.id)) toast(t("Odebráno z oblíbených"));
   } else {
-    if (await addFavorite(currentMeal.name)) toast("♥ Přidáno do oblíbených");
+    if (await addFavorite(currentMeal.name)) toast("♥ " + t("Přidáno do oblíbených"));
   }
   favorites = await loadFavorites();
   updateHeart();
@@ -534,12 +544,12 @@ document.getElementById("nav-fav").addEventListener("click", () => setFilter("fa
 function renderAccount() {
   const box = document.getElementById("account");
   if (user) {
-    box.innerHTML = `<button class="ghost" id="logout">Odhlásit</button>
-                     <button class="avatar" id="open-profile" title="Profil a denní cíl">${user.email[0]}</button>`;
+    box.innerHTML = `<button class="ghost" id="logout">${t("Odhlásit")}</button>
+                     <button class="avatar" id="open-profile" title="${t("Profil a denní cíl")}">${user.email[0]}</button>`;
     document.getElementById("logout").addEventListener("click", logout);
     document.getElementById("open-profile").addEventListener("click", openProfile);
   } else {
-    box.innerHTML = `<button class="ghost" id="open-login">Přihlásit</button>`;
+    box.innerHTML = `<button class="ghost" id="open-login">${t("Přihlásit")}</button>`;
     document.getElementById("open-login").addEventListener("click", () => loginDialog.showModal());
   }
 }
@@ -549,11 +559,11 @@ document.getElementById("login-close").addEventListener("click", () => loginDial
 document.getElementById("login-form").addEventListener("submit", async event => {
   event.preventDefault();  // stay on the page instead of reloading it
   const message = document.getElementById("login-msg");
-  message.textContent = "Posílám…";
+  message.textContent = t("Posílám…");
   const error = await sendLoginLink(document.getElementById("login-email").value);
   message.textContent = error
-    ? "Nepovedlo se: " + error.message
-    : "Hotovo! Otevři e-mail a klikni na odkaz.";
+    ? t("Nepovedlo se: ") + error.message
+    : t("Hotovo! Otevři e-mail a klikni na odkaz.");
 });
 
 // Whenever someone signs in or out (also after clicking the e-mail link),
@@ -580,4 +590,4 @@ if (db) {
 // Show a first suggestion as soon as the page opens.
 selectCourse(activeCourse);
 refreshUser();
-if (!db) toast("Nepodařilo se načíst databázi, oblíbená nebudou fungovat.", true);
+if (!db) toast(t("Nepodařilo se načíst databázi, oblíbená nebudou fungovat."), true);

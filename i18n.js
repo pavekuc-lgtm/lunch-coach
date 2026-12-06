@@ -1,0 +1,251 @@
+// i18n.js — two languages: Czech and English.
+//
+// ("i18n" is a common short name for "internationalization": i + 18 letters + n.)
+//
+// How it works:
+//  - The app is written in Czech. Every text shown to people goes through t("…").
+//  - In Czech, t() returns the text as it is. In English, it looks the Czech text up
+//    in the EN list below and returns the English one.
+//  - The chosen language is remembered in the browser (localStorage).
+//  - The meals have their English names and recipes in meals-en.js.
+
+// The language: "cs" (Czech) or "en" (English).
+// First visit: Czech for Czech and Slovak browsers, English for everyone else.
+const LANG = localStorage.getItem("lang") ||
+  (/^(cs|sk)/i.test(navigator.language || "") ? "cs" : "en");
+
+const EN = {
+  // Parts of the day and kinds of meals
+  "Snídaně": "Breakfast", "Ranní svačina": "Morning snack", "Oběd": "Lunch",
+  "Odpolední svačina": "Afternoon snack", "Večeře": "Dinner", "Polévka": "Soup", "Svačina": "Snack",
+  "snídaně": "breakfast", "polévka": "soup", "oběd": "lunch", "svačina": "snack", "večeře": "dinner",
+  "Oběd (teplé jídlo)": "Lunch (warm dish)",
+
+  // Filters
+  "Vše": "All", "Oblíbené": "Favourites", "Lehká": "Light", "Vegetariánská": "Vegetarian", "Další země": "More countries",
+  "Česká": "Czech", "Evropská": "European", "Italská": "Italian", "Španělská": "Spanish", "Francouzská": "French",
+  "Řecká": "Greek", "Americká": "American", "Indická": "Indian", "Asijská": "Asian",
+
+  // The main page
+  "jídel v nabídce": "meals on offer",
+  "Domů": "Home", "Česky": "Česky", "English": "English",
+  "Předchozí návrh": "Previous idea", "Další návrh": "Next idea", "Jiná polévka": "Another soup",
+  "Recept": "Recipe", "Další nápady": "More ideas", "Týdenní plán": "Weekly plan", "Graf": "Chart",
+  "Graf: kalorie během dne": "Chart: calories through the day",
+  "Přidat vlastní jídlo": "Add your own meal",
+  "Fotky": "Photos", "a": "and", "Wikipedie": "Wikipedia",
+  "Pochutnal jsem si": "I enjoyed it", "Pochutnala jsem si": "I enjoyed it",
+  "Odebrat z oblíbených": "Remove from favourites", "Přidat do oblíbených": "Add to favourites",
+  "Odebráno z oblíbených": "Removed from favourites", "Přidáno do oblíbených": "Added to favourites",
+  "Pro tuto část dne tu zatím nic není. Zkus jiný filtr.": "Nothing here for this part of the day yet. Try another filter.",
+  "Pro oblíbená jídla se nejdřív přihlas.": "Sign in first to see your favourites.",
+  "Zatím žádná oblíbená. Klikni na ♡ u jídla, které vám chutná.": "No favourites yet. Tap ♡ on a meal you like.",
+  "za 30 dní": "in 30 days",
+  "bílkoviny": "protein", "sacharidy": "carbs", "tuky": "fat",
+  "B": "P", "S": "C", "T": "F",   // short for protein, carbs, fat
+  "% cíle": "% of goal", "z denního cíle": "of daily goal", "% denního cíle": "% of daily goal",
+
+  // Recipe window
+  "vlastní jídlo": "own meal", "upravený recept": "edited recipe",
+  "Výživové hodnoty na 1 běžnou porci (orientačně):": "Nutrition for 1 normal portion (roughly):",
+  "Suroviny": "Ingredients", "porce": "portions", "Postup": "Method", "Fotka": "Photo",
+  "Upravit": "Edit", "Zavřít": "Close", "Uložit": "Save",
+  "Pro přidání vlastní fotky se přihlas.": "Sign in to add your own photo.",
+  "Vyfotit nebo nahrát fotku": "Take or upload a photo",
+  "nebo vlož odkaz na obrázek z internetu": "or paste a link to a picture from the internet",
+  "Odebrat moji fotku": "Remove my photo", "Nahrávám fotku…": "Uploading photo…",
+  "Fotka uložena": "Photo saved", "Fotka odebrána": "Photo removed",
+  "Odkaz musí začínat https://": "The link must start with https://",
+
+  // Signing in
+  "Odhlásit": "Sign out", "Přihlásit": "Sign in", "Profil a denní cíl": "Profile and daily goal",
+  "Přihlášení": "Sign in",
+  "Zadej e-mail a pošleme ti odkaz pro přihlášení. Žádné heslo.": "Enter your e-mail and we'll send you a sign-in link. No password.",
+  "tvuj@email.cz": "you@email.com", "Poslat odkaz": "Send link",
+  "Posílám…": "Sending…", "Nepovedlo se: ": "That didn't work: ",
+  "Hotovo! Otevři e-mail a klikni na odkaz.": "Done! Open your e-mail and click the link.",
+  "Nepodařilo se načíst databázi, oblíbená nebudou fungovat.": "The database could not be loaded, favourites won't work.",
+
+  // Today's progress, food log
+  "Dnes": "Today", "Skenovat": "Scan",
+  "Co jsem snědl": "What I ate", "Co jsem snědla": "What I ate",
+  "Dnes jsem snědl": "Eaten today", "Dnes jsem snědla": "Eaten today",
+  "Nastav si denní cíl a uvidíš, jak ho během dne plníš.": "Set a daily goal and see how you fill it through the day.",
+  "Nastavit cíl": "Set a goal", "zapsáno": "logged", "Odebrat": "Remove", "Dnes zatím nic.": "Nothing yet today.",
+
+  // Chart
+  "Kalorie během dne": "Calories through the day",
+  "{part}: průměrně {kcal} kcal ({share} % dne)": "{part}: {kcal} kcal on average ({share} % of the day)",
+  ", doporučeno asi {kcal} kcal": ", about {kcal} kcal recommended",
+  "Průměr za posledních 30 dní ({days} se záznamem), v kcal. Celkem {sum} kcal za den.":
+    "Average over the last 30 days ({days} with a record), in kcal. {sum} kcal a day in total.",
+  "den": "day", "dny": "days", "dní": "days",
+  "Zatím tu nic není. Klikej na „{button}“ a graf se začne plnit.": "Nothing here yet. Tap “{button}” and the chart will start to fill.",
+  "průměrně snědeno": "eaten on average",
+  "doporučený podíl z cíle {kcal} kcal": "recommended share of the {kcal} kcal goal",
+
+  // Profile
+  "Můj profil a denní cíl": "My profile and daily goal",
+  "Vyplň údaje a nech cíl spočítat, nebo ho zadej ručně.": "Fill in your details and let the app work out a goal, or type it in yourself.",
+  "Pohlaví": "Sex", "Muž": "Male", "Žena": "Female", "Věk": "Age", "Váha (kg)": "Weight (kg)", "Výška (cm)": "Height (cm)",
+  "Pohyb": "Activity", "Cíl": "Goal", "Somatotyp (typ postavy)": "Somatotype (body type)",
+  "Skoro žádný pohyb (kancelář)": "Hardly any exercise (office)", "Lehký pohyb 1–3× týdně": "Light exercise 1–3× a week",
+  "Sport 3–5× týdně": "Sport 3–5× a week", "Sport 6–7× týdně": "Sport 6–7× a week",
+  "Velmi náročný sport / práce": "Very demanding sport / work",
+  "Zhubnout": "Lose weight", "Udržet váhu": "Keep my weight", "Nabrat svaly": "Build muscle",
+  "Nevím / neřeším": "Don't know / skip",
+  "Ektomorf: štíhlý, těžko přibírá": "Ectomorph: slim, gains weight with difficulty",
+  "Mezomorf: sportovní postava, snadno nabírá svaly": "Mesomorph: athletic build, gains muscle easily",
+  "Endomorf: robustní, snadno přibírá": "Endomorph: sturdy, gains weight easily",
+  "Spočítat cíl automaticky": "Work out the goal for me", "Denní cíl": "Daily goal",
+  "Bílkoviny (g)": "Protein (g)", "Sacharidy (g)": "Carbs (g)", "Tuky (g)": "Fat (g)",
+  "Výpočet je běžný odhad (Mifflin–St Jeor), ne lékařská rada. Somatotyp ho jen lehce upraví: ektomorf má o 5 % víc energie a víc sacharidů, endomorf o 5 % méně energie, víc bílkovin a méně sacharidů.":
+    "The calculation is a common estimate (Mifflin–St Jeor), not medical advice. The somatotype only nudges it: an ectomorph gets 5 % more energy and more carbs, an endomorph 5 % less energy, more protein and fewer carbs.",
+  "Vyplň věk, váhu a výšku.": "Fill in your age, weight and height.",
+  "Vyplň denní cíl, nebo ho nech spočítat.": "Fill in the daily goal, or let the app work it out.",
+  "Cíl uložen": "Goal saved",
+
+  // Barcode scanner
+  "Pro zapisování jídel se nejdřív přihlas.": "Sign in first to log what you eat.",
+  "Namiř foťák na čárový kód (EAN) na obalu. Nebo číslo pod kódem opiš ručně.": "Point the camera at the barcode (EAN) on the pack. Or type in the number under the code.",
+  "např.": "e.g.", "Vyhledat": "Look up",
+  "Foťák se nepodařilo spustit (chybí povolení, nebo ho zařízení nemá). Opiš číslo pod čárovým kódem ručně.":
+    "The camera could not start (no permission, or the device has none). Type in the number under the barcode.",
+  "Čárový kód má 8 až 13 číslic.": "A barcode has 8 to 13 digits.",
+  "Hledám výrobek {code}…": "Looking up product {code}…",
+  "Databázi výrobků se nepodařilo načíst. Zkus to znovu.": "The product database could not be reached. Try again.",
+  "Tento výrobek v databázi nemá výživové hodnoty.": "This product has no nutrition values in the database.",
+  "Výrobek s tímto kódem v databázi Open Food Facts není.": "Open Food Facts has no product with this code.",
+  "Můžeš ho přidat přes „＋ Přidat vlastní jídlo“.": "You can add it with “＋ Add your own meal”.",
+  "Výrobek": "Product", "na 100 g": "per 100 g", "Data": "Data", "Započítá se": "This will count",
+  "Snědl jsem z balení": "I ate of the pack", "Snědla jsem z balení": "I ate of the pack",
+  "Celé balení (g nebo ml)": "Whole pack (g or ml)", "To je (g nebo ml)": "That is (g or ml)",
+  "Zadej, kolik gramů to bylo.": "Enter how many grams it was.",
+
+  // Weekly plan
+  "Pro týdenní plán se nejdřív přihlas.": "Sign in first to use the weekly plan.",
+  "Předchozí týden": "Previous week", "Týden": "Week", "Další týden": "Next week",
+  "Doplnit prázdná místa": "Fill the empty places", "Vymazat týden": "Clear the week",
+  "Průměr na den": "Average per day", "{n} dní s plánem": "{n} days planned",
+  "Nastav si v profilu denní cíl a uvidíš, jak ho plán plní.": "Set a daily goal in your profile and see how the plan fills it.",
+  "Jiné jídlo": "Another meal",
+  "Pondělí": "Monday", "Úterý": "Tuesday", "Středa": "Wednesday", "Čtvrtek": "Thursday",
+  "Pátek": "Friday", "Sobota": "Saturday", "Neděle": "Sunday",
+
+  // Meal editor
+  "lepek": "gluten", "mléko": "milk", "vejce": "eggs", "ořechy": "nuts", "ryby": "fish", "vegetariánské": "vegetarian",
+  "Pro přidání nebo úpravu jídla se nejdřív přihlas.": "Sign in first to add or edit a meal.",
+  "Upravit recept": "Edit recipe",
+  "Napiš, na co máš chuť": "Type what you fancy",
+  "Např. „Brynzové halušky“. Spoonora dohledá zbytek: výživu, suroviny, postup i fotku.":
+    "For example “Shepherd's pie”. Spoonora finds the rest: nutrition, ingredients, method and a photo.",
+  "Název jídla…": "Name of the meal…", "Doplnit": "Fill in",
+  "Nebo vyplň vše ručně, případně začni od podobného jídla, které už v nabídce je:":
+    "Or fill in everything yourself, or start from a similar meal that is already on offer:",
+  "Podobné jídlo, např. Svíčková…": "A similar meal, e.g. Lasagne…", "Předvyplnit": "Copy",
+  "Název": "Name", "Chod": "Course", "Kuchyně": "Cuisine", "Příprava (minut)": "Preparation (minutes)", "Ikona (emoji)": "Icon (emoji)",
+  "Obsahuje:": "Contains:", "Výživové hodnoty": "Nutrition", "1 porce": "1 portion",
+  "porce, každá na nový řádek": "portions, each on a new line", "každý krok na nový řádek": "each step on a new line",
+  "Anglický název pro hledání fotky (nepovinné)": "English name to search a photo (optional)",
+  "Takové jídlo neznám. Vyber ho z nabídky.": "I don't know that meal. Choose one from the list.",
+  "Předvyplněno podle": "Copied from",
+  "Smazat jídlo": "Delete meal", "Vrátit původní recept": "Back to the original recipe",
+  "Napiš název jídla.": "Type the name of a meal.", "Hledám…": "Searching…",
+  "doplňování ještě není zapnuté (chybí klíč v Netlify)": "filling in is not switched on yet (the key is missing in Netlify)",
+  "klíč v Netlify nefunguje": "the key in Netlify doesn't work",
+  "služba je přetížená, zkus to za chvíli": "the service is busy, try again in a moment",
+  "nepovedlo se": "it didn't work", "Automatické doplnění": "Automatic fill-in",
+  "Doplněno. Zkontroluj a ulož.": "Filled in. Check it and save.",
+  "bez připojení k internetu?": "no internet connection?",
+  "Vyplň název jídla.": "Fill in the name of the meal.",
+  "Jídlo s tímto názvem už existuje.": "A meal with this name already exists.",
+  "Vyplň aspoň kalorie.": "Fill in at least the calories.",
+  "Recept uložen": "Recipe saved", "Jídlo přidáno": "Meal added",
+  "Opravdu smazat „{name}“?": "Really delete “{name}”?",
+  "Jídlo smazáno": "Meal deleted", "Původní recept vrácen": "Original recipe restored",
+
+  // Database errors
+  "Chyba při načítání oblíbených": "Error loading favourites", "Chyba při ukládání": "Error saving",
+  "Chyba při odebírání": "Error removing", "Chyba při načítání fotek": "Error loading photos",
+  "Soubor není obrázek.": "The file is not a picture.", "Chyba při nahrávání fotky": "Error uploading the photo",
+  "Chyba při ukládání fotky": "Error saving the photo", "Chyba při odebírání fotky": "Error removing the photo",
+  "Chyba při načítání profilu": "Error loading the profile", "Chyba při ukládání profilu": "Error saving the profile",
+  "Uloženo, jen somatotyp ne: v Supabase ještě chybí sloupec (spusť supabase/somatotype.sql).":
+    "Saved, except the somatotype: the column is still missing in Supabase (run supabase/somatotype.sql).",
+  "Chyba při načítání snědených jídel": "Error loading the food log",
+  "Chyba při načítání vlastních jídel": "Error loading own meals", "Chyba při ukládání jídla": "Error saving the meal",
+  "Chyba při mazání jídla": "Error deleting the meal", "Chyba při načítání plánu": "Error loading the plan",
+  "Chyba při ukládání plánu": "Error saving the plan",
+};
+
+// Translate a text. {name} places are filled from `values`:
+//   t("Hledám výrobek {code}…", { code: "123" })
+function t(text, values = {}) {
+  let result = LANG === "en" && EN[text] !== undefined ? EN[text] : text;
+  for (const key in values) result = result.replaceAll("{" + key + "}", values[key]);
+  return result;
+}
+
+// Switch the language: remember it and load the page again in the new one.
+function setLanguage(lang) {
+  localStorage.setItem("lang", lang);
+  location.reload();
+}
+
+// ---------- Meals in the chosen language ----------
+
+// Built-in meals have an English version in meals-en.js (MEALS_EN), stored under the Czech name.
+// A meal the family added or renamed is shown the way they wrote it.
+function englishMeal(meal) {
+  if (LANG !== "en" || meal.custom || typeof MEALS_EN === "undefined") return null;
+  const original = meal.key || meal.name;          // an edited meal remembers its original name in `key`
+  return meal.name === original ? MEALS_EN[original] || null : null;
+}
+
+function mealName(meal) {
+  const english = englishMeal(meal);
+  return english ? english.name : meal.name;
+}
+
+// Ingredients and steps. A recipe the family changed stays as they wrote it.
+function mealRecipe(meal) {
+  const english = meal.edited ? null : englishMeal(meal);
+  return english ? { ingredients: english.ingredients, steps: english.steps } : meal.recipe;
+}
+
+// The same for a name alone (the food log and the weekly plan remember only names).
+function mealNameOf(name) {
+  const meal = MEALS.find(m => m.name === name);
+  return meal ? mealName(meal) : name;
+}
+
+// ---------- Texts written directly in index.html ----------
+//
+//   data-t        the whole text of the element is translated
+//   data-t-icon   a symbol, a space, then the text: only the text is translated
+//   title="…" and placeholder="…" are translated everywhere
+function translatePage() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("#lang button").forEach(button => {
+    button.classList.toggle("active", button.dataset.lang === LANG);
+    button.addEventListener("click", () => { if (button.dataset.lang !== LANG) setLanguage(button.dataset.lang); });
+  });
+  if (LANG !== "en") return;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.textContent.trim()); });
+  document.querySelectorAll("[data-t-icon]").forEach(el => {
+    const [icon, ...words] = el.textContent.trim().split(" ");
+    el.textContent = icon + " " + t(words.join(" "));
+  });
+  document.querySelectorAll("[title]").forEach(el => { el.title = t(el.title); });
+  document.querySelectorAll("[placeholder]").forEach(el => { el.placeholder = t(el.placeholder); });
+}
+
+// The scripts sit at the end of the page, so the whole page is already there.
+translatePage();
+
+// ---------- Our own icon for "Scan": a camera with a barcode in its lens ----------
+const SCAN_ICON = `<svg class="icon" viewBox="0 0 32 26" aria-hidden="true">
+  <path fill="currentColor" fill-rule="evenodd" d="M4 5h4.5l2-3h9l2 3H28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z
+    M18.5 6.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z M6.5 8a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z"/>
+  <path fill="currentColor" d="M12.6 11.5h1.3v7h-1.3z M14.9 10h2v10h-2z M17.8 10h.9v10h-.9z M19.6 10h2v10h-2z M22.6 11.5h1.3v7h-1.3z"/>
+</svg>`;
