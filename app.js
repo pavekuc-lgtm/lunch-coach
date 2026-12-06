@@ -168,10 +168,15 @@ function updateEatButton() {
   const eaten = currentMeal !== null && todayLog.some(row => row.meal_name === currentMeal.name);
   button.classList.toggle("done", eaten);
   button.textContent = eaten ? "✓ " + enjoyedText() : enjoyedText();
-  // The same words on the other "I ate this" buttons.
-  document.getElementById("recipe-eat").textContent = "✓ " + enjoyedText();
+  // The same on the other "I ate this" buttons: the soup and the recipe window.
+  const ate = meal => Boolean(meal) && todayLog.some(row => row.meal_name === meal.name);
+  const recipeButton = document.getElementById("recipe-eat");
+  recipeButton.classList.toggle("done", ate(recipeMeal));
+  recipeButton.textContent = ate(recipeMeal) ? "✓ " + enjoyedText() : enjoyedText();
+  const soupButton = document.getElementById("soup-eat");
+  soupButton.classList.toggle("done", ate(currentSoup));
+  soupButton.title = enjoyedText();
   document.getElementById("scan-eat").textContent = "✓ " + enjoyedText();
-  document.getElementById("soup-eat").title = enjoyedText();
 }
 
 // The arrows: ‹ back to the previous idea, › forward (or a brand new idea at the end).
@@ -389,6 +394,7 @@ function openRecipe(meal) {
     <h3>${t("Fotka")}</h3>
     <div class="photo-tools" id="photo-tools"></div>`;
   setPlate(document.getElementById("recipe-plate"), meal);
+  updateEatButton();   // is this meal already eaten today?
   renderPhotoTools(meal);
   recipeDialog.showModal();
 }
@@ -454,9 +460,9 @@ document.getElementById("hero-plate").addEventListener("click", () => openRecipe
 document.getElementById("hero-name").addEventListener("click", () => openRecipe(currentMeal));
 document.getElementById("soup-plate").addEventListener("click", () => openRecipe(currentSoup));
 document.getElementById("soup-name").addEventListener("click", () => openRecipe(currentSoup));
-document.getElementById("eat-main").addEventListener("click", () => eatMeal(currentMeal));
-document.getElementById("soup-eat").addEventListener("click", () => eatMeal(currentSoup));
-document.getElementById("recipe-eat").addEventListener("click", () => eatMeal(recipeMeal));
+document.getElementById("eat-main").addEventListener("click", () => toggleEaten(currentMeal));
+document.getElementById("soup-eat").addEventListener("click", () => toggleEaten(currentSoup));
+document.getElementById("recipe-eat").addEventListener("click", () => toggleEaten(recipeMeal));
 document.getElementById("recipe-edit").addEventListener("click", () => {
   recipeDialog.close();
   openEditor(recipeMeal);
@@ -473,6 +479,7 @@ document.getElementById("open-stats").addEventListener("click", openStats);
 document.getElementById("nav-stats").addEventListener("click", openStats);
 document.getElementById("soup-next").addEventListener("click", () => {
   showSoup(pickOther(matchingMeals("soup"), currentSoup) || null);
+  updateEatButton();
 });
 
 // 8. Connect the buttons, tabs and filters to the functions above.

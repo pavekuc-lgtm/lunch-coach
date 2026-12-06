@@ -81,12 +81,15 @@ function openEditor(meal = null, course = null) {
       <div class="ai-box">
         <div class="plate" id="ed-plate"></div>
         <div>
-          <strong>✨ ${t("Napiš, na co máš chuť")}</strong>
+          <strong>✨ ${t("Napiš, na co máš chuť, nebo jídlo vyfoť")}</strong>
           <p class="recipe-note">${t("Např. „Brynzové halušky“. Spoonora dohledá zbytek: výživu, suroviny, postup i fotku.")}</p>
           <div class="url-row">
             <input id="ed-ai-name" placeholder="${t("Název jídla…")}">
             <button class="cta" id="ed-ai">${t("Doplnit")}</button>
           </div>
+          <label class="ghost upload ai-photo" id="ed-ai-photo-label">📷 <span>${t("Vyfotit jídlo a rozpoznat")}</span>
+            <input type="file" accept="image/*" id="ed-ai-photo" hidden>
+          </label>
         </div>
       </div>
       <p class="recipe-note">${t("Nebo vyplň vše ručně, případně začni od podobného jídla, které už v nabídce je:")}</p>
@@ -121,7 +124,12 @@ function openEditor(meal = null, course = null) {
 
   fillEditor(start);
   aiWiki = "";
+  aiPhoto = null;
   if (!meal) {
+    document.getElementById("ed-ai-photo").addEventListener("change", event => {
+      if (event.target.files[0]) fillFromAI("", event.target.files[0]);
+      event.target.value = "";   // so the same photo can be chosen again
+    });
     const aiName = document.getElementById("ed-ai-name");
     document.getElementById("ed-ai").addEventListener("click", () => fillFromAI(aiName.value.trim()));
     aiName.addEventListener("keydown", event => { if (event.key === "Enter") fillFromAI(aiName.value.trim()); });
@@ -151,21 +159,48 @@ function openEditor(meal = null, course = null) {
 
 // ---------- "Write a name, the app fills in the rest" ----------
 
-let aiWiki = "";   // Wikipedia page the AI suggested (for the photo)
+let aiWiki = "";    // Wikipedia page the AI suggested (for the photo)
+let aiPhoto = null; // my own photo the meal was recognised from (saved with the meal)
 
-async function fillFromAI(name) {
-  if (!name) { toast(t("Napiš název jídla."), true); return; }
+// Turn a picture into text (base64), so it can travel inside a JSON message.
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);   // drop the "data:image/jpeg;base64," start
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// Ask the AI about a meal: by its `name`, or by a `photo` of it.
+async function fillFromAI(name, photo = null) {
+  if (!name && !photo) { toast(t("Napiš název jídla."), true); return; }
   const button = document.getElementById("ed-ai");
+  const photoText = document.querySelector("#ed-ai-photo-label span");
   button.disabled = true;
-  button.textContent = t("Hledám…");
+  if (photo) photoText.textContent = t("Rozpoznávám jídlo…");
+  else button.textContent = t("Hledám…");
   try {
-    const answer = await fetch("/.netlify/functions/meal-ai?lang=" + LANG + "&name=" + encodeURIComponent(name));
+    let answer;
+    if (photo) {
+      // A phone photo is big: send a smaller copy (at most 1024 px).
+      const image = await blobToBase64(await shrinkImage(photo, 1024));
+      answer = await fetch("/.netlify/functions/meal-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang: LANG, image }),
+      });
+    } else {
+      answer = await fetch("/.netlify/functions/meal-ai?lang=" + LANG + "&name=" + encodeURIComponent(name));
+    }
     const data = await answer.json().catch(() => ({}));
     if (!answer.ok) {
       const why = {
         "no key": t("doplňování ještě není zapnuté (chybí klíč v Netlify)"),
         "bad key": t("klíč v Netlify nefunguje"),
         "busy": t("služba je přetížená, zkus to za chvíli"),
+        "refused": t("na fotce jsem jídlo nepoznal, zkus jinou"),
+        "too big": t("fotka je moc velká"),
       }[data.error] || t("nepovedlo se") + " (" + (data.error || answer.status) + ")";
       toast(t("Automatické doplnění") + ": " + why, true);
       return;
@@ -177,17 +212,31 @@ async function fillFromAI(name) {
       nutrition: data.nutrition, recipe: { ingredients: data.ingredients || [], steps: data.steps || [] },
     });
     document.getElementById("ed-photo").value = data.photoQuery || "";
-    // Show the photo the app would use.
     const plate = document.getElementById("ed-plate");
-    const preview = { name: data.name || name, emoji: data.emoji || "🍽️", image: "", photoQuery: data.photoQuery, wiki: aiWiki };
-    plate.dataset.meal = preview.name;
-    fillPlate(plate, preview);
-    toast("✨ " + t("Doplněno. Zkontroluj a ulož."));
+    if (photo) {
+      // My own photo: show it, and keep it to save with the meal.
+      aiPhoto = photo;
+      document.getElementById("ed-ai-name").value = data.name || "";
+      plate.dataset.meal = "";
+      plate.classList.remove("emoji");
+      plate.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(photo);
+      plate.appendChild(img);
+    } else {
+      // Show the photo the app would use.
+      aiPhoto = null;
+      const preview = { name: data.name || name, emoji: data.emoji || "🍽️", image: "", photoQuery: data.photoQuery, wiki: aiWiki };
+      plate.dataset.meal = preview.name;
+      fillPlate(plate, preview);
+    }
+    toast("✨ " + (photo ? t("Rozpoznáno: {name}. Zkontroluj a ulož.", { name: data.name || "?" }) : t("Doplněno. Zkontroluj a ulož.")));
   } catch (error) {
     toast(t("Automatické doplnění") + ": " + t("bez připojení k internetu?"), true);
   } finally {
     button.disabled = false;
     button.textContent = t("Doplnit");
+    photoText.textContent = t("Vyfotit jídlo a rozpoznat");
   }
 }
 
@@ -261,6 +310,9 @@ document.getElementById("editor-save").addEventListener("click", async () => {
   if (!meal) return;
   const key = editing ? (editing.key || editing.name) : meal.name;
   if (await saveCustomMeal(key, meal)) {
+    // A meal recognised from my photo keeps that photo.
+    if (!editing && aiPhoto && await uploadMealPhoto(meal.name, aiPhoto)) setFamilyPhotos(await loadMealPhotos());
+    aiPhoto = null;
     await afterEditorChange(meal.name);
     toast(editing ? "✏️ " + t("Recept uložen") : "➕ " + t("Jídlo přidáno"));
   }

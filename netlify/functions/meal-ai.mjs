@@ -1,6 +1,8 @@
 // meal-ai.mjs — "Write the name of a meal, the app fills in the rest."
 //
 // The page calls /.netlify/functions/meal-ai?name=Brynzové halušky
+// or sends a photo of a meal (POST with JSON: { image: "<base64 JPEG>", lang }),
+// and Claude recognises the dish in the picture.
 // This function asks Claude (Anthropic's AI) for the meal's details:
 // course, time, allergens, nutrition, ingredients, steps, and English words
 // for finding a photo. It answers with JSON in the same shape as meals.js.
@@ -54,11 +56,32 @@ If the text is not a meal, still return your best guess of a meal with that name
 
 Meal: `;
 
+// The same task, but the meal comes as a photo instead of a name.
+const PHOTO_PROMPT = PROMPT
+  .replace("The user typed the name of a meal they want to add.", "The user took a photo of a meal they want to add. Recognise the dish in the photo.")
+  .replace("If the text is not a meal, still return your best guess of a meal with that name.",
+           "Estimate the nutrition for the dish as a normal portion. If the photo shows several foods, describe them as one meal. If you are unsure, return your best guess.")
+  .replace("Meal: ", "");
+
 export default async (request) => {
   const params = new URL(request.url).searchParams;
-  const name = (params.get("name") || "").trim().slice(0, 80);
-  const language = params.get("lang") === "en" ? "English" : "Czech";
-  if (!name) return Response.json({ error: "missing name" }, { status: 400 });
+  let name = (params.get("name") || "").trim().slice(0, 80);
+  let lang = params.get("lang");
+  let image = "";
+  if (request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    image = typeof body.image === "string" ? body.image : "";
+    lang = body.lang;
+    if (image.length > 4_000_000) return Response.json({ error: "too big" }, { status: 413 });
+  }
+  const language = lang === "en" ? "English" : "Czech";
+  if (!name && !image) return Response.json({ error: "missing name" }, { status: 400 });
+
+  // What we send to Claude: the photo and the task, or the task with the name.
+  const content = image
+    ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
+       { type: "text", text: PHOTO_PROMPT.replaceAll("LANGUAGE", language) }]
+    : PROMPT.replaceAll("LANGUAGE", language) + name;
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ error: "no key" }, { status: 500 });
 
   const client = new Anthropic();
@@ -73,7 +96,7 @@ export default async (request) => {
         effort: "low",   // a simple task: keep it quick and cheap
         format: { type: "json_schema", schema: SCHEMA },
       },
-      messages: [{ role: "user", content: PROMPT.replaceAll("LANGUAGE", language) + name }],
+      messages: [{ role: "user", content }],
     });
 
     if (response.stop_reason === "refusal") {
