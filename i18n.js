@@ -136,7 +136,12 @@ const EN = {
   "lepek": "gluten", "mléko": "milk", "vejce": "eggs", "ořechy": "nuts", "ryby": "fish", "vegetariánské": "vegetarian",
   "Pro přidání nebo úpravu jídla se nejdřív přihlas.": "Sign in first to add or edit a meal.",
   "Upravit recept": "Edit recipe",
-  "Napiš, na co máš chuť": "Type what you fancy",
+  "Napiš, na co máš chuť, nebo jídlo vyfoť": "Type what you fancy, or take a photo of the meal",
+  "Vyfotit jídlo a rozpoznat": "Take a photo and recognise the meal", "Rozpoznávám jídlo…": "Recognising the meal…",
+  "Rozpoznáno: {name}. Zkontroluj a ulož.": "Recognised: {name}. Check it and save.",
+  "na fotce jsem jídlo nepoznal, zkus jinou": "I couldn't recognise a meal in the photo, try another one",
+  "fotka je moc velká": "the photo is too big",
+  "odebráno": "removed",
   "Např. „Brynzové halušky“. Spoonora dohledá zbytek: výživu, suroviny, postup i fotku.":
     "For example “Shepherd's pie”. Spoonora finds the rest: nutrition, ingredients, method and a photo.",
   "Název jídla…": "Name of the meal…", "Doplnit": "Fill in",

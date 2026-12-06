@@ -143,6 +143,18 @@ async function eatMeal(meal, advance = true) {
   return true;
 }
 
+// The "Pochutnal jsem si" buttons work as a switch:
+// the first click writes the meal into today, the second click takes it out again.
+async function toggleEaten(meal) {
+  if (!meal) return;
+  const row = todayLog.find(row => row.meal_name === meal.name);
+  if (!row) { await eatMeal(meal); return; }
+  if (await removeLogEntry(row.id)) {
+    await reloadLog();
+    toast(`${mealName(meal)}: ${t("odebráno")}`);
+  }
+}
+
 // ---------- Suggesting meals that fit what's left of my goal ----------
 //
 // The day has 5 meals. Each gets a share of the daily goal:
