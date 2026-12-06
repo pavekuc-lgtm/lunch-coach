@@ -434,6 +434,11 @@ dialog a { color: var(--accent); }
 .scan-product img { width: 72px; height: 72px; object-fit: contain; border-radius: 10px; background: #fff; flex-shrink: 0; }
 .scan-product span { color: var(--muted); font-size: 0.85rem; display: block; }
 
+/* The slider: how much of the pack I ate. */
+.scan-share { display: block; color: var(--muted); font-size: 0.9rem; margin: 14px 0 4px; }
+.scan-share b { color: var(--accent); font-size: 1.15rem; margin-left: 4px; }
+.scan-share input[type="range"] { display: block; width: 100%; padding: 0; margin-top: 10px; accent-color: var(--accent); border: none; background: transparent; }
+
 /* ---------- Phones and small screens ---------- */
 @media (max-width: 800px) {
   .arrow { width: 48px; height: 48px; font-size: 2rem; padding-bottom: 5px; }

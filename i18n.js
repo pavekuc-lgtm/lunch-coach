@@ -118,7 +118,8 @@ const EN = {
   "Výrobek s tímto kódem v databázi Open Food Facts není.": "Open Food Facts has no product with this code.",
   "Můžeš ho přidat přes „＋ Přidat vlastní jídlo“.": "You can add it with “＋ Add your own meal”.",
   "Výrobek": "Product", "na 100 g": "per 100 g", "Data": "Data", "Započítá se": "This will count",
-  "Kolik jsem snědl (g nebo ml)": "How much I ate (g or ml)", "Kolik jsem snědla (g nebo ml)": "How much I ate (g or ml)",
+  "Snědl jsem z balení": "I ate of the pack", "Snědla jsem z balení": "I ate of the pack",
+  "Celé balení (g nebo ml)": "Whole pack (g or ml)", "To je (g nebo ml)": "That is (g or ml)",
   "Zadej, kolik gramů to bylo.": "Enter how many grams it was.",
 
   // Weekly plan

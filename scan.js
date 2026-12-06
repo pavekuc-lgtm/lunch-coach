@@ -91,7 +91,7 @@ async function lookUpProduct(code) {
   let product = null;
   try {
     const answer = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json` +
-      "?fields=product_name,product_name_cs,product_name_en,brands,nutriments,serving_quantity,image_front_small_url");
+      "?fields=product_name,product_name_cs,product_name_en,brands,nutriments,serving_quantity,product_quantity,image_front_small_url");
     const data = await answer.json();
     if (data.status === 1) product = data.product;
   } catch (error) {
@@ -116,7 +116,8 @@ async function lookUpProduct(code) {
     per100: { kcal: number("energy-kcal_100g"), protein: number("proteins_100g"),
               carbs: number("carbohydrates_100g"), fat: number("fat_100g") },
   };
-  const grams = Math.round(Number(product.serving_quantity)) || 100;
+  // The weight of the whole pack, if the database knows it (else one serving, else 100 g).
+  const pack = Math.round(Number(product.product_quantity)) || Math.round(Number(product.serving_quantity)) || 100;
   box.innerHTML = `
     <div class="scan-product">
       ${product.image_front_small_url ? `<img src="${escapeHtml(product.image_front_small_url)}" alt="">` : ""}
@@ -124,11 +125,36 @@ async function lookUpProduct(code) {
         <span>${t("na 100 g")}: ${Math.round(scannedFood.per100.kcal)} kcal · ${t("B")} ${scannedFood.per100.protein} g ·
           ${t("S")} ${scannedFood.per100.carbs} g · ${t("T")} ${scannedFood.per100.fat} g</span></div>
     </div>
-    <div class="form-grid"><label class="wide">${byGender(t("Kolik jsem snědl (g nebo ml)"), t("Kolik jsem snědla (g nebo ml)"))}
-      <input id="scan-grams" type="number" min="1" value="${grams}"></label></div>
+    <label class="scan-share">${byGender(t("Snědl jsem z balení"), t("Snědla jsem z balení"))}: <b id="scan-percent-text">100 %</b>
+      <input id="scan-percent" type="range" min="10" max="100" step="10" value="100" list="scan-ticks">
+      <datalist id="scan-ticks">${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(n => `<option value="${n}">`).join("")}</datalist>
+    </label>
+    <div class="form-grid">
+      <label>${t("Celé balení (g nebo ml)")}
+        <input id="scan-pack" type="number" min="1" value="${pack}"></label>
+      <label>${t("To je (g nebo ml)")}
+        <input id="scan-grams" type="number" min="1" value="${pack}"></label>
+    </div>
     <p class="recipe-note" id="scan-total"></p>
     <p class="recipe-note">${t("Data")}: <a href="https://world.openfoodfacts.org/product/${code}" target="_blank">Open Food Facts</a></p>`;
-  document.getElementById("scan-grams").addEventListener("input", showScanTotal);
+
+  // The slider (10 % steps) and the pack size work out the grams.
+  // Typing the grams directly still works, for an exact amount.
+  const percent = document.getElementById("scan-percent");
+  const fromSlider = () => {
+    const packSize = Number(document.getElementById("scan-pack").value) || 0;
+    document.getElementById("scan-percent-text").textContent = percent.value + " %";
+    document.getElementById("scan-grams").value = Math.round(packSize * percent.value / 100);
+    showScanTotal();
+  };
+  percent.addEventListener("input", fromSlider);
+  document.getElementById("scan-pack").addEventListener("input", fromSlider);
+  document.getElementById("scan-grams").addEventListener("input", () => {
+    const packSize = Number(document.getElementById("scan-pack").value) || 0;
+    const grams = Number(document.getElementById("scan-grams").value) || 0;
+    document.getElementById("scan-percent-text").textContent = packSize ? Math.round(100 * grams / packSize) + " %" : "";
+    showScanTotal();
+  });
   document.getElementById("scan-eat").hidden = false;
   showScanTotal();
 }
