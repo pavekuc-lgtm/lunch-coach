@@ -317,4 +317,58 @@ const MEALS_EN = {
   "Bruschetta s rajčaty": { name: "Tomato bruschetta",
     ingredients: ["8 slices ciabatta or baguette", "4 tomatoes", "1 clove of garlic", "basil", "olive oil, salt"],
     steps: ["Toast the bread and rub with garlic.", "Dice the tomatoes and mix with basil, oil and salt.", "Pile onto the bread and serve at once."] },
+
+  // ===================== ADDED: so every cuisine has something for every part of the day =====================
+
+  "Italská frittata se zeleninou": { name: "Italian vegetable frittata",
+    ingredients: ["8 eggs", "1 courgette", "1 bell pepper", "handful of cherry tomatoes", "50 g parmesan", "olive oil, salt, pepper, basil"],
+    steps: ["Chop the vegetables and fry them briefly in olive oil.", "Whisk the eggs with the parmesan, salt and pepper and pour over the vegetables.", "Cook covered over low heat for about 8 minutes until the eggs set.", "Sprinkle with basil and cut into wedges."] },
+
+  "Churros s horkou čokoládou": { name: "Churros with hot chocolate",
+    ingredients: ["250 ml water", "50 g butter", "150 g plain flour", "2 eggs", "oil for frying, cinnamon sugar", "150 g dark chocolate, 200 ml milk"],
+    steps: ["Bring the water and butter to a boil, tip in the flour and stir until the dough comes away from the pan.", "Let it cool a little and work in the eggs.", "Pipe the dough into hot oil and fry until golden.", "Roll in cinnamon sugar. Melt the chocolate in hot milk and serve for dipping."] },
+
+  "Talířek tapas: olivy, sýr manchego a mandle": { name: "Tapas plate: olives, manchego and almonds",
+    ingredients: ["150 g olives", "120 g manchego cheese", "60 g roasted almonds"],
+    steps: ["Cut the cheese into small triangles.", "Serve on a plate with the olives and almonds."] },
+
+  "Bageta se sýrem brie a hruškou": { name: "Baguette with brie and pear",
+    ingredients: ["1 baguette", "150 g brie", "2 pears", "1 tsp honey"],
+    steps: ["Slice the baguette.", "Top each slice with a piece of brie and a slice of pear.", "Drizzle with a little honey."] },
+
+  "Chléb s fetou, rajčaty a olivami": { name: "Bread with feta, tomatoes and olives",
+    ingredients: ["8 slices of bread", "200 g feta", "4 tomatoes", "handful of olives", "olive oil, oregano"],
+    steps: ["Toast the bread.", "Top with tomato slices and crumbled feta.", "Add the olives, drizzle with oil and sprinkle with oregano."] },
+
+  "Avgolemono (kuřecí polévka s citronem)": { name: "Avgolemono (chicken and lemon soup)",
+    ingredients: ["400 g chicken breast", "1.5 l chicken stock", "100 g rice", "2 eggs", "juice of 2 lemons", "salt, pepper, dill"],
+    steps: ["Cook the chicken in the stock (20 minutes), take it out and shred it.", "Cook the rice in the stock until soft.", "Whisk the eggs with the lemon juice and slowly add a ladle of hot stock.", "Pour the mixture back into the soup, return the meat and do not boil again. Season with salt, pepper and dill."] },
+
+  "Krémová kukuřičná polévka": { name: "Creamy corn chowder",
+    ingredients: ["400 g sweetcorn (frozen or canned)", "3 potatoes", "1 onion", "800 ml vegetable stock", "150 ml cream", "butter, salt, pepper, chives"],
+    steps: ["Fry the onion in butter, add the diced potatoes and the stock.", "Cook for 15 minutes, then add the sweetcorn and cook for 5 more minutes.", "Blend half of the soup and pour it back.", "Stir in the cream, season and sprinkle with chives."] },
+
+  "Masala omeleta s chlebem": { name: "Masala omelette with bread",
+    ingredients: ["8 eggs", "1 onion", "1 tomato", "1 green chilli (optional)", "fresh coriander, turmeric, salt", "oil, 8 slices of bread"],
+    steps: ["Finely chop the onion, tomato, chilli and coriander.", "Whisk the eggs with salt and a pinch of turmeric and stir in the vegetables.", "Fry four omelettes in oil on both sides.", "Serve with toasted bread."] },
+
+  "Mango lassi": { name: "Mango lassi",
+    ingredients: ["2 ripe mangoes (or 400 g mango purée)", "500 g plain yogurt", "200 ml milk", "1 tbsp honey", "pinch of cardamom"],
+    steps: ["Peel and chop the mango.", "Blend with the yogurt, milk and honey until smooth.", "Pour into glasses and dust with cardamom."] },
+
+  "Cizrnový salát chana chaat s naanem": { name: "Chana chaat chickpea salad with naan",
+    ingredients: ["2 cans chickpeas", "1 cucumber", "2 tomatoes", "1 red onion", "juice of 1 lemon, cumin, chilli, fresh coriander", "4 naan breads, plain yogurt"],
+    steps: ["Drain and rinse the chickpeas.", "Dice the vegetables finely and mix with the chickpeas.", "Season with lemon, cumin, chilli, salt and coriander.", "Serve with warm naan and a spoonful of yogurt."] },
+
+  "Rýžová kaše congee s vejcem": { name: "Congee rice porridge with egg",
+    ingredients: ["200 g jasmine rice", "1.8 l water or stock", "piece of ginger", "4 eggs", "spring onions", "soy sauce, sesame oil"],
+    steps: ["Rinse the rice and simmer it with the water and ginger for about 40 minutes, stirring now and then.", "The porridge should be thick and creamy. Salt it.", "Soft-boil the eggs (6 minutes).", "Serve the porridge in bowls with an egg and spring onions, drizzled with soy sauce and sesame oil."] },
+
+  "Edamame s mořskou solí": { name: "Edamame with sea salt",
+    ingredients: ["500 g frozen edamame in pods", "coarse sea salt"],
+    steps: ["Boil the edamame for 4–5 minutes in salted water.", "Drain, sprinkle with coarse salt and serve. Eat only the beans, not the pods."] },
+
+  "Kuřecí prsa s pečenou zeleninou": { name: "Chicken breast with roasted vegetables",
+    ingredients: ["4 chicken breasts", "600 g potatoes", "2 bell peppers", "1 courgette", "1 red onion", "olive oil, salt, pepper, thyme, garlic"],
+    steps: ["Cut the vegetables and potatoes into pieces, toss with oil, salt and thyme and spread on a baking tray.", "Roast for 15 minutes at 200 °C.", "Season the chicken with salt, pepper and garlic and lay it among the vegetables.", "Roast for another 20–25 minutes until the meat is cooked through."] },
 };

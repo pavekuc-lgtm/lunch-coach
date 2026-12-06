@@ -69,7 +69,7 @@ const EN = {
 
   // Today's progress, food log
   "Dnes": "Today", "Skenovat": "Scan",
-  "Co jsem snědl": "What I ate", "Co jsem snědla": "What I ate",
+  "Snědl jsem": "I ate", "Snědla jsem": "I ate",
   "Dnes jsem snědl": "Eaten today", "Dnes jsem snědla": "Eaten today",
   "Nastav si denní cíl a uvidíš, jak ho během dne plníš.": "Set a daily goal and see how you fill it through the day.",
   "Nastavit cíl": "Set a goal", "zapsáno": "logged", "Odebrat": "Remove", "Dnes zatím nic.": "Nothing yet today.",
