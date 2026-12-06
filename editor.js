@@ -12,7 +12,7 @@ const BUILTIN_NAMES = new Set(BUILTIN_MEALS.map(m => m.name));
 
 // Mix the family's rows into MEALS. Each meal remembers its `key`,
 // so the editor knows which database row to update.
-function applyCustomMeals(rows) {
+function applyCustomMeals(rows, hidden = []) {
   const changes = {};
   for (const row of rows) changes[row.key] = row.meal;
 
@@ -21,12 +21,22 @@ function applyCustomMeals(rows) {
   for (const row of rows) {
     if (!BUILTIN_NAMES.has(row.key)) merged.push({ ...row.meal, key: row.key, custom: true });
   }
+  // Meals the administrator removed from the menu stay out (admin.js can bring them back).
+  const gone = new Set(hidden);
+  hiddenMeals = merged.filter(meal => gone.has(meal.key || meal.name));
   // MEALS is a const list, so we swap its contents instead of the list itself.
-  MEALS.splice(0, MEALS.length, ...merged);
+  MEALS.splice(0, MEALS.length, ...merged.filter(meal => !gone.has(meal.key || meal.name)));
 }
 
+let hiddenMeals = [];   // removed from the menu by the administrator
+let isAdmin = false;    // may the signed-in person manage all meals?
+
 async function refreshCustomMeals() {
-  applyCustomMeals(user ? await loadCustomMeals() : []);
+  const [rows, hidden, admin] = await Promise.all([
+    user ? loadCustomMeals() : [], loadHiddenMeals(), checkAdmin()]);
+  isAdmin = admin;
+  applyCustomMeals(rows, hidden);
+  document.querySelectorAll(".admin-only").forEach(el => { el.hidden = !isAdmin; });
 }
 
 // ---------- The editor window ----------
@@ -92,6 +102,17 @@ function openEditor(meal = null, course = null) {
           </label>
         </div>
       </div>
+      <h3>${t("Fotka")} <small>(${t("nepovinné")})</small></h3>
+      <p class="recipe-note">${t("Když se fotka nenajde sama nebo se ti nelíbí, nahraj vlastní nebo vlož odkaz.")}</p>
+      <div class="photo-tools">
+        <label class="ghost upload">📷 ${t("Vyfotit nebo nahrát fotku")}
+          <input type="file" accept="image/*" id="ed-own-file" hidden>
+        </label>
+        <div class="url-row">
+          <input type="url" id="ed-own-url" placeholder="${t("nebo vlož odkaz na obrázek z internetu")}">
+          <button class="ghost" id="ed-own-url-use">${t("Použít")}</button>
+        </div>
+      </div>
       <p class="recipe-note">${t("Nebo vyplň vše ručně, případně začni od podobného jídla, které už v nabídce je:")}</p>
       <div class="url-row">
         <input id="ed-similar" list="ed-meal-names" placeholder="${t("Podobné jídlo, např. Svíčková…")}">
@@ -125,7 +146,30 @@ function openEditor(meal = null, course = null) {
   fillEditor(start);
   aiWiki = "";
   aiPhoto = null;
+  ownPhotoUrl = "";
+  photoChosen = false;
   if (!meal) {
+    // My own photo for the new meal: a file from the phone/computer, or a link.
+    document.getElementById("ed-own-file").addEventListener("change", event => {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      aiPhoto = file;
+      ownPhotoUrl = "";
+      photoChosen = true;
+      showOwnPhoto(URL.createObjectURL(file));
+    });
+    const useLink = () => {
+      const url = document.getElementById("ed-own-url").value.trim();
+      if (!url) return;
+      if (!url.startsWith("https://")) { toast(t("Odkaz musí začínat https://"), true); return; }
+      ownPhotoUrl = url;
+      aiPhoto = null;
+      photoChosen = true;
+      showOwnPhoto(url);
+    };
+    document.getElementById("ed-own-url-use").addEventListener("click", useLink);
+    document.getElementById("ed-own-url").addEventListener("change", useLink);
     document.getElementById("ed-ai-photo").addEventListener("change", event => {
       if (event.target.files[0]) fillFromAI("", event.target.files[0]);
       event.target.value = "";   // so the same photo can be chosen again
@@ -163,7 +207,26 @@ function openEditor(meal = null, course = null) {
 // ---------- "Write a name, the app fills in the rest" ----------
 
 let aiWiki = "";    // Wikipedia page the AI suggested (for the photo)
-let aiPhoto = null; // my own photo the meal was recognised from (saved with the meal)
+let aiPhoto = null; // my own photo file: the one the meal was recognised from, or one I added by hand
+let ownPhotoUrl = "";     // a link to a photo I pasted for the new meal
+let photoChosen = false;  // did I pick the photo by hand? Then automatic filling leaves it alone.
+
+// Show my own photo in the round plate at the top of the editor.
+function showOwnPhoto(src) {
+  const plate = document.getElementById("ed-plate");
+  plate.dataset.meal = "";
+  plate.classList.remove("question", "emoji");
+  const img = document.createElement("img");
+  img.onerror = () => {
+    toast(t("Obrázek se nepodařilo načíst. Zkus jiný odkaz."), true);
+    if (ownPhotoUrl === src) ownPhotoUrl = "";
+    plate.replaceChildren();
+    plate.classList.add("question");
+    plate.textContent = "?";
+  };
+  img.src = src;
+  plate.replaceChildren(img);
+}
 
 // Turn a picture into text (base64), so it can travel inside a JSON message.
 function blobToBase64(blob) {
@@ -220,14 +283,10 @@ async function fillFromAI(name, photo = null) {
     if (photo) {
       // My own photo: show it, and keep it to save with the meal.
       aiPhoto = photo;
+      ownPhotoUrl = "";
       document.getElementById("ed-ai-name").value = data.name || "";
-      plate.dataset.meal = "";
-      plate.classList.remove("emoji");
-      plate.innerHTML = "";
-      const img = document.createElement("img");
-      img.src = URL.createObjectURL(photo);
-      plate.appendChild(img);
-    } else {
+      showOwnPhoto(URL.createObjectURL(photo));
+    } else if (!photoChosen) {
       // Show the photo the app would use.
       aiPhoto = null;
       const preview = { name: data.name || name, emoji: data.emoji || "🍽️", image: "", photoQuery: data.photoQuery, wiki: aiWiki };
@@ -315,8 +374,13 @@ document.getElementById("editor-save").addEventListener("click", async () => {
   const key = editing ? (editing.key || editing.name) : meal.name;
   if (await saveCustomMeal(key, meal)) {
     // A meal recognised from my photo keeps that photo.
-    if (!editing && aiPhoto && await uploadMealPhoto(meal.name, aiPhoto)) setFamilyPhotos(await loadMealPhotos());
+    // My own photo (a file or a link) is saved with the new meal.
+    if (!editing && (aiPhoto ? await uploadMealPhoto(meal.name, aiPhoto)
+                             : ownPhotoUrl && await saveMealPhotoUrl(meal.name, ownPhotoUrl))) {
+      setFamilyPhotos(await loadMealPhotos());
+    }
     aiPhoto = null;
+    ownPhotoUrl = "";
     await afterEditorChange(meal.name);
     toast(editing ? "✏️ " + t("Recept uložen") : "➕ " + t("Jídlo přidáno"));
   }

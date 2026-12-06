@@ -485,4 +485,84 @@ const MEALS = [
     recipe: {
       ingredients: ["8 plátků ciabatty nebo bagety", "4 rajčata", "1 stroužek česneku", "bazalka", "olivový olej, sůl"],
       steps: ["Chléb opeč a potři česnekem.", "Rajčata nakrájej na kostičky, smíchej s bazalkou, olejem a solí.", "Navrš na chléb a hned podávej."] } },
+
+  // ===================== DOPLNĚNÍ: aby každá kuchyně měla něco na každou část dne =====================
+
+  { name: "Italská frittata se zeleninou", course: "breakfast", minutes: 20, cuisine: "it", tags: ["vegetarian"], allergens: ["egg", "dairy"],
+    emoji: "🍳", image: "", wiki: "en:Frittata", photoQuery: "vegetable frittata", nutrition: { kcal: 340, protein: 22, carbs: 8, fat: 24 },
+    recipe: {
+      ingredients: ["8 vajec", "1 cuketa", "1 paprika", "hrst cherry rajčat", "50 g parmazánu", "olivový olej, sůl, pepř, bazalka"],
+      steps: ["Zeleninu nakrájej a krátce opeč na olivovém oleji.", "Vejce rozšlehej s parmazánem, solí a pepřem a nalij na zeleninu.", "Peč na mírném ohni pod pokličkou asi 8 minut, dokud vejce neztuhnou.", "Posyp bazalkou a nakrájej na dílky."] } },
+
+  { name: "Churros s horkou čokoládou", course: "breakfast", minutes: 30, cuisine: "es", tags: ["vegetarian", "kids"], allergens: ["gluten", "egg", "dairy"],
+    emoji: "🍩", image: "", wiki: "en:Churro", photoQuery: "churros chocolate", nutrition: { kcal: 430, protein: 8, carbs: 55, fat: 20 },
+    recipe: {
+      ingredients: ["250 ml vody", "50 g másla", "150 g hladké mouky", "2 vejce", "olej na smažení, cukr se skořicí", "150 g hořké čokolády, 200 ml mléka"],
+      steps: ["Vodu s máslem přiveď k varu, vsyp mouku a míchej, dokud se těsto neodlepuje od hrnce.", "Nech trochu vychladnout a zapracuj vejce.", "Těsto stříkej zdobicím sáčkem do rozpáleného oleje a smaž dozlatova.", "Obal ve skořicovém cukru. Čokoládu rozpusť v horkém mléce a podávej k namáčení."] } },
+
+  { name: "Talířek tapas: olivy, sýr manchego a mandle", course: "snack", minutes: 5, cuisine: "es", tags: ["vegetarian"], allergens: ["dairy", "nuts"],
+    emoji: "🫒", image: "", wiki: "en:Tapas", photoQuery: "tapas olives manchego", nutrition: { kcal: 210, protein: 9, carbs: 4, fat: 18 },
+    recipe: {
+      ingredients: ["150 g oliv", "120 g sýra manchego", "60 g pražených mandlí"],
+      steps: ["Sýr nakrájej na trojúhelníčky.", "Naservíruj na talířek s olivami a mandlemi."] } },
+
+  { name: "Bageta se sýrem brie a hruškou", course: "snack", minutes: 5, cuisine: "fr", tags: ["vegetarian"], allergens: ["gluten", "dairy"],
+    emoji: "🥖", image: "", wiki: "en:Brie", photoQuery: "brie baguette pear", nutrition: { kcal: 230, protein: 9, carbs: 26, fat: 10 },
+    recipe: {
+      ingredients: ["1 bageta", "150 g sýra brie", "2 hrušky", "lžička medu"],
+      steps: ["Bagetu nakrájej na plátky.", "Na každý polož plátek brie a plátek hrušky.", "Zakápni trochou medu."] } },
+
+  { name: "Chléb s fetou, rajčaty a olivami", course: "breakfast", minutes: 10, cuisine: "gr", tags: ["vegetarian"], allergens: ["gluten", "dairy"],
+    emoji: "🧀", image: "", wiki: "en:Feta", photoQuery: "feta tomato olives bread", nutrition: { kcal: 360, protein: 14, carbs: 38, fat: 17 },
+    recipe: {
+      ingredients: ["8 krajíců chleba", "200 g fety", "4 rajčata", "hrst oliv", "olivový olej, oregano"],
+      steps: ["Chléb opeč.", "Polož na něj plátky rajčat a rozdrobenou fetu.", "Přidej olivy, zakápni olejem a posyp oregánem."] } },
+
+  { name: "Avgolemono (kuřecí polévka s citronem)", course: "soup", minutes: 40, cuisine: "gr", tags: [], allergens: ["egg"],
+    emoji: "🍋", image: "", wiki: "en:Avgolemono", photoQuery: "avgolemono soup", nutrition: { kcal: 240, protein: 20, carbs: 22, fat: 8 },
+    recipe: {
+      ingredients: ["400 g kuřecích prsou", "1,5 l kuřecího vývaru", "100 g rýže", "2 vejce", "šťáva ze 2 citronů", "sůl, pepř, kopr"],
+      steps: ["Kuře uvař ve vývaru (20 minut), vyndej a natrhej na kousky.", "Ve vývaru uvař rýži doměkka.", "Vejce rozšlehej s citronovou šťávou a po troškách přilévej naběračku horkého vývaru.", "Směs vlij zpět do polévky, vrať maso a už nevař. Dochuť solí, pepřem a koprem."] } },
+
+  { name: "Krémová kukuřičná polévka", course: "soup", minutes: 30, cuisine: "us", tags: ["vegetarian", "kids"], allergens: ["dairy"],
+    emoji: "🌽", image: "", wiki: "en:Corn chowder", photoQuery: "corn chowder", nutrition: { kcal: 250, protein: 7, carbs: 34, fat: 10 },
+    recipe: {
+      ingredients: ["400 g kukuřice (mražené nebo z konzervy)", "3 brambory", "1 cibule", "800 ml zeleninového vývaru", "150 ml smetany", "máslo, sůl, pepř, pažitka"],
+      steps: ["Na másle osmahni cibuli, přidej brambory na kostičky a vývar.", "Vař 15 minut, pak přidej kukuřici a vař dalších 5 minut.", "Polovinu polévky rozmixuj a vrať zpět.", "Vmíchej smetanu, dochuť a posyp pažitkou."] } },
+
+  { name: "Masala omeleta s chlebem", course: "breakfast", minutes: 15, cuisine: "in", tags: ["vegetarian"], allergens: ["egg", "gluten"],
+    emoji: "🍳", image: "", wiki: "en:Indian omelette", photoQuery: "masala omelette", nutrition: { kcal: 380, protein: 21, carbs: 30, fat: 19 },
+    recipe: {
+      ingredients: ["8 vajec", "1 cibule", "1 rajče", "1 zelená chilli paprička (nemusí být)", "čerstvý koriandr, kurkuma, sůl", "olej, 8 krajíců chleba"],
+      steps: ["Cibuli, rajče, chilli a koriandr nakrájej nadrobno.", "Vejce rozšlehej se solí a špetkou kurkumy a vmíchej zeleninu.", "Na oleji usmaž z obou stran čtyři omelety.", "Podávej s opečeným chlebem."] } },
+
+  { name: "Mango lassi", course: "snack", minutes: 5, cuisine: "in", tags: ["vegetarian", "kids"], allergens: ["dairy"],
+    emoji: "🥭", image: "", wiki: "en:Lassi", photoQuery: "mango lassi", nutrition: { kcal: 190, protein: 7, carbs: 32, fat: 4 },
+    recipe: {
+      ingredients: ["2 zralá manga (nebo 400 g mangového pyré)", "500 g bílého jogurtu", "200 ml mléka", "1 lžíce medu", "špetka kardamomu"],
+      steps: ["Mango oloupej a nakrájej.", "Rozmixuj s jogurtem, mlékem a medem dohladka.", "Nalij do sklenic a posyp kardamomem."] } },
+
+  { name: "Cizrnový salát chana chaat s naanem", course: "dinner", minutes: 15, cuisine: "in", tags: ["vegetarian"], allergens: ["gluten", "dairy"],
+    emoji: "🥗", image: "", wiki: "en:Chana chaat", photoQuery: "chana chaat chickpea salad", nutrition: { kcal: 460, protein: 18, carbs: 68, fat: 12 },
+    recipe: {
+      ingredients: ["2 konzervy cizrny", "1 okurka", "2 rajčata", "1 červená cibule", "šťáva z 1 citronu, římský kmín, chilli, čerstvý koriandr", "4 naany, bílý jogurt"],
+      steps: ["Cizrnu sceď a propláchni.", "Zeleninu nakrájej na malé kostičky a smíchej s cizrnou.", "Dochuť citronem, kmínem, chilli, solí a koriandrem.", "Podávej s nahřátým naanem a lžící jogurtu."] } },
+
+  { name: "Rýžová kaše congee s vejcem", course: "breakfast", minutes: 45, cuisine: "as", tags: ["vegetarian"], allergens: ["egg"],
+    emoji: "🍚", image: "", wiki: "en:Congee", photoQuery: "congee rice porridge egg", nutrition: { kcal: 310, protein: 13, carbs: 48, fat: 7 },
+    recipe: {
+      ingredients: ["200 g jasmínové rýže", "1,8 l vody nebo vývaru", "kousek zázvoru", "4 vejce", "jarní cibulka", "sójová omáčka, sezamový olej"],
+      steps: ["Rýži propláchni a vař s vodou a zázvorem na mírném ohni asi 40 minut, občas zamíchej.", "Kaše má být hustá a krémová. Osol.", "Vejce uvař naměkko (6 minut).", "Do misek dej kaši, vejce, jarní cibulku a zakápni sójovou omáčkou a sezamovým olejem."] } },
+
+  { name: "Edamame s mořskou solí", course: "snack", minutes: 5, cuisine: "as", tags: ["vegetarian"], allergens: [],
+    emoji: "🫛", image: "", wiki: "en:Edamame", photoQuery: "edamame", nutrition: { kcal: 150, protein: 13, carbs: 10, fat: 6 },
+    recipe: {
+      ingredients: ["500 g mražených edamame v luscích", "hrubá mořská sůl"],
+      steps: ["Edamame vař 4–5 minut v osolené vodě.", "Sceď, posyp hrubou solí a podávej. Jí se jen fazole, lusky ne."] } },
+
+  { name: "Kuřecí prsa s pečenou zeleninou", course: "main", minutes: 40, cuisine: "eu", tags: [], allergens: [],
+    emoji: "🍗", image: "", wiki: "", photoQuery: "roasted chicken breast vegetables", nutrition: { kcal: 480, protein: 45, carbs: 35, fat: 17 },
+    recipe: {
+      ingredients: ["4 kuřecí prsa", "600 g brambor", "2 papriky", "1 cuketa", "1 červená cibule", "olivový olej, sůl, pepř, tymián, česnek"],
+      steps: ["Zeleninu a brambory nakrájej na kousky, promíchej s olejem, solí a tymiánem a rozlož na plech.", "Peč 15 minut na 200 °C.", "Kuře osol, opepři, potři česnekem a polož mezi zeleninu.", "Peč dalších 20–25 minut, dokud není maso propečené."] } },
 ];

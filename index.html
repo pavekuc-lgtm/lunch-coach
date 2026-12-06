@@ -28,6 +28,7 @@
       <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
       <span class="nav-icon" id="nav-plan" title="Týdenní plán" data-icon="plan"></span>
       <span class="nav-icon" id="nav-stats" title="Graf: kalorie během dne" data-icon="chart"></span>
+      <span class="nav-icon admin-only" id="nav-admin" title="Správa jídel" data-icon="admin" hidden></span>
     </nav>
 
     <!-- Middle: header, filters and the main suggestion. -->
@@ -130,6 +131,8 @@
         <button class="ghost wide add-own" id="add-meal">＋ <span data-t>Přidat vlastní jídlo</span></button>
         <button class="ghost" id="open-plan"><span data-icon="plan"></span> <span data-t>Týdenní plán</span></button>
         <button class="ghost" id="open-stats"><span data-icon="chart"></span> <span data-t>Graf</span></button>
+        <!-- Only the administrator sees this one. -->
+        <button class="ghost wide admin-only" id="open-admin" hidden><span data-icon="admin"></span> <span data-t>Správa jídel</span></button>
       </div>
       <p class="credits"><span data-t>Fotky</span>: <a href="https://unsplash.com/?utm_source=lunch_coach&amp;utm_medium=referral" target="_blank">Unsplash</a>
         <span data-t>a</span> <a href="https://www.wikipedia.org" target="_blank" data-t>Wikipedie</a></p>
@@ -174,6 +177,14 @@
     <div class="fav-list" id="favs-body"></div>
     <div class="login-buttons">
       <button type="button" class="cta" id="favs-close" data-t>Zavřít</button>
+    </div>
+  </dialog>
+
+  <!-- Administrator: the whole list of meals. admin.js fills it in. -->
+  <dialog id="admin" class="recipe admin">
+    <div id="admin-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="admin-close" data-t>Zavřít</button>
     </div>
   </dialog>
 
@@ -238,6 +249,7 @@
   <script src="photos.js"></script>
   <script src="goals.js"></script>
   <script src="editor.js"></script>
+  <script src="admin.js"></script>
   <script src="plan.js"></script>
   <script src="scan.js"></script>
   <script src="app.js"></script>

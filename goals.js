@@ -101,13 +101,13 @@ function renderProgress() {
   const box = document.getElementById("progress");
   if (!user) { box.hidden = true; return; }
   box.hidden = false;
-  const links = `<div class="progress-links">
+  // Three columns: "Dnes" on the left, "Skenovat" exactly in the middle, "Snědl jsem" on the right.
+  const head = `<div class="progress-head"><strong>${t("Dnes")}</strong>
       <button class="link" id="progress-scan">${SCAN_ICON} ${t("Skenovat")}</button>
-      <button class="link white" id="progress-list">${byGender(t("Co jsem snědl"), t("Co jsem snědla"))} (${todayLog.length})</button></div>`;
+      <button class="link white" id="progress-list">${byGender(t("Snědl jsem"), t("Snědla jsem"))} (${todayLog.length})</button></div>`;
   box.innerHTML = hasGoal()
-    ? `<div class="progress-head"><strong>${t("Dnes")}</strong>${links}</div>
-       <div class="bars">${progressBars(sumValues(todayLog))}</div>`
-    : `<div class="progress-head"><p>🎯 ${t("Nastav si denní cíl a uvidíš, jak ho během dne plníš.")}</p>${links}</div>
+    ? `${head}<div class="bars">${progressBars(sumValues(todayLog))}</div>`
+    : `${head}<p>🎯 ${t("Nastav si denní cíl a uvidíš, jak ho během dne plníš.")}</p>
        <button class="ghost" id="progress-setup">${t("Nastavit cíl")}</button>`;
   if (!hasGoal()) document.getElementById("progress-setup").addEventListener("click", openProfile);
   document.getElementById("progress-list").addEventListener("click", openTodayLog);

@@ -237,3 +237,32 @@ async function saveWeekPlan(weekStart, plan) {
   if (error) toast(t("Chyba při ukládání plánu") + ": " + error.message, true);
   return !error;
 }
+
+// ---------- Administrator: manage the whole list of meals ----------
+
+// Is the signed-in person an administrator? The database decides (supabase/admin.sql).
+async function checkAdmin() {
+  if (!db || !user) return false;
+  const { data, error } = await db.rpc("is_admin");
+  return !error && data === true;
+}
+
+// Names of built-in meals the administrator removed from the menu.
+// (No error message: before supabase/admin.sql is run, the table just isn't there.)
+async function loadHiddenMeals() {
+  if (!db) return [];
+  const { data, error } = await db.from("hidden_meals").select("name");
+  return error ? [] : data.map(row => row.name);
+}
+
+async function hideMeal(name) {
+  const { error } = await db.from("hidden_meals").insert({ name });
+  if (error) toast(t("Chyba při mazání jídla") + ": " + error.message, true);
+  return !error;
+}
+
+async function unhideMeal(name) {
+  const { error } = await db.from("hidden_meals").delete().eq("name", name);
+  if (error) toast(t("Chyba při ukládání jídla") + ": " + error.message, true);
+  return !error;
+}
