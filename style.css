@@ -168,8 +168,11 @@ button.under { padding: 6px 14px; }
 }
 .eat:hover { color: var(--text); border-color: var(--muted); }
 .eat.done, .eat.done:hover { background: var(--accent); border-color: var(--accent); color: #111; }
-.round.done, .ghost.done { background: var(--accent); border-color: var(--accent); color: #111; }
-.ai-photo { margin-top: 10px; font-size: 0.9rem; }
+.round.done, .round.done:hover, .ghost.done, .ghost.done:hover { background: var(--accent); border-color: var(--accent); color: #111; }
+.ghost.ai-photo, .ghost.ai-photo:hover { margin-top: 10px; font-size: 0.95rem; border-color: var(--accent); color: var(--text); }
+.ai-photo .icon { width: 1.9em; height: 1.9em; color: var(--accent); margin-right: 4px; }
+/* The empty circle for a new meal's photo: a grey question mark. */
+.plate.question { color: #555; font-size: 3rem; font-weight: 600; }
 
 /* Small drawn icons (SVG) take the size and colour of the text around them. */
 .icon { width: 1.5em; height: 1.5em; vertical-align: -0.35em; }
@@ -268,7 +271,7 @@ dialog input {
 .soup {
   display: flex; align-items: center; gap: 14px;
   background: var(--panel); border-radius: 20px;
-  padding: 10px 14px; margin-top: 18px; max-width: 460px;
+  padding: 10px 14px; margin: 18px auto 0; max-width: 460px;
 }
 .soup[hidden] { display: none; }
 .plate.small { width: 64px; height: 64px; font-size: 2rem; border-width: 3px; box-shadow: none; flex-shrink: 0; cursor: pointer; }
@@ -336,11 +339,13 @@ dialog.recipe ol li::marker { color: var(--accent); font-weight: 700; }
 .bar.over .bar-fill { background: #ff6b6b; }
 .bar.over .bar-label span:last-child { color: #ff6b6b; }
 .link { background: none; border: none; color: var(--accent); padding: 0; font-size: 0.9rem; }
+.link.white { color: var(--text); }
 button.avatar { color: var(--text); font-size: 1rem; cursor: pointer; }
 .goal-share { color: var(--accent); font-size: 0.9rem; margin: -10px 0 18px; min-height: 1em; }
 .macros em { font-style: normal; font-size: 0.75rem; color: var(--accent); margin-top: 2px; }
 .round.small { width: 30px; height: 30px; font-size: 0.85rem; }
 .soup .round + .round { margin-left: -6px; }
+.round.next { font-size: 1.7rem; line-height: 1; padding-bottom: 4px; }
 ul.log { list-style: none; padding: 0; }
 ul.log li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a2a2a; }
 ul.log small { color: var(--muted); margin-left: 6px; }
@@ -366,8 +371,12 @@ dialog textarea {
 .ai-box .cta { padding: 10px 18px; font-size: 0.95rem; }
 .chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .ghost.danger { margin-right: auto; color: #ff8a80; }
-/* Buttons under the ideas: weekly plan, chart, add a meal. */
+/* Buttons under the ideas: add a meal, weekly plan, chart. */
 .side-actions { display: grid; gap: 10px; margin-top: 12px; }
+.add-own { color: var(--accent); }
+.add-own:hover { color: var(--accent); border-color: var(--accent); }
+/* A computer shows 3 more ideas; the rest are for swiping on a phone. */
+.side-card:nth-child(n+4) { display: none; }
 
 /* Weekly plan */
 dialog.week { width: min(1100px, 96vw); }
@@ -484,8 +493,17 @@ dialog a { color: var(--accent); }
   .side { padding: 16px; }
   .ai-box { flex-direction: column; text-align: center; }
   /* Three whole cards side by side (fits e.g. iPhone 14 Pro). */
-  #side-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .side-card { width: auto; min-width: 0; margin: 0; padding: 10px 6px; gap: 6px; font-size: 0.75rem; border-radius: 16px; }
+  /* A strip of ideas to swipe through; three whole cards fit side by side (e.g. iPhone 14 Pro). */
+  #side-list {
+    display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  #side-list::-webkit-scrollbar { display: none; }
+  .side-card, .side-card:nth-child(n+4) { display: flex; }
+  .side-card {
+    flex: 0 0 calc((100% - 16px) / 3); scroll-snap-align: start;
+    width: auto; min-width: 0; margin: 0; padding: 10px 6px; gap: 6px; font-size: 0.75rem; border-radius: 16px;
+  }
   .side-card .plate { width: 60px; height: 60px; font-size: 1.8rem; }
   .side-card .side-kcal { font-size: 0.68rem; }
 }

@@ -103,7 +103,7 @@ function renderProgress() {
   box.hidden = false;
   const links = `<div class="progress-links">
       <button class="link" id="progress-scan">${SCAN_ICON} ${t("Skenovat")}</button>
-      <button class="link" id="progress-list">${byGender(t("Co jsem snědl"), t("Co jsem snědla"))} (${todayLog.length})</button></div>`;
+      <button class="link white" id="progress-list">${byGender(t("Co jsem snědl"), t("Co jsem snědla"))} (${todayLog.length})</button></div>`;
   box.innerHTML = hasGoal()
     ? `<div class="progress-head"><strong>${t("Dnes")}</strong>${links}</div>
        <div class="bars">${progressBars(sumValues(todayLog))}</div>`
