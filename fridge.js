@@ -6,6 +6,9 @@
 //   3. The app shows what to cook: my own meals first (with what's missing),
 //      then a few new ideas that I can save among my meals with one click.
 //
+// Meals for the current part of the day (breakfast in the morning, lunch around noon, …)
+// come first. A row of chips switches to another kind of meal.
+//
 // The AI runs on Netlify (netlify/functions/meal-ai.mjs), the same helper
 // that fills in a new meal from its name or photo.
 
@@ -15,6 +18,8 @@ const FRIDGE_MAX_PHOTOS = 3;
 let fridgePhotos = [];   // the photos picked in step 1 (files)
 let fridgeItems = [];    // step 2: [{ name, sure, on }]  (on = ticked, I have it)
 let fridgeAsked = [];    // the meals we sent to the AI; its answer points at them by number
+let fridgeKind = "lunch"; // the kind of meal I want: "breakfast", "snack", "lunch" or "dinner"
+let fridgeAnswers = {};  // the AI's answers so far, so going back to a kind of meal doesn't ask again
 let fridgeRun = 0;       // goes up with every question, so a late answer to an old one is ignored
 
 // The list from last time is remembered in the browser: the fridge rarely changes within a day.
@@ -34,6 +39,7 @@ function openFridge() {
     return;
   }
   fridgePhotos = [];
+  fridgeKind = DAY_STEPS[stepFromClock()];   // by the clock (app.js); the chips can change it
   showFridgePhotos();
   fridgeDialog.showModal();
 }
@@ -67,6 +73,21 @@ async function askFridgeAI(question) {
     toast(t("Lednice") + ": " + t("bez připojení k internetu?"), true);
   }
   return null;
+}
+
+// The chips "breakfast / snack / lunch / dinner". The one for the current time is chosen at first.
+const FRIDGE_KINDS = [["breakfast", "🌅", "Snídaně"], ["snack", "🍎", "Svačina"], ["lunch", "🍲", "Oběd"], ["dinner", "🌙", "Večeře"]];
+
+function fridgeKindChips() {
+  return `<div class="chips-row" id="fridge-kinds"><span class="recipe-note">${t("Chci uvařit")}:</span>
+    ${FRIDGE_KINDS.map(([kind, emoji, label]) => `<label class="chip">
+      <input type="radio" name="fridge-kind" value="${kind}" ${kind === fridgeKind ? "checked" : ""}> ${emoji} ${t(label)}</label>`).join("")}
+  </div>`;
+}
+
+// Does a meal belong to the kind I want? Lunch is a warm main dish or a soup.
+function fitsFridgeKind(course) {
+  return fridgeKind === "lunch" ? course === "main" || course === "soup" : course === fridgeKind;
 }
 
 // ---------- Step 1: the photos ----------
@@ -165,6 +186,7 @@ function showFridgeItems() {
       <button class="ghost" id="fridge-add-button">${t("Přidat")}</button>
     </div>
     <p class="recipe-note">🧂 ${t("Sůl, pepř, cukr, mouku, olej, ocet a koření počítám, že máš vždycky.")}</p>
+    ${fridgeKindChips()}
     <div class="fridge-actions">
       <button class="cta" id="fridge-cook">${t("Co z toho uvařit?")}</button>
       <button class="ghost" id="fridge-back">← ${t("Jiné fotky")}</button>
@@ -185,6 +207,8 @@ function showFridgeItems() {
   };
   body.querySelector("#fridge-add-button").addEventListener("click", add);
   input.addEventListener("keydown", event => { if (event.key === "Enter") add(); });
+  body.querySelectorAll("#fridge-kinds input").forEach(chip =>
+    chip.addEventListener("change", () => { fridgeKind = chip.value; }));
   body.querySelector("#fridge-cook").addEventListener("click", findFridgeMeals);
   body.querySelector("#fridge-back").addEventListener("click", showFridgePhotos);
 }
@@ -210,18 +234,31 @@ function updateFridgeCook() {
   document.getElementById("fridge-cook").disabled = fridgeHave().length === 0;
 }
 
-async function findFridgeMeals() {
+// Ask the AI what to cook from what I have, for the kind of meal I want.
+// The answer is remembered, so switching back to a kind of meal is instant.
+async function askFridgeMeals() {
   const have = fridgeHave();
-  if (have.length === 0) return;
+  const key = fridgeKind + "|" + have.join("|");
+  if (!fridgeAnswers[key]) {
+    // The AI gets every meal on the menu with its ingredients, and answers with their numbers.
+    const asked = [...MEALS];
+    const meals = asked.map((meal, id) => ({ id, name: mealName(meal), course: meal.course, ingredients: mealRecipe(meal).ingredients }));
+    const data = await askFridgeAI({ task: "cook", have, meals, wanted: fridgeKind });
+    if (!data) return null;
+    fridgeAnswers[key] = { data, asked };
+  }
+  fridgeAsked = fridgeAnswers[key].asked;
+  return fridgeAnswers[key].data;
+}
+
+async function findFridgeMeals() {
+  if (fridgeHave().length === 0) return;
   localStorage.setItem("fridge-items", JSON.stringify(fridgeItems));
   const button = document.getElementById("fridge-cook");
   const run = ++fridgeRun;
   button.disabled = true;
   button.textContent = t("Vymýšlím, co uvařit…");
-  // The AI gets every meal on the menu with its ingredients, and answers with their numbers.
-  fridgeAsked = [...MEALS];
-  const meals = fridgeAsked.map((meal, id) => ({ id, name: mealName(meal), ingredients: mealRecipe(meal).ingredients }));
-  const data = await askFridgeAI({ task: "cook", have, meals });
+  const data = await askFridgeMeals();
   if (run !== fridgeRun || !fridgeDialog.open) return;
   if (!data) {
     button.disabled = false;
@@ -229,6 +266,23 @@ async function findFridgeMeals() {
     return;
   }
   showFridgeResults(data);
+}
+
+// In step 3: another kind of meal was picked. Ask again and show the new lists.
+async function switchFridgeKind(kind, shown) {
+  const before = fridgeKind;
+  fridgeKind = kind;
+  const run = ++fridgeRun;
+  const thinking = `<p class="recipe-note">${t("Vymýšlím, co uvařit…")}</p>`;
+  document.getElementById("fridge-library").innerHTML = thinking;
+  document.getElementById("fridge-ideas").innerHTML = thinking;
+  const data = await askFridgeMeals();
+  if (run !== fridgeRun || !fridgeDialog.open) return;
+  if (!data) {            // it failed: back to what was on screen
+    fridgeKind = before;
+    await askFridgeMeals();   // from memory: points the numbers at the right meals again
+  }
+  showFridgeResults(data || shown);
 }
 
 // ---------- Step 3: what to cook ----------
@@ -244,12 +298,20 @@ function showFridgeResults(data) {
   const library = (data.library || [])
     .map(row => ({ meal: fridgeAsked[row.id], missing: (row.missing || []).filter(Boolean) }))
     .filter(row => row.meal && !used.has(row.meal) && used.add(row.meal))
-    .sort((a, b) => a.missing.length - b.missing.length);   // what I can cook right now comes first
+    // The kind of meal I want comes first; within it, what I can cook right now.
+    .sort((a, b) => fitsFridgeKind(b.meal.course) - fitsFridgeKind(a.meal.course) || a.missing.length - b.missing.length);
   // An idea that is already among my meals is not new.
-  const ideas = (data.ideas || []).filter(idea => idea.name && !findMealByName(idea.name));
+  const ideas = (data.ideas || []).filter(idea => idea.name && !findMealByName(idea.name))
+    .sort((a, b) => fitsFridgeKind(b.course) - fitsFridgeKind(a.course));
+  // A small label between the meals of the wanted kind and the rest.
+  const otherLabel = (box, course, index, list, courseOf) => {
+    if (!fitsFridgeKind(course) && (index === 0 || fitsFridgeKind(courseOf(list[index - 1]))))
+      box.insertAdjacentHTML("beforeend", `<p class="fridge-other">${index === 0 ? t("Pro tuhle část dne se nic nenašlo. Jiná jídla") : t("Jiná jídla")}</p>`);
+  };
 
   const body = fridgeBody(`
     <h3>${FRIDGE_ICON} ${t("Co z toho uvařit")}</h3>
+    ${fridgeKindChips()}
     <h3 class="fridge-section">${t("Z tvých jídel")}</h3>
     <div class="fav-list" id="fridge-library"></div>
     <h3 class="fridge-section">✨ ${t("Nové nápady")}</h3>
@@ -261,7 +323,8 @@ function showFridgeResults(data) {
 
   const libraryBox = body.querySelector("#fridge-library");
   if (library.length === 0) libraryBox.innerHTML = `<p class="recipe-note">${t("Z tvých jídel se teď nedá uvařit skoro nic. Zkus nové nápady níže.")}</p>`;
-  for (const { meal, missing } of library) {
+  library.forEach(({ meal, missing }, index) => {
+    otherLabel(libraryBox, meal.course, index, library, row => row.meal.course);
     const row = document.createElement("button");
     row.className = "fav-row";
     row.innerHTML = `<div class="plate"></div>
@@ -270,11 +333,12 @@ function showFridgeResults(data) {
     setPlate(row.querySelector(".plate"), meal);
     row.addEventListener("click", () => openRecipe(findMealByName(meal.name) || meal));
     libraryBox.appendChild(row);
-  }
+  });
 
   const ideasBox = body.querySelector("#fridge-ideas");
   if (ideas.length === 0) ideasBox.innerHTML = `<p class="recipe-note">${t("Žádný nový nápad se nenašel.")}</p>`;
-  for (const idea of ideas) {
+  ideas.forEach((idea, index) => {
+    otherLabel(ideasBox, idea.course, index, ideas, other => other.course);
     const row = document.createElement("div");
     row.className = "fav-row idea";
     row.innerHTML = `<div class="plate emoji">${escapeHtml(idea.emoji || "🍽️")}</div>
@@ -289,7 +353,9 @@ function showFridgeResults(data) {
     // Once saved, the whole row opens the recipe.
     row.addEventListener("click", () => { if (row.classList.contains("saved")) openRecipe(findMealByName(idea.name)); });
     ideasBox.appendChild(row);
-  }
+  });
+  body.querySelectorAll("#fridge-kinds input").forEach(chip =>
+    chip.addEventListener("change", () => switchFridgeKind(chip.value, data)));
   body.querySelector("#fridge-edit").addEventListener("click", showFridgeItems);
 }
 

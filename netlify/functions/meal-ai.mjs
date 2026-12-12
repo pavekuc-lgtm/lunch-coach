@@ -10,7 +10,8 @@
 // Two more tasks help with "what can I cook from my fridge?" (fridge.js):
 //   POST { task: "fridge", images: ["<base64 JPEG>", …], lang }
 //        → { ingredients: [{ name, sure }] }      what Claude sees in the photos
-//   POST { task: "cook", have: ["vejce", …], meals: [{ id, name, ingredients }], lang }
+//   POST { task: "cook", have: ["vejce", …], meals: [{ id, name, course, ingredients }], wanted: "lunch", lang }
+//        (wanted = the part of the day they cook for: "breakfast", "snack", "lunch" or "dinner"; those meals come first)
 //        → { library: [{ id, missing }], ideas: [{ name, emoji, minutes, course, note, missing }] }
 //
 // The secret key lives in Netlify: Site configuration → Environment variables →
@@ -139,20 +140,34 @@ They have these ingredients:
 {HAVE}
 
 They also always have pantry basics: salt, pepper, sugar, flour, oil, vinegar, water and common dried spices and herbs. Never report those as missing.
-
+{WANTED}
 1. "library": from THEIR MEALS below, pick the meals they can cook now, or almost: at most 3 real ingredients missing.
    - id: the number of the meal in the list.
    - missing: the ingredients they would have to buy, as short LANGUAGE names (an empty list when they have everything).
    - Judge like a sensible cook: a close substitute counts as having it (another hard cheese, another pasta shape, onion for shallot), and garnishes or "optional" items never count as missing. But do not pretend: no meat means the meat is missing.
-   - At most 12 meals, the ones with the fewest missing ingredients first. If nothing fits, return an empty list.
+   - At most 14 meals, the ones with the fewest missing ingredients first. If nothing fits, return an empty list.
 2. "ideas": 3 to 5 other well-known dishes that are NOT in their list and can be cooked mostly from what they have (at most 2 ingredients missing). Prefer dishes that use up the fresh food. Vary them.
    - name: the usual LANGUAGE name. emoji: one fitting emoji. minutes: typical home preparation time.
    - course: "breakfast", "soup", "main" (warm lunch), "snack" or "dinner" (usually cold).
    - note: one short LANGUAGE sentence saying which of their ingredients it uses.
    - missing: what they would have to buy, short LANGUAGE names (an empty list when nothing).
 
-THEIR MEALS (number | name | ingredients):
+THEIR MEALS (number | course | name | ingredients):
 {MEALS}`;
+
+// The part of the day they cook for, in the words of the prompt.
+const WANTED = {
+  breakfast: 'breakfast (course "breakfast")',
+  snack: 'a snack (course "snack")',
+  lunch: 'lunch (courses "main" and "soup")',
+  dinner: 'dinner (course "dinner")',
+};
+const WANTED_PROMPT = `
+Right now they want to make KIND. Meals of that kind matter most, in both lists:
+- "library": first every meal of that kind that fits the rule below, then meals of other kinds in the places that are left.
+- "ideas": 4 to 6 dishes, and at least 3 of them of that kind whenever sensible ones exist. List those first.
+`;
+const COURSES = ["breakfast", "soup", "main", "snack", "dinner"];
 
 // Tidy a list of short texts that came from the browser: only strings, trimmed, not too many or too long.
 function cleanList(list, maxItems, maxLength) {
@@ -179,12 +194,13 @@ function fridgeRequest(body, language) {
   if (have.length === 0) return { error: "missing ingredients", status: 400 };
   const meals = (Array.isArray(body.meals) ? body.meals : []).slice(0, 400)
     .filter(meal => meal && Number.isInteger(meal.id) && typeof meal.name === "string")
-    .map(meal => `${meal.id} | ${meal.name.trim().slice(0, 80)} | ${cleanList(meal.ingredients, 20, 80).join("; ")}`);
+    .map(meal => `${meal.id} | ${COURSES.includes(meal.course) ? meal.course : "?"} | ${meal.name.trim().slice(0, 80)} | ${cleanList(meal.ingredients, 20, 80).join("; ")}`);
+  const wanted = Object.hasOwn(WANTED, body.wanted) ? WANTED_PROMPT.replace("KIND", WANTED[body.wanted]) : "";
   return {
     schema: COOK_SCHEMA,
     // Both lists are filled in one go, so text typed by the user can never be mistaken for a placeholder.
-    content: COOK_PROMPT.replaceAll("LANGUAGE", language).replace(/\{(HAVE|MEALS)\}/g, (all, which) =>
-      which === "HAVE" ? have.join(", ") : meals.join("\n") || "(the list is empty)"),
+    content: COOK_PROMPT.replaceAll("LANGUAGE", language).replace(/\{(HAVE|MEALS|WANTED)\}/g, (all, which) =>
+      which === "HAVE" ? have.join(", ") : which === "WANTED" ? wanted : meals.join("\n") || "(the list is empty)"),
   };
 }
 
