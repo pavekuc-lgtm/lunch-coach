@@ -245,11 +245,11 @@ dialog input {
   background: var(--bg); color: var(--text); font: inherit;
 }
 .login-msg { min-height: 1.2em; font-size: 0.9rem; }
-.login-code { display: flex; gap: 10px; margin-bottom: 14px; }
-.login-code[hidden] { display: none; }
-.login-code input { flex: 1; min-width: 0; letter-spacing: 0.2em; }
-.login-code .cta { padding: 10px 16px; font-size: 0.95rem; white-space: nowrap; }
-.login-buttons { display: flex; justify-content: flex-end; gap: 10px; }
+#login-password { margin-top: 10px; }
+.password-row { display: flex; gap: 10px; margin-bottom: 8px; }
+.password-row input { flex: 1; min-width: 0; }
+.password-row .ghost { white-space: nowrap; }
+.login-buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .login-buttons .cta { padding: 10px 22px; font-size: 0.95rem; }
 
 .toast {

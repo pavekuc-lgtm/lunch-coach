@@ -572,48 +572,48 @@ function renderAccount() {
 
 document.getElementById("login-close").addEventListener("click", () => loginDialog.close());
 
-// Supabase answers in English; turn the two limits people really hit into plain words.
+// Supabase answers in English; turn the answers people really meet into plain words.
 function loginErrorText(error) {
   const wait = /after (\d+) seconds/.exec(error.message || "");
   if (wait) return t("Další e-mail můžeš poslat za {n} s. Zatím použij ten, který už přišel.").replace("{n}", wait[1]);
   if (error.code === "over_email_send_rate_limit") return t("Bylo odesláno příliš mnoho e-mailů. Zkus to znovu za hodinu.");
-  if (error.code === "otp_expired") return t("Kód neplatí nebo už vypršel. Pošli si nový.");
+  if (error.code === "invalid_credentials") return t("E-mail nebo heslo nesedí. Heslo si nastavíš v profilu, až se přihlásíš odkazem.");
+  if (error.code === "weak_password") return t("Heslo je moc krátké nebo jednoduché.");
   return t("Nepovedlo se: ") + error.message;
 }
 
+// With a password: sign in right away. Without one: send the sign-in link.
 document.getElementById("login-form").addEventListener("submit", async event => {
   event.preventDefault();  // stay on the page instead of reloading it
+  const password = document.getElementById("login-password").value;
+  if (!password) return sendLink();
   const message = document.getElementById("login-msg");
-  const sendButton = event.target.querySelector("button[type=submit]");
-  message.textContent = t("Posílám…");
-  sendButton.disabled = true;  // a second tap would only hit the one-minute limit
-  const error = await sendLoginLink(document.getElementById("login-email").value.trim());
-  sendButton.disabled = false;
-  message.textContent = error
-    ? loginErrorText(error)
-    : t("Hotovo! Klikni na odkaz v e-mailu na tomto zařízení, nebo sem opiš kód z e-mailu.");
-  // The code box also appears after the "wait a minute" answer: an earlier e-mail is already on its way.
-  if (!error || /after \d+ seconds/.test(error.message || "")) {
-    document.getElementById("login-code-box").hidden = false;
-  }
-});
-
-document.getElementById("login-code-send").addEventListener("click", async () => {
-  const message = document.getElementById("login-msg");
-  const email = document.getElementById("login-email").value.trim();
-  const code = document.getElementById("login-code").value.replace(/\D/g, "");
-  if (!email || !code) return;
   message.textContent = t("Přihlašuji…");
-  const error = await loginWithCode(email, code);
+  const error = await loginWithPassword(document.getElementById("login-email").value.trim(), password);
   if (error) {
     message.textContent = loginErrorText(error);
     return;
   }
   message.textContent = "";
-  document.getElementById("login-code").value = "";
-  document.getElementById("login-code-box").hidden = true;
+  document.getElementById("login-password").value = "";
   loginDialog.close();
 });
+
+async function sendLink() {
+  const form = document.getElementById("login-form");
+  const emailBox = document.getElementById("login-email");
+  if (!emailBox.reportValidity()) return;
+  const message = document.getElementById("login-msg");
+  const linkButton = document.getElementById("login-link");
+  message.textContent = t("Posílám…");
+  linkButton.disabled = true;  // a second tap would only hit the one-minute limit
+  const error = await sendLoginLink(emailBox.value.trim());
+  linkButton.disabled = false;
+  message.textContent = error
+    ? loginErrorText(error)
+    : t("Hotovo! Otevři e-mail na tomto zařízení a klikni na odkaz.");
+}
+document.getElementById("login-link").addEventListener("click", sendLink);
 
 // Whenever someone signs in or out (also after clicking the e-mail link),
 // remember who it is, reload favourites and redraw.

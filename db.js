@@ -37,11 +37,16 @@ async function sendLoginLink(email) {
   return error;
 }
 
-// Sign in with the numeric code from the same e-mail (instead of clicking the link).
-// This signs in the device where the code is typed, so it works on a phone
-// even when the e-mail was opened somewhere else.
-async function loginWithCode(email, code) {
-  const { error } = await db.auth.verifyOtp({ email, token: code, type: "email" });
+// Sign in with e-mail and password. No e-mail is sent, so it works on any
+// device (also from the home-screen icon) and never hits the e-mail limits.
+async function loginWithPassword(email, password) {
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  return error;
+}
+
+// Set or change the password of the person who is signed in right now.
+async function savePassword(password) {
+  const { error } = await db.auth.updateUser({ password });
   return error;
 }
 

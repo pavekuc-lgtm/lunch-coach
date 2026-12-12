@@ -61,14 +61,19 @@ const EN = {
   // Signing in
   "Odhlásit": "Sign out", "Přihlásit": "Sign in", "Profil a denní cíl": "Profile and daily goal",
   "Přihlášení": "Sign in",
-  "Zadej e-mail a pošleme ti odkaz pro přihlášení. Žádné heslo.": "Enter your e-mail and we'll send you a sign-in link. No password.",
   "tvuj@email.cz": "you@email.com", "Poslat odkaz": "Send link",
   "Posílám…": "Sending…", "Nepovedlo se: ": "That didn't work: ",
-  "Hotovo! Klikni na odkaz v e-mailu na tomto zařízení, nebo sem opiš kód z e-mailu.": "Done! Click the link in the e-mail on this device, or type the code from the e-mail here.",
-  "Přihlásit kódem": "Sign in with code", "Přihlašuji…": "Signing in…",
+  "Hotovo! Otevři e-mail na tomto zařízení a klikni na odkaz.": "Done! Open the e-mail on this device and click the link.",
+  "Zadej e-mail a heslo. Heslo ještě nemáš? Nech ho prázdné a pošleme ti odkaz pro přihlášení.": "Enter your e-mail and password. No password yet? Leave it empty and we'll send you a sign-in link.",
+  "Heslo": "Password", "Přihlašuji…": "Signing in…",
   "Další e-mail můžeš poslat za {n} s. Zatím použij ten, který už přišel.": "You can send another e-mail in {n} s. Use the one that already arrived for now.",
   "Bylo odesláno příliš mnoho e-mailů. Zkus to znovu za hodinu.": "Too many e-mails were sent. Try again in an hour.",
-  "Kód neplatí nebo už vypršel. Pošli si nový.": "The code is wrong or has expired. Send a new one.",
+  "E-mail nebo heslo nesedí. Heslo si nastavíš v profilu, až se přihlásíš odkazem.": "The e-mail or password is wrong. You can set a password in your profile after signing in with the link.",
+  "Heslo je moc krátké nebo jednoduché.": "The password is too short or too simple.",
+  "Heslo pro přihlášení": "Sign-in password",
+  "S heslem se přihlásíš na každém zařízení hned, bez čekání na e-mail.": "With a password you sign in on any device right away, without waiting for an e-mail.",
+  "Nové heslo (aspoň 8 znaků)": "New password (at least 8 characters)", "Uložit heslo": "Save password",
+  "Heslo musí mít aspoň 8 znaků.": "The password must have at least 8 characters.", "Heslo uloženo": "Password saved", "Ukládám…": "Saving…",
   "Nepodařilo se načíst databázi, oblíbená nebudou fungovat.": "The database could not be loaded, favourites won't work.",
 
   // Today's progress, food log
