@@ -615,6 +615,11 @@ async function sendLink() {
 }
 document.getElementById("login-link").addEventListener("click", sendLink);
 
+// A typo is easy on a phone keyboard: let people see what they typed.
+document.getElementById("login-show").addEventListener("change", event => {
+  document.getElementById("login-password").type = event.target.checked ? "text" : "password";
+});
+
 // Whenever someone signs in or out (also after clicking the e-mail link),
 // remember who it is, reload favourites and redraw.
 async function refreshUser() {
