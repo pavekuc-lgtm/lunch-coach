@@ -16,6 +16,7 @@ Live at https://lunch-coach.netlify.app
 - `plan.js`: the weekly plan and how each day fits the daily goal
 - `scan.js`: scan a product's barcode and count it into today (data from Open Food Facts)
 - `vendor/`: other people's free code we use: `html5-qrcode` (reads barcodes, Apache-2.0) and the Twemoji flag font (so flags show on Windows)
+- `fridge.js`: photograph the fridge, check the ingredients the AI found, and see what to cook from them
 - `db.js`: talks to the Supabase database (sign-in and favourites)
 - `supabase/schema.sql`: the favourites table and its security rules
 - `supabase/photos.sql`: storage and table for your own meal photos

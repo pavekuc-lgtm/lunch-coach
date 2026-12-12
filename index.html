@@ -26,6 +26,7 @@
       <span class="nav-icon active" title="Domů">⌂</span>
       <span class="nav-icon" id="nav-fav" title="Oblíbené">♡</span>
       <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
+      <span class="nav-icon" id="nav-fridge" title="Co uvařit z lednice" data-icon="fridge"></span>
       <span class="nav-icon" id="nav-plan" title="Týdenní plán" data-icon="plan"></span>
       <span class="nav-icon" id="nav-stats" title="Graf: kalorie během dne" data-icon="chart"></span>
       <span class="nav-icon admin-only" id="nav-admin" title="Správa jídel" data-icon="admin" hidden></span>
@@ -129,6 +130,7 @@
       <div id="side-list"></div>
       <div class="side-actions">
         <button class="ghost wide add-own" id="add-meal">＋ <span data-t>Přidat vlastní jídlo</span></button>
+        <button class="ghost wide" id="open-fridge"><span data-icon="fridge"></span> <span data-t>Co uvařit z lednice</span></button>
         <button class="ghost" id="open-plan"><span data-icon="plan"></span> <span data-t>Týdenní plán</span></button>
         <button class="ghost" id="open-stats"><span data-icon="chart"></span> <span data-t>Graf</span></button>
         <!-- Only the administrator sees this one. -->
@@ -197,6 +199,14 @@
     </div>
   </dialog>
 
+  <!-- What can I cook from my fridge? fridge.js fills it in. -->
+  <dialog id="fridge" class="recipe">
+    <div id="fridge-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="ghost" id="fridge-close" data-t>Zavřít</button>
+    </div>
+  </dialog>
+
   <!-- Chart: how my calories spread over the day. -->
   <dialog id="stats" class="recipe">
     <div id="stats-body"></div>
@@ -254,6 +264,7 @@
   <script src="admin.js"></script>
   <script src="plan.js"></script>
   <script src="scan.js"></script>
+  <script src="fridge.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
