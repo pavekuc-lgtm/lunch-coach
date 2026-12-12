@@ -123,6 +123,35 @@ const EN = {
   "Celé balení (g nebo ml)": "Whole pack (g or ml)", "To je (g nebo ml)": "That is (g or ml)",
   "Zadej, kolik gramů to bylo.": "Enter how many grams it was.",
 
+  // What can I cook from my fridge?
+  "Co uvařit z lednice": "Cook from my fridge", "Lednice": "Fridge",
+  "Pro návrhy z lednice se nejdřív přihlas.": "Sign in first to get ideas from your fridge.",
+  "Vyfoť otevřenou lednici, klidně i mrazák nebo spíž (nejvýš 3 fotky). Spoonora pozná suroviny a navrhne, co z nich uvařit.":
+    "Take a photo of your open fridge, and the freezer or pantry if you like (3 photos at most). Spoonora recognises the ingredients and suggests what to cook from them.",
+  "Nejlíp to funguje při dobrém světle a když jsou vidět etikety. Co na fotce vidět není, připíšeš v dalším kroku.":
+    "It works best in good light and with the labels showing. Anything the photo misses you can add in the next step.",
+  "Rozpoznat suroviny": "Recognise the ingredients", "Rozpoznávám suroviny…": "Recognising the ingredients…",
+  "Napsat suroviny ručně": "Type the ingredients", "Suroviny z minula": "Ingredients from last time",
+  "Odebrat fotku": "Remove the photo", "Další fotka": "Another photo", "Vyfotit lednici": "Photograph the fridge",
+  "Nejvýš 3 fotky. Beru první tři.": "3 photos at most. Taking the first three.",
+  "Na fotkách se žádné suroviny nenašly. Zkus jinou fotku, nebo je napiš ručně.": "No ingredients found in the photos. Try another photo, or type them in.",
+  "tohle se nepodařilo zpracovat, zkus jiné fotky": "this could not be processed, try other photos",
+  "fotky jsou moc velké": "the photos are too big",
+  "Co máš doma": "What you have at home",
+  "Odškrtni, co nemáš nebo co je poznané špatně, a připiš, co na fotce nebylo vidět. Otazník znamená, že je to jen odhad.":
+    "Untick what you don't have or what was recognised wrongly, and add what the photo didn't show. A question mark means it is only a guess.",
+  "Přidat surovinu, např. rajčata": "Add an ingredient, e.g. tomatoes", "Přidat": "Add",
+  "Sůl, pepř, cukr, mouku, olej, ocet a koření počítám, že máš vždycky.": "Salt, pepper, sugar, flour, oil, vinegar and spices are assumed to be always at home.",
+  "Co z toho uvařit?": "What can I cook?", "Vymýšlím, co uvařit…": "Thinking what to cook…", "Jiné fotky": "Other photos",
+  "Zatím tu nic není. Připiš suroviny níže.": "Nothing here yet. Add ingredients below.",
+  "chybí": "missing", "máš všechno": "you have everything",
+  "Co z toho uvařit": "What to cook", "Z tvých jídel": "From your meals", "Nové nápady": "New ideas",
+  "Jídla, která v nabídce ještě nemáš. „Uložit“ doplní recept a přidá ho mezi tvoje jídla.":
+    "Meals you don't have on the menu yet. “Save” fills in the recipe and adds it to your meals.",
+  "Z tvých jídel se teď nedá uvařit skoro nic. Zkus nové nápady níže.": "Hardly any of your meals can be cooked right now. Try the new ideas below.",
+  "Žádný nový nápad se nenašel.": "No new idea was found.", "Upravit suroviny": "Edit the ingredients",
+  "Ukládám…": "Saving…", "Uloženo": "Saved", "Uložení nápadu": "Saving the idea",
+
   // Weekly plan
   "Pro týdenní plán se nejdřív přihlas.": "Sign in first to use the weekly plan.",
   "Předchozí týden": "Previous week", "Týden": "Week", "Další týden": "Next week",
@@ -273,9 +302,12 @@ const CHART_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><pa
 // Managing the meals: a fork and a knife with a cogwheel.
 const ADMIN_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2v5.5a2.5 2.5 0 0 0 1.75 2.4V22h1.5V9.9A2.5 2.5 0 0 0 7 7.500V2H5.900v5H5.050V2h-1.100v5H3.100V2zM11 2C9.600 2.900 8.800 4.800 8.800 7.500V12h1.200v10h1.500V2z"/><circle cx="17.500" cy="16.500" r="4.400" fill="none" stroke="currentColor" stroke-width="2.400" stroke-dasharray="1.730 1.730"/><circle cx="17.500" cy="16.500" r="2.900" fill="none" stroke="currentColor" stroke-width="1.800"/></svg>`;
 
+// The fridge: two doors with handles.
+const FRIDGE_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 4v5h10V4zM7 11v9h10v-9zM8.500 5.500h1.500v2.500H8.500zM8.500 12.500h1.500v4H8.500z"/></svg>`;
+
 // Put an icon into every element that asks for one: <span data-icon="plan"></span>
 document.querySelectorAll("[data-icon]").forEach(el => {
-  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON }[el.dataset.icon] || "";
+  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON }[el.dataset.icon] || "";
 });
 
 // "Scan": a camera with a barcode in its lens ----------
