@@ -351,16 +351,6 @@ function renderFavorites(box = document.getElementById("fav-list")) {
   }
 }
 
-// After "I ate this": jump to the next meal of the day.
-// Breakfast → snack → lunch → snack → dinner → (next day) breakfast.
-// Eating the soup keeps you on lunch, so you can eat the main dish too.
-function afterEating(meal) {
-  if (meal.course === "soup") return;   // after the soup comes the main dish
-  const course = meal.course === "main" ? "lunch" : meal.course;
-  if (course !== activeCourse) return;  // eaten from the weekly plan etc.: stay where you are
-  selectStep((dayStep + 1) % DAY_STEPS.length);
-}
-
 // 7. The recipe window: photo, nutrition, ingredients and steps.
 const recipeDialog = document.getElementById("recipe");
 let recipeMeal = null;   // the meal shown in the recipe window
