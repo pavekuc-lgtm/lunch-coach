@@ -480,6 +480,7 @@ dialog a { color: var(--accent); }
 dialog.recipe h3.fridge-section { font-size: 0.9rem; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 22px 0 0; }
 #fridge .fav-list { margin-top: 10px; }
 #fridge .fav-row { background: var(--bg); }
+.fridge-other { font-size: 0.8rem; color: var(--muted); margin: 6px 2px 0; }
 #fridge button.fav-row:hover, #fridge .fav-row.saved:hover { background: var(--panel-light); cursor: pointer; }
 #fridge .fav-text .fridge-missing { color: #ffb86b; }
 #fridge .fav-text .fridge-ready { color: var(--accent); }

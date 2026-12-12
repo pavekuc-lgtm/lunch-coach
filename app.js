@@ -26,25 +26,29 @@ let shownIndex = -1;
 let user = null;
 let favorites = [];   // a list of { user_id, meal_name }
 
+// A step I picked by hand holds only for the part of the day I picked it in.
+// When the clock moves on to the next part, the app follows the clock again.
 function loadDayStep() {
   const saved = JSON.parse(localStorage.getItem("dayStep") || "null");
-  if (saved && saved.date === todayString()) return saved.step;
+  if (saved && saved.date === todayString() && saved.clock === stepFromClock()) return saved.step;
   return stepFromClock();
 }
 
 function saveDayStep(step) {
   dayStep = step;
-  localStorage.setItem("dayStep", JSON.stringify({ date: todayString(), step }));
+  localStorage.setItem("dayStep", JSON.stringify({ date: todayString(), step, clock: stepFromClock() }));
 }
 
-// A new day (or no saved step): start from the clock.
-function stepFromClock() {
-  const hour = new Date().getHours();
-  if (hour < 10) return 0;   // breakfast
-  if (hour < 12) return 1;   // morning snack
-  if (hour < 15) return 2;   // lunch
-  if (hour < 17) return 3;   // afternoon snack
-  return 4;                  // dinner
+// Which part of the day it is by the clock:
+// breakfast until 9:30, morning snack until 10:30, lunch until 12:15,
+// afternoon snack until 16:00, then dinner for the rest of the day.
+function stepFromClock(now = new Date()) {
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  if (minutes < 9 * 60 + 30) return 0;    // breakfast
+  if (minutes < 10 * 60 + 30) return 1;   // morning snack
+  if (minutes < 12 * 60 + 15) return 2;   // lunch
+  if (minutes < 16 * 60) return 3;        // afternoon snack
+  return 4;                               // dinner
 }
 
 // Which step a kind of meal means. A snack: the morning one before lunch, else the afternoon one.
@@ -523,13 +527,20 @@ function selectCourse(course) {
 }
 
 // A new day: reset today's numbers and start again from the clock.
+// A new part of the day (breakfast time is over, …): move to it, unless a window is open.
 // Checked when you come back to the app and once a minute.
 let shownDay = todayString();
+let shownClockStep = stepFromClock();
 async function checkNewDay() {
-  if (todayString() === shownDay) return;
-  shownDay = todayString();
-  await refreshGoals();
-  selectStep(stepFromClock());
+  if (todayString() !== shownDay) {
+    shownDay = todayString();
+    shownClockStep = stepFromClock();
+    await refreshGoals();
+    selectStep(shownClockStep);
+  } else if (stepFromClock() !== shownClockStep && !document.querySelector("dialog[open]")) {
+    shownClockStep = stepFromClock();
+    if (dayStep !== shownClockStep) selectStep(shownClockStep);
+  }
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkNewDay(); });
 window.addEventListener("focus", checkNewDay);

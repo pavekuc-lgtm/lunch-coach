@@ -161,6 +161,8 @@ const EN = {
     "Meals you don't have on the menu yet. “Save” fills in the recipe and adds it to your meals.",
   "Z tvých jídel se teď nedá uvařit skoro nic. Zkus nové nápady níže.": "Hardly any of your meals can be cooked right now. Try the new ideas below.",
   "Žádný nový nápad se nenašel.": "No new idea was found.", "Upravit suroviny": "Edit the ingredients",
+  "Chci uvařit": "I want to cook", "Jiná jídla": "Other meals",
+  "Pro tuhle část dne se nic nenašlo. Jiná jídla": "Nothing was found for this part of the day. Other meals",
   "Ukládám…": "Saving…", "Uloženo": "Saved", "Uložení nápadu": "Saving the idea",
 
   // Weekly plan
