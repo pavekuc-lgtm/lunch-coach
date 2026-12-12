@@ -73,7 +73,9 @@ const EN = {
   "Heslo pro přihlášení": "Sign-in password",
   "S heslem se přihlásíš na každém zařízení hned, bez čekání na e-mail.": "With a password you sign in on any device right away, without waiting for an e-mail.",
   "Nové heslo (aspoň 8 znaků)": "New password (at least 8 characters)", "Uložit heslo": "Save password",
-  "Heslo musí mít aspoň 8 znaků.": "The password must have at least 8 characters.", "Heslo uloženo": "Password saved", "Ukládám…": "Saving…",
+  "Heslo musí mít aspoň 8 znaků.": "The password must have at least 8 characters.", "Heslo uloženo": "Password saved",
+  "Přihlášení vypršelo. Přihlas se znovu a heslo pak změň v profilu.": "Your sign-in has expired. Sign in again, then change the password in your profile.",
+  "Zobrazit heslo": "Show password", "Ukládám…": "Saving…",
   "Nepodařilo se načíst databázi, oblíbená nebudou fungovat.": "The database could not be loaded, favourites won't work.",
 
   // Today's progress, food log

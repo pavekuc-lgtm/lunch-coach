@@ -321,7 +321,7 @@ function openProfile() {
     <h3>${t("Heslo pro přihlášení")}</h3>
     <p class="recipe-note">${t("S heslem se přihlásíš na každém zařízení hned, bez čekání na e-mail.")}</p>
     <div class="password-row">
-      <input id="pf-password" type="password" autocomplete="new-password" placeholder="${t("Nové heslo (aspoň 8 znaků)")}">
+      <input id="pf-password" type="text" autocomplete="new-password" placeholder="${t("Nové heslo (aspoň 8 znaků)")}">
       <button type="button" class="ghost" id="pf-password-save">${t("Uložit heslo")}</button>
     </div>
     <p class="login-msg" id="pf-password-msg"></p>`;
@@ -332,6 +332,14 @@ function openProfile() {
     if (box.value.length < 8) { message.textContent = t("Heslo musí mít aspoň 8 znaků."); return; }
     message.textContent = t("Ukládám…");
     const error = await savePassword(box.value);
+    if (error && isSessionGone(error)) {
+      // The page still looked signed in, but the sign-in has ended. Ask to sign in again.
+      await logout();
+      document.getElementById("profile").close();
+      document.getElementById("login-msg").textContent = t("Přihlášení vypršelo. Přihlas se znovu a heslo pak změň v profilu.");
+      document.getElementById("login").showModal();
+      return;
+    }
     if (error) { message.textContent = loginErrorText(error); return; }
     box.value = "";
     message.textContent = t("Heslo uloženo") + " ✓";
