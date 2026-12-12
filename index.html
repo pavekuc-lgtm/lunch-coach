@@ -229,6 +229,12 @@
       <p data-t>Zadej e-mail a pošleme ti odkaz pro přihlášení. Žádné heslo.</p>
       <input type="email" id="login-email" placeholder="tvuj@email.cz" required>
       <p class="login-msg" id="login-msg"></p>
+      <!-- Shown after the e-mail is sent: type the code from the e-mail here.
+           Handy on a phone, or when the e-mail was opened on another device. -->
+      <div class="login-code" id="login-code-box" hidden>
+        <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+        <button type="button" class="cta" id="login-code-send" data-t>Přihlásit kódem</button>
+      </div>
       <div class="login-buttons">
         <button type="button" class="ghost" id="login-close" data-t>Zavřít</button>
         <button type="submit" class="cta" data-t>Poslat odkaz</button>

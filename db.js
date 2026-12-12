@@ -37,6 +37,14 @@ async function sendLoginLink(email) {
   return error;
 }
 
+// Sign in with the numeric code from the same e-mail (instead of clicking the link).
+// This signs in the device where the code is typed, so it works on a phone
+// even when the e-mail was opened somewhere else.
+async function loginWithCode(email, code) {
+  const { error } = await db.auth.verifyOtp({ email, token: code, type: "email" });
+  return error;
+}
+
 async function logout() {
   await db.auth.signOut();
 }

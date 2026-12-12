@@ -64,7 +64,11 @@ const EN = {
   "Zadej e-mail a pošleme ti odkaz pro přihlášení. Žádné heslo.": "Enter your e-mail and we'll send you a sign-in link. No password.",
   "tvuj@email.cz": "you@email.com", "Poslat odkaz": "Send link",
   "Posílám…": "Sending…", "Nepovedlo se: ": "That didn't work: ",
-  "Hotovo! Otevři e-mail a klikni na odkaz.": "Done! Open your e-mail and click the link.",
+  "Hotovo! Klikni na odkaz v e-mailu na tomto zařízení, nebo sem opiš kód z e-mailu.": "Done! Click the link in the e-mail on this device, or type the code from the e-mail here.",
+  "Přihlásit kódem": "Sign in with code", "Přihlašuji…": "Signing in…",
+  "Další e-mail můžeš poslat za {n} s. Zatím použij ten, který už přišel.": "You can send another e-mail in {n} s. Use the one that already arrived for now.",
+  "Bylo odesláno příliš mnoho e-mailů. Zkus to znovu za hodinu.": "Too many e-mails were sent. Try again in an hour.",
+  "Kód neplatí nebo už vypršel. Pošli si nový.": "The code is wrong or has expired. Send a new one.",
   "Nepodařilo se načíst databázi, oblíbená nebudou fungovat.": "The database could not be loaded, favourites won't work.",
 
   // Today's progress, food log
