@@ -317,7 +317,25 @@ function openProfile() {
       <label>${t("Sacharidy (g)")} <input id="pf-carbs" type="number" value="${p.carbs ?? ""}"></label>
       <label>${t("Tuky (g)")} <input id="pf-fat" type="number" value="${p.fat ?? ""}"></label>
     </div>
-    <p class="recipe-note">${t("Výpočet je běžný odhad (Mifflin–St Jeor), ne lékařská rada. Somatotyp ho jen lehce upraví: ektomorf má o 5 % víc energie a víc sacharidů, endomorf o 5 % méně energie, víc bílkovin a méně sacharidů.")}</p>`;
+    <p class="recipe-note">${t("Výpočet je běžný odhad (Mifflin–St Jeor), ne lékařská rada. Somatotyp ho jen lehce upraví: ektomorf má o 5 % víc energie a víc sacharidů, endomorf o 5 % méně energie, víc bílkovin a méně sacharidů.")}</p>
+    <h3>${t("Heslo pro přihlášení")}</h3>
+    <p class="recipe-note">${t("S heslem se přihlásíš na každém zařízení hned, bez čekání na e-mail.")}</p>
+    <div class="password-row">
+      <input id="pf-password" type="password" autocomplete="new-password" placeholder="${t("Nové heslo (aspoň 8 znaků)")}">
+      <button type="button" class="ghost" id="pf-password-save">${t("Uložit heslo")}</button>
+    </div>
+    <p class="login-msg" id="pf-password-msg"></p>`;
+  // The answer is written under the box: a toast would hide behind this window.
+  document.getElementById("pf-password-save").addEventListener("click", async () => {
+    const box = document.getElementById("pf-password");
+    const message = document.getElementById("pf-password-msg");
+    if (box.value.length < 8) { message.textContent = t("Heslo musí mít aspoň 8 znaků."); return; }
+    message.textContent = t("Ukládám…");
+    const error = await savePassword(box.value);
+    if (error) { message.textContent = loginErrorText(error); return; }
+    box.value = "";
+    message.textContent = t("Heslo uloženo") + " ✓";
+  });
 
   const num = id => Number(document.getElementById(id).value) || null;
 

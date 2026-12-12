@@ -37,6 +37,19 @@ async function sendLoginLink(email) {
   return error;
 }
 
+// Sign in with e-mail and password. No e-mail is sent, so it works on any
+// device (also from the home-screen icon) and never hits the e-mail limits.
+async function loginWithPassword(email, password) {
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  return error;
+}
+
+// Set or change the password of the person who is signed in right now.
+async function savePassword(password) {
+  const { error } = await db.auth.updateUser({ password });
+  return error;
+}
+
 async function logout() {
   await db.auth.signOut();
 }
