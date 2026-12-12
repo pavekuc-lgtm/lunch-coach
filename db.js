@@ -50,8 +50,15 @@ async function savePassword(password) {
   return error;
 }
 
+// Sign out on this device only. (Without "local" Supabase signs the person
+// out everywhere, so the phone would also log out the computer.)
 async function logout() {
-  await db.auth.signOut();
+  await db.auth.signOut({ scope: "local" });
+}
+
+// True when Supabase says our sign-in is no longer valid, e.g. it was ended from another device.
+function isSessionGone(error) {
+  return error.name === "AuthSessionMissingError" || error.code === "session_not_found" || error.status === 403;
 }
 
 // Load all family favourites: a list of { user_id, meal_name }.

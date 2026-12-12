@@ -246,6 +246,8 @@ dialog input {
 }
 .login-msg { min-height: 1.2em; font-size: 0.9rem; }
 #login-password { margin-top: 10px; }
+.show-password { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+.show-password input { width: auto; }
 .password-row { display: flex; gap: 10px; margin-bottom: 8px; }
 .password-row input { flex: 1; min-width: 0; }
 .password-row .ghost { white-space: nowrap; }
