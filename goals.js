@@ -131,7 +131,8 @@ async function reloadLog() {
 
 // "I ate this": save the meal's values to my log for today.
 // `advance` = move on to the next part of the day afterwards (not for scanned products).
-async function eatMeal(meal, advance = true) {
+// Write a meal into today. The page stays on the same part of the day.
+async function eatMeal(meal) {
   if (!meal) return false;
   if (!user) { document.getElementById("login").showModal(); return false; }
   // The afternoon snack is saved as "snack2", so the chart can tell the two snacks apart.
@@ -139,7 +140,6 @@ async function eatMeal(meal, advance = true) {
   if (!(await logMeal(meal, course))) return false;
   await reloadLog();
   toast(`✓ ${mealName(meal)}: ${t("zapsáno")}`);
-  if (advance) afterEating(meal);   // app.js: move on to the next meal of the day
   return true;
 }
 

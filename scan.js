@@ -183,7 +183,7 @@ document.getElementById("scan-eat").addEventListener("click", async () => {
   if (grams <= 0) { toast(t("Zadej, kolik gramů to bylo."), true); return; }
   const course = activeCourse === "lunch" ? "main" : activeCourse;
   const food = { name: `${scannedFood.name} (${grams} g)`, course, nutrition: portion };
-  if (await eatMeal(food, false)) scanDialog.close();
+  if (await eatMeal(food)) scanDialog.close();
 });
 
 document.getElementById("scan-close").addEventListener("click", () => scanDialog.close());
