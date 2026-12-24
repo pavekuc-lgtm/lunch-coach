@@ -17,14 +17,14 @@ Live at https://lunch-coach.netlify.app
 - `scan.js`: scan a product's barcode and count it into today (data from Open Food Facts)
 - `vendor/`: other people's free code we use: `html5-qrcode` (reads barcodes, Apache-2.0) and the Twemoji flag font (so flags show on Windows)
 - `fridge.js`: photograph the fridge, check the ingredients the AI found, and see what to cook from them
-- `shopping.js`: the family's shopping list: tick what to buy, tap it off in the shop, and let photos of the fridge and pantry find what is missing
+- `shopping.js`: the family's shopping list: tick what to buy, tap it off in the shop, let photos of the fridge and pantry find what is missing, and send the list (e-mail, text message or a sticky-note picture)
 - `db.js`: talks to the Supabase database (sign-in and favourites)
 - `supabase/schema.sql`: the favourites table and its security rules
 - `supabase/photos.sql`: storage and table for your own meal photos
 - `supabase/goals.sql`: profiles (daily goal) and the log of eaten meals
 - `supabase/custom-meals.sql`: own meals and changed recipes
 - `supabase/week-plan.sql`: the family's weekly plans
-- `supabase/shopping.sql`: the shopping list with its starting items
+- `supabase/shopping.sql`: the shopping list with its starting items, and the people it can be sent to
 
 ## Ideas for later
 

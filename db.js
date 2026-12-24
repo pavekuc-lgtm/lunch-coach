@@ -293,8 +293,7 @@ async function unhideMeal(name) {
 // (no internet in the shop, or supabase/shopping.sql wasn't run yet): the caller says why.
 async function loadShoppingItems() {
   if (!db) return { rows: null, error: { message: "no database" } };
-  const { data, error } = await db.from("shopping_items")
-    .select("id, name, category, default_qty, qty, to_buy, bought, sort")
+  const { data, error } = await db.from("shopping_items").select("*")
     .order("sort", { ascending: true }).order("name", { ascending: true });
   return { rows: error ? null : data, error };
 }
@@ -312,14 +311,38 @@ async function updateShoppingItem(id, changes) {
 }
 
 async function addShoppingItem(item) {
-  const { data, error } = await db.from("shopping_items").insert(item)
-    .select("id, name, category, default_qty, qty, to_buy, bought, sort").single();
+  const { data, error } = await db.from("shopping_items").insert(item).select("*").single();
   if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
   return error ? null : data;
 }
 
 async function removeShoppingItem(id) {
   const { error } = await db.from("shopping_items").delete().eq("id", id);
+  if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
+  return !error;
+}
+
+// People the shopping list can be sent to: [{ id, name, email, phone }].
+async function loadShoppingRecipients() {
+  if (!db) return null;
+  const { data, error } = await db.from("shopping_recipients").select("id, name, email, phone").order("created_at", { ascending: true });
+  return error ? null : data;
+}
+
+async function addShoppingRecipient(person) {
+  const { data, error } = await db.from("shopping_recipients").insert(person).select("id, name, email, phone").single();
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
+  return error ? null : data;
+}
+
+async function updateShoppingRecipient(id, changes) {
+  const { error } = await db.from("shopping_recipients").update(changes).eq("id", id);
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
+  return !error;
+}
+
+async function removeShoppingRecipient(id) {
+  const { error } = await db.from("shopping_recipients").delete().eq("id", id);
   if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
   return !error;
 }

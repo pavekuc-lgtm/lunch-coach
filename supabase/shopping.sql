@@ -4,25 +4,37 @@
 -- shopping_items: the family's shopping list. One row = one thing we buy regularly.
 --   name        – what it is, e.g. "Mléko"
 --   category    – the part of the shop (bakery, dairy, meat, veg, fruit, pantry, drinks, snacks, household, other)
---   default_qty – how many we usually buy (set in "Upravit seznam")
+--   default_qty – how many we usually buy (set in "Upravit seznam"); empty = no amount, the shopper decides
 --   qty         – how many to buy this time (starts as default_qty, can be changed before shopping)
 --   to_buy      – ticked: we need it this time
 --   bought      – already in the trolley
 --   sort        – the order inside the list
+--   frequency   – 'fav' (favourite: shown at the top), 'normal', or 'rare' (folded away at the end)
+--   with_items  – a bundle: ticking this item also ticks these (their ids), e.g. Halušky → Bryndza, Slanina
+--   home_seen_at – when photos of the supplies last showed it at home
 -- The whole family shares one list.
+--
+-- shopping_recipients: people the list can be sent to (name, e-mail, phone).
 
 create table if not exists shopping_items (
   id          uuid primary key default gen_random_uuid(),
   name        text not null check (char_length(name) between 1 and 80),
   category    text not null default 'other',
-  default_qty integer not null default 1 check (default_qty between 1 and 99),
-  qty         integer not null default 1 check (qty between 1 and 99),
+  default_qty integer default 1 check (default_qty between 1 and 99),
+  qty         integer default 1 check (qty between 1 and 99),
   to_buy      boolean not null default false,
   bought      boolean not null default false,
   sort        integer not null default 0,
   user_id     uuid default auth.uid() references auth.users on delete set null,
   updated_at  timestamptz not null default now()
 );
+
+-- Added later: for a table made by the first version of this file.
+alter table shopping_items add column if not exists frequency text not null default 'normal';
+alter table shopping_items add column if not exists with_items uuid[] not null default '{}';
+alter table shopping_items add column if not exists home_seen_at timestamptz;
+alter table shopping_items alter column default_qty drop not null;
+alter table shopping_items alter column qty drop not null;
 
 grant select, insert, update, delete on shopping_items to authenticated;
 
@@ -36,6 +48,28 @@ drop policy if exists "Shopping list: change" on shopping_items;
 create policy "Shopping list: change" on shopping_items for update to authenticated using (true);
 drop policy if exists "Shopping list: delete" on shopping_items;
 create policy "Shopping list: delete" on shopping_items for delete to authenticated using (true);
+
+create table if not exists shopping_recipients (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (char_length(name) between 1 and 60),
+  email      text not null default '',
+  phone      text not null default '',
+  user_id    uuid default auth.uid() references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+
+grant select, insert, update, delete on shopping_recipients to authenticated;
+
+alter table shopping_recipients enable row level security;
+
+drop policy if exists "Shopping recipients: read" on shopping_recipients;
+create policy "Shopping recipients: read" on shopping_recipients for select to authenticated using (true);
+drop policy if exists "Shopping recipients: add" on shopping_recipients;
+create policy "Shopping recipients: add" on shopping_recipients for insert to authenticated with check (true);
+drop policy if exists "Shopping recipients: change" on shopping_recipients;
+create policy "Shopping recipients: change" on shopping_recipients for update to authenticated using (true);
+drop policy if exists "Shopping recipients: delete" on shopping_recipients;
+create policy "Shopping recipients: delete" on shopping_recipients for delete to authenticated using (true);
 
 -- The starting list: everything 1×, nothing ticked.
 insert into shopping_items (name, category, sort)

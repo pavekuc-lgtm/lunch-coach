@@ -227,16 +227,14 @@ const EN = {
   "čeká na připojení": "waiting for connection", "Změny se odešlou, až bude připojení.": "Changes are sent when the connection is back.",
   "Hledat nebo přidat položku…": "Search or add an item…", "Co chybí? Vyfotit zásoby": "What's missing? Photograph supplies",
   "Jdu nakupovat": "Go shopping", "Zaškrtni, co koupit": "Tick what to buy", "Dokončit nákup": "Finish shopping",
-  "Nová položka, např. Kečup": "New item, e.g. Ketchup", "Co máme doma?": "What do we have at home?",
+  "Co máme doma?": "What do we have at home?",
   "Zjistit, co chybí": "Find what's missing", "Co chybí?": "What's missing?",
   "Seznam je zatím prázdný. Položky přidáš tužkou nahoře.": "The list is empty so far. Add items with the pencil at the top.",
   "Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.": "Nothing like that on the list. Put it there with “Add”.",
   "Zaškrtnuto": "Ticked", "Zrušit výběr": "Clear ticks", "Méně": "Less", "Více": "More",
   "Zatím není nic zaškrtnuté. V „Přípravě“ vyber, co je potřeba koupit.": "Nothing is ticked yet. Pick what to buy in “At home”.",
   "Všechno je v košíku": "Everything is in the trolley", "V košíku {done} z {all}": "In the trolley: {done} of {all}",
-  "Číslo je výchozí množství: tolik se nabídne při každém nákupu a před nákupem ho můžeš změnit.":
-    "The number is the default amount: it is offered for every shopping trip and you can change it before you go.",
-  "Část obchodu": "Part of the shop", "Výchozí množství": "Default amount", "Smazat ze seznamu": "Delete from the list",
+  "Část obchodu": "Part of the shop", "Smazat ze seznamu": "Delete from the list",
   "Tahle položka už na seznamu je.": "This item is already on the list.", "Přidáno na seznam": "Added to the list",
   "Vyfoť lednici, mrazák, spíž nebo komoru (nejvýš 6 fotek). Spoonora najde, co ze seznamu doma je, a zbytek ti nabídne zaškrtnout ke koupi.":
     "Photograph the fridge, freezer, pantry or larder (6 photos at most). Spoonora finds which things from the list are at home and offers to tick the rest to buy.",
@@ -248,8 +246,6 @@ const EN = {
   "Zelené položky se zaškrtnou ke koupi. Klepnutím to u kterékoli změníš. Otazník znamená, že je to jen odhad.":
     "Green items get ticked to buy. Tap any of them to change that. A question mark means it is only a guess.",
   "Na fotkách není": "Not in the photos", "Nic nechybí.": "Nothing is missing.", "Je doma": "At home",
-  "Částí obchodu, ze kterých na fotkách nic není (třeba drogerie), se výběr nedotkne.":
-    "Parts of the shop with nothing in the photos (household goods, for example) are left as they are.",
   "Použít": "Use", "{n} ke koupi": "{n} to buy", "Výběr je upravený podle fotek": "Ticks updated from the photos",
   "Opravdu zrušit celý výběr?": "Really clear all ticks?",
   "Dokončit nákup? Co je v košíku, ze seznamu zmizí. Zbylé položky ({n}) zůstanou zaškrtnuté na příště.":
@@ -258,6 +254,32 @@ const EN = {
   "Nákupní seznam ještě není v databázi připravený (v Supabase je potřeba spustit supabase/shopping.sql).":
     "The shopping list is not set up in the database yet (supabase/shopping.sql has to be run in Supabase).",
   "Seznam se nepodařilo načíst. Jsi připojený k internetu?": "The list could not be loaded. Are you connected to the internet?",
+  "Běžné": "Ordinary", "Málo časté": "Rarely bought", "bez množství": "no amount", "Přidáno také": "Also added",
+  "Položky": "Items", "Příjemci": "Recipients", "Hotovo": "Done", "Poslat seznam": "Send the list",
+  "Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).":
+    "The number is the usual amount; an empty box means no amount (how much to buy is left to the shopper).",
+  "Značka vlevo: ⭐ oblíbené (v Přípravě nahoře), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.":
+    "The mark on the left: ⭐ favourite (at the top of “At home”), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
+  "Typické množství": "Usual amount", "Další nastavení": "More settings", "Jak často": "How often",
+  "Když ji zaškrtnu, zaškrtnout i": "When I tick it, also tick", "nic": "nothing", "Vybrat": "Choose",
+  "Když zaškrtneš „{name}“, zaškrtnou se v Přípravě i vybrané položky. Třeba k haluškám brynza a slanina.":
+    "When you tick “{name}”, the chosen items get ticked too. For example bryndza and bacon with halušky.",
+  "Komu se dá seznam poslat. Stačí e-mail nebo telefon; zpráva se otevře ve tvé poště nebo ve zprávách a odešleš ji sám.":
+    "Who the list can be sent to. An e-mail or a phone number is enough; the message opens in your mail or messages app and you send it yourself.",
+  "Jméno": "Name", "Smazat": "Delete", "E-mail": "E-mail", "Telefon": "Phone", "Nový příjemce": "New recipient",
+  "Odškrtávat můžeš tady": "Tick things off here", "Nákup": "Shopping",
+  "Není co poslat: nic není zaškrtnuté.": "Nothing to send: nothing is ticked.",
+  "Zpráva obsahuje seznam ({n} položek) a odkaz, na kterém se dá odškrtávat. Otevře se připravená ve tvé poště nebo ve zprávách.":
+    "The message holds the list ({n} items) and a link where things can be ticked off. It opens ready in your mail or messages app.",
+  "Zatím tu není žádný příjemce.": "No recipients yet.", "Upravit příjemce": "Edit recipients",
+  "Sdílet jinak": "Share another way", "Zkopírovat": "Copy", "Jako lísteček": "As a sticky note",
+  "Obrázek seznamu, který pošleš komukoli. Odškrtávat se na něm nedá.": "A picture of the list you can send to anyone. Things can't be ticked off on it.",
+  "Kreslím lísteček…": "Drawing the note…", "Sdílet obrázek": "Share the picture", "Stáhnout": "Download",
+  "Sdílení se nepovedlo.": "Sharing didn't work.", "Zkopírováno": "Copied", "Zkopírovat se nepovedlo.": "Copying didn't work.",
+  "Vyplň jméno a e-mail nebo telefon.": "Fill in a name and an e-mail or a phone number.",
+  "Opravdu smazat příjemce „{name}“?": "Really delete the recipient “{name}”?",
+  "Částí obchodu, ze kterých na fotkách nic není (třeba drogerie), se výběr nedotkne. Málo časté položky se samy nezaškrtnou.":
+    "Parts of the shop with nothing in the photos (household goods, for example) are left as they are. Rarely bought items are not ticked on their own.",
   "Pečivo": "Bakery", "Mléčné a vejce": "Dairy and eggs", "Maso, uzeniny a ryby": "Meat, cold cuts and fish",
   "Zelenina": "Vegetables", "Ovoce": "Fruit", "Trvanlivé": "Pantry", "Nápoje": "Drinks", "Sladké a slané": "Sweets and snacks",
   "Drogerie a domácnost": "Household", "Ostatní": "Other",
