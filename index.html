@@ -27,6 +27,7 @@
       <span class="nav-icon" id="nav-fav" title="Oblíbené">♡</span>
       <span class="nav-icon" id="nav-add" title="Přidat vlastní jídlo">＋</span>
       <span class="nav-icon" id="nav-fridge" title="Co uvařit z lednice" data-icon="fridge"></span>
+      <span class="nav-icon open-shop" title="Nákupní seznam"><span data-icon="cart"></span><b class="shop-badge" hidden></b></span>
       <span class="nav-icon" id="nav-plan" title="Týdenní plán" data-icon="plan"></span>
       <span class="nav-icon" id="nav-stats" title="Graf: kalorie během dne" data-icon="chart"></span>
       <span class="nav-icon admin-only" id="nav-admin" title="Správa jídel" data-icon="admin" hidden></span>
@@ -131,6 +132,7 @@
       <div class="side-actions">
         <button class="ghost wide add-own" id="add-meal">＋ <span data-t>Přidat vlastní jídlo</span></button>
         <button class="ghost wide" id="open-fridge"><span data-icon="fridge"></span> <span data-t>Co uvařit z lednice</span></button>
+        <button class="ghost wide open-shop"><span data-icon="cart"></span> <span data-t>Nákupní seznam</span> <b class="shop-badge" hidden></b></button>
         <button class="ghost" id="open-plan"><span data-icon="plan"></span> <span data-t>Týdenní plán</span></button>
         <button class="ghost" id="open-stats"><span data-icon="chart"></span> <span data-t>Graf</span></button>
         <!-- Only the administrator sees this one. -->
@@ -141,6 +143,9 @@
     </aside>
 
   </div>
+
+  <!-- Phones: the shopping list is always one tap away, in the corner. -->
+  <button class="shop-fab open-shop" title="Nákupní seznam"><span data-icon="cart"></span><b class="shop-badge" hidden></b></button>
 
   <!-- Short messages ("saved", errors) appear here. -->
   <div class="toast" id="toast"></div>
@@ -207,6 +212,13 @@
     </div>
   </dialog>
 
+  <!-- Shopping list. shopping.js fills it in. -->
+  <dialog id="shop" class="shop">
+    <div class="shop-head" id="shop-head"></div>
+    <div class="shop-list" id="shop-list"></div>
+    <div class="shop-foot" id="shop-foot"></div>
+  </dialog>
+
   <!-- Chart: how my calories spread over the day. -->
   <dialog id="stats" class="recipe">
     <div id="stats-body"></div>
@@ -266,6 +278,7 @@
   <script src="plan.js"></script>
   <script src="scan.js"></script>
   <script src="fridge.js"></script>
+  <script src="shopping.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

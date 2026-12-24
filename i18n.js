@@ -221,6 +221,47 @@ const EN = {
   "Změny se ukládají hned a platí pro všechny.": "Changes are saved right away and apply to everyone.",
   "Jídlo smazáno": "Meal deleted", "Původní recept vrácen": "Original recipe restored",
 
+  // Shopping list
+  "Nákupní seznam": "Shopping list", "Pro nákupní seznam se nejdřív přihlas.": "Sign in first to use the shopping list.",
+  "Příprava": "At home", "V obchodě": "In the shop", "Zpět": "Back", "Upravit seznam": "Edit the list",
+  "čeká na připojení": "waiting for connection", "Změny se odešlou, až bude připojení.": "Changes are sent when the connection is back.",
+  "Hledat nebo přidat položku…": "Search or add an item…", "Co chybí? Vyfotit zásoby": "What's missing? Photograph supplies",
+  "Jdu nakupovat": "Go shopping", "Zaškrtni, co koupit": "Tick what to buy", "Dokončit nákup": "Finish shopping",
+  "Nová položka, např. Kečup": "New item, e.g. Ketchup", "Co máme doma?": "What do we have at home?",
+  "Zjistit, co chybí": "Find what's missing", "Co chybí?": "What's missing?",
+  "Seznam je zatím prázdný. Položky přidáš tužkou nahoře.": "The list is empty so far. Add items with the pencil at the top.",
+  "Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.": "Nothing like that on the list. Put it there with “Add”.",
+  "Zaškrtnuto": "Ticked", "Zrušit výběr": "Clear ticks", "Méně": "Less", "Více": "More",
+  "Zatím není nic zaškrtnuté. V „Přípravě“ vyber, co je potřeba koupit.": "Nothing is ticked yet. Pick what to buy in “At home”.",
+  "Všechno je v košíku": "Everything is in the trolley", "V košíku {done} z {all}": "In the trolley: {done} of {all}",
+  "Číslo je výchozí množství: tolik se nabídne při každém nákupu a před nákupem ho můžeš změnit.":
+    "The number is the default amount: it is offered for every shopping trip and you can change it before you go.",
+  "Část obchodu": "Part of the shop", "Výchozí množství": "Default amount", "Smazat ze seznamu": "Delete from the list",
+  "Tahle položka už na seznamu je.": "This item is already on the list.", "Přidáno na seznam": "Added to the list",
+  "Vyfoť lednici, mrazák, spíž nebo komoru (nejvýš 6 fotek). Spoonora najde, co ze seznamu doma je, a zbytek ti nabídne zaškrtnout ke koupi.":
+    "Photograph the fridge, freezer, pantry or larder (6 photos at most). Spoonora finds which things from the list are at home and offers to tick the rest to buy.",
+  "Nejlíp to funguje při dobrém světle, s otevřenými dvířky a když jsou vidět etikety. Výsledek před použitím uvidíš a můžeš ho opravit.":
+    "It works best in good light, with the doors open and the labels visible. You see the result before it is used and can correct it.",
+  "Vyfotit zásoby": "Photograph supplies", "Nejvýš 6 fotek. Beru prvních šest.": "6 photos at most. Taking the first six.",
+  "Prohlížím fotky…": "Looking at the photos…", "Zásoby": "Supplies",
+  "Na fotkách se nenašlo nic ze seznamu. Zkus jiné fotky.": "Nothing from the list was found in the photos. Try other photos.",
+  "Zelené položky se zaškrtnou ke koupi. Klepnutím to u kterékoli změníš. Otazník znamená, že je to jen odhad.":
+    "Green items get ticked to buy. Tap any of them to change that. A question mark means it is only a guess.",
+  "Na fotkách není": "Not in the photos", "Nic nechybí.": "Nothing is missing.", "Je doma": "At home",
+  "Částí obchodu, ze kterých na fotkách nic není (třeba drogerie), se výběr nedotkne.":
+    "Parts of the shop with nothing in the photos (household goods, for example) are left as they are.",
+  "Použít": "Use", "{n} ke koupi": "{n} to buy", "Výběr je upravený podle fotek": "Ticks updated from the photos",
+  "Opravdu zrušit celý výběr?": "Really clear all ticks?",
+  "Dokončit nákup? Co je v košíku, ze seznamu zmizí. Zbylé položky ({n}) zůstanou zaškrtnuté na příště.":
+    "Finish shopping? What is in the trolley leaves the list. The remaining items ({n}) stay ticked for next time.",
+  "Nákup dokončen": "Shopping finished", "Opravdu smazat „{name}“ ze seznamu?": "Really delete “{name}” from the list?",
+  "Nákupní seznam ještě není v databázi připravený (v Supabase je potřeba spustit supabase/shopping.sql).":
+    "The shopping list is not set up in the database yet (supabase/shopping.sql has to be run in Supabase).",
+  "Seznam se nepodařilo načíst. Jsi připojený k internetu?": "The list could not be loaded. Are you connected to the internet?",
+  "Pečivo": "Bakery", "Mléčné a vejce": "Dairy and eggs", "Maso, uzeniny a ryby": "Meat, cold cuts and fish",
+  "Zelenina": "Vegetables", "Ovoce": "Fruit", "Trvanlivé": "Pantry", "Nápoje": "Drinks", "Sladké a slané": "Sweets and snacks",
+  "Drogerie a domácnost": "Household", "Ostatní": "Other",
+
   // Database errors
   "Chyba při načítání oblíbených": "Error loading favourites", "Chyba při ukládání": "Error saving",
   "Chyba při odebírání": "Error removing", "Chyba při načítání fotek": "Error loading photos",
@@ -318,9 +359,12 @@ const ADMIN_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><pa
 // The fridge: two doors with handles.
 const FRIDGE_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 4v5h10V4zM7 11v9h10v-9zM8.500 5.500h1.500v2.500H8.500zM8.500 12.500h1.500v4H8.500z"/></svg>`;
 
+// The shopping list: a trolley.
+const CART_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.5 3h2.700a1 1 0 0 1 .970.760L5.750 6H21a1 1 0 0 1 .970 1.240l-1.750 7a1 1 0 0 1-.970.760H8.250l.300 1.200H19.500v2H7.770a1 1 0 0 1-.970-.760L3.420 5H1.500zM6.250 8l1.500 5h10.720l1.250-5zM9 19.500a1.750 1.750 0 1 0 0 3.500a1.750 1.750 0 0 0 0-3.500zM17.500 19.500a1.750 1.750 0 1 0 0 3.500a1.750 1.750 0 0 0 0-3.500z"/></svg>`;
+
 // Put an icon into every element that asks for one: <span data-icon="plan"></span>
 document.querySelectorAll("[data-icon]").forEach(el => {
-  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON }[el.dataset.icon] || "";
+  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON, cart: CART_ICON }[el.dataset.icon] || "";
 });
 
 // "Scan": a camera with a barcode in its lens ----------

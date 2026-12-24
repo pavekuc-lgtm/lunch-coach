@@ -5,6 +5,7 @@
 //   - rename a meal, change its course (part of the day) and cuisine: saved right away
 //   - open the full editor for everything else (✏️)
 //   - remove a meal from the menu (🗑), and bring a removed built-in meal back
+//   - jump to the shopping list's items and default amounts (shopping.js)
 //
 // Changes use the same table as family edits (custom_meals). A removed
 // built-in meal is remembered in hidden_meals; an own meal is deleted for good.
@@ -20,6 +21,7 @@ function openAdmin() {
   document.getElementById("admin-body").innerHTML = `
     <div class="admin-head">
       <h3>${ADMIN_ICON} ${t("Správa jídel")}</h3>
+      <button class="ghost" id="admin-shop">${CART_ICON} ${t("Nákupní seznam")}</button>
       <button class="ghost add-own" id="admin-add">＋ ${t("Přidat vlastní jídlo")}</button>
     </div>
     <p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")}</p>
@@ -34,6 +36,8 @@ function openAdmin() {
   document.getElementById("admin-search").addEventListener("input", event => { adminSearch = event.target.value; renderAdminList(); });
   document.getElementById("admin-course").addEventListener("change", event => { adminCourse = event.target.value; renderAdminList(); });
   document.getElementById("admin-cuisine").addEventListener("change", event => { adminCuisine = event.target.value; renderAdminList(); });
+  // The shopping list's items and their default amounts are managed in its own window.
+  document.getElementById("admin-shop").addEventListener("click", () => { adminDialog.close(); openShop("edit"); });
   document.getElementById("admin-add").addEventListener("click", addMeal);   // the editor opens over this window
   renderAdminList();
   adminDialog.showModal();

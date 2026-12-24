@@ -286,3 +286,40 @@ async function unhideMeal(name) {
   if (error) toast(t("Chyba při ukládání jídla") + ": " + error.message, true);
   return !error;
 }
+
+// ---------- Shopping list (shared by the family) ----------
+
+// The whole list in its order. Returns null when it can't be loaded
+// (no internet in the shop, or supabase/shopping.sql wasn't run yet): the caller says why.
+async function loadShoppingItems() {
+  if (!db) return { rows: null, error: { message: "no database" } };
+  const { data, error } = await db.from("shopping_items")
+    .select("id, name, category, default_qty, qty, to_buy, bought, sort")
+    .order("sort", { ascending: true }).order("name", { ascending: true });
+  return { rows: error ? null : data, error };
+}
+
+// Change one item (a tick, the amount, the name…). No message here:
+// a change that didn't get through waits and is sent again (shopping.js).
+async function updateShoppingItem(id, changes) {
+  try {
+    const { error } = await db.from("shopping_items")
+      .update({ ...changes, updated_at: new Date().toISOString() }).eq("id", id);
+    return !error;
+  } catch (error) {
+    return false;   // no connection
+  }
+}
+
+async function addShoppingItem(item) {
+  const { data, error } = await db.from("shopping_items").insert(item)
+    .select("id, name, category, default_qty, qty, to_buy, bought, sort").single();
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
+  return error ? null : data;
+}
+
+async function removeShoppingItem(id) {
+  const { error } = await db.from("shopping_items").delete().eq("id", id);
+  if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
+  return !error;
+}
