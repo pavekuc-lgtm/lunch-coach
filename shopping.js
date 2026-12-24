@@ -12,8 +12,8 @@
 //     A second tab holds the people the list can be sent to.
 //   "Co chybí? Vyfotit zásoby": a few photos of the fridge and the pantry; the AI finds
 //     which things from the list are at home and ticks the ones that are missing.
-//   "Poslat seznam": a picture of the list as a yellow sticky note together with a link that opens
-//     the list, through the phone's own sharing; or just the link to one of those people.
+//   "Poslat seznam": by e-mail or text message to one of those people. The message carries a link that
+//     opens the list and a link to a picture of the list as a yellow sticky note.
 //
 // Ticks work without a signal too: the list is remembered in the browser and
 // changes that didn't get through are sent again when the connection is back.
@@ -48,7 +48,7 @@ let shopRareOpen = false; // is "Málo časté" unfolded in "Příprava"?
 let shopPhotos = [];    // photos of the fridge and the pantry (files)
 let shopReview = [];    // what the AI found: [{ item, seen, sure, buy }]
 let shopRun = 0;        // goes up with every question to the AI, so a late answer is ignored
-let shopNote = null;    // the sticky-note picture (a file), made when "Poslat seznam" opens
+let shopNoteUrl = "";   // where the sticky-note picture of the list can be seen (it is uploaded when "Poslat seznam" opens)
 // Opened from a link in a sent list (…/?nakup): go straight to the list once we know who is signed in.
 let shopFromLink = new URLSearchParams(location.search).has("nakup");
 
@@ -501,31 +501,28 @@ function shopLeft() {
   return shopGroups(shopItems.filter(item => item.to_buy && !item.bought)).flatMap(group => group[3]);
 }
 
-// The words that go with the link. The list itself travels as the sticky-note picture.
+// What goes into the message: a link that opens the list, and a link to the sticky-note picture.
+// (A web page can't put a picture into somebody's e-mail or text message as an attachment.
+// From its link, Messages on an iPhone shows the picture itself.)
 function shopMessage() {
-  return t("Nákupní seznam ({n} položek)", { n: shopLeft().length }) + ": " + shopLink();
+  return t("Nákupní seznam ({n} položek)", { n: shopLeft().length }) + "\n" +
+    t("Odškrtávat můžeš tady") + ": " + shopLink() +
+    (shopNoteUrl ? "\n" + t("Lísteček") + ": " + shopNoteUrl : "");
 }
 
 function shopSendHtml() {
   if (shopLeft().length === 0) return `<p class="shop-empty">${t("Není co poslat: nic není zaškrtnuté.")}</p>`;
-  const text = encodeURIComponent(shopMessage());
-  return `<p class="recipe-note">${t("Pošli lísteček (obrázek seznamu) spolu s odkazem, na kterém se dá odškrtávat. Otevře se sdílení telefonu: vyber Zprávy nebo Mail a komu to jde.")}</p>
-    <div class="shop-note" id="shop-note"><span class="recipe-note">${t("Kreslím lísteček…")}</span></div>
-    <div class="fridge-actions">
-      <button class="cta" data-do="share-note" id="shop-note-share" hidden>📤 ${t("Poslat lísteček s odkazem")}</button>
-      <button class="ghost" data-do="save-note" id="shop-note-save" hidden>⬇️ ${t("Stáhnout")}</button>
-    </div>
-    <h4 class="shop-cat">🔗 ${t("Jen odkaz")}</h4>
-    <p class="recipe-note">${t("Zpráva s odkazem se otevře připravená pro vybraného člověka. Obrázek k ní takhle přiložit nejde.")}</p>
+  return `<p class="recipe-note">${t("Vyber, komu a jak seznam poslat. Zpráva se otevře připravená ve tvé poště nebo ve Zprávách: je v ní odkaz, na kterém se dá odškrtávat, a obrázek lístečku.")}</p>
     ${shopPeople.map(person => `<div class="shop-send-row">
       <strong>${escapeHtml(person.name)}</strong>
-      ${person.email ? `<a class="ghost" href="mailto:${encodeURIComponent(person.email)}?subject=${encodeURIComponent(t("Nákupní seznam"))}&body=${text}">✉️ ${t("E-mail")}</a>` : ""}
-      ${person.phone ? `<a class="ghost" href="sms:${encodeURIComponent(person.phone.replace(/[^\d+]/g, ""))}?&body=${text}">💬 SMS</a>` : ""}
+      ${person.email ? `<a class="ghost waiting" data-send="mailto:${encodeURIComponent(person.email)}?subject=${encodeURIComponent(t("Nákupní seznam"))}&body=">✉️ ${t("E-mail")}</a>` : ""}
+      ${person.phone ? `<a class="ghost waiting" data-send="sms:${encodeURIComponent(person.phone.replace(/[^\d+]/g, ""))}?&body=">💬 SMS</a>` : ""}
     </div>`).join("") || `<p class="recipe-note">${t("Zatím tu není žádný příjemce.")}</p>`}
     <div class="fridge-actions">
       <button class="ghost" data-view="people">👥 ${t("Upravit příjemce")}</button>
-      <button class="ghost" data-do="copy-link">📋 ${t("Zkopírovat odkaz")}</button>
-    </div>`;
+    </div>
+    <div class="shop-note" id="shop-note"><span class="recipe-note">${t("Kreslím lísteček…")}</span></div>
+    <p class="recipe-note" id="shop-note-state">${t("Připravuji lísteček k odeslání…")}</p>`;
 }
 
 // The handwriting font for the note is loaded only when someone wants the note.
@@ -550,7 +547,7 @@ async function drawShopNote() {
   const box = document.getElementById("shop-note");
   if (!box) return;
   const run = ++shopRun;
-  shopNote = null;
+  shopNoteUrl = "";
   await loadShopFont();
   const items = shopLeft();
   const WIDTH = 1080, LINE = 66, TOP = 230, SIDE = 70, GAP = 40;
@@ -609,24 +606,28 @@ async function drawShopNote() {
   });
 
   const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-  if (run !== shopRun || shopView !== "send" || !blob || !box.isConnected) return;
-  shopNote = new File([blob], "nakupni-seznam.png", { type: "image/png" });
+  const current = () => run === shopRun && shopView === "send" && box.isConnected;
+  if (!current() || !blob) return;
   const img = document.createElement("img");
   img.alt = t("Nákupní seznam");
   img.src = URL.createObjectURL(blob);
   box.replaceChildren(img);
-  document.getElementById("shop-note-save").hidden = false;
-  // Without the phone's sharing (a computer) the picture can still be downloaded.
-  document.getElementById("shop-note-share").hidden = !(navigator.canShare && navigator.canShare({ files: [shopNote] }));
-}
 
-// The phone's own sharing sheet. Closing it without sending is not an error.
-async function shareShop(data) {
-  try {
-    await navigator.share(data);
-  } catch (error) {
-    if (error.name !== "AbortError") toast(t("Sdílení se nepovedlo."), true);
-  }
+  // The picture has to sit somewhere a link can show it. The same list on the same day is uploaded only once.
+  const signature = new Date().toDateString() + "|" + items.map(item => item.name + "×" + (item.qty || "")).join("|");
+  const kept = readStored("shopping-note", {});
+  const url = kept.signature === signature ? kept.url : await uploadShoppingNote(blob) || "";
+  if (url) localStorage.setItem("shopping-note", JSON.stringify({ signature, url }));
+  if (!current()) return;
+  shopNoteUrl = url;
+  // Now the buttons can open the message: it is complete.
+  const text = encodeURIComponent(shopMessage());
+  shopDialog.querySelectorAll("[data-send]").forEach(link => {
+    link.href = link.dataset.send + text;
+    link.classList.remove("waiting");
+  });
+  document.getElementById("shop-note-state").textContent = shopNoteUrl ? ""
+    : t("Lísteček se nepodařilo nahrát (jsi připojený k internetu?). Zpráva půjde jen s odkazem.");
 }
 
 // ---------- "Co chybí? Vyfotit zásoby": photos → what is at home → tick the rest ----------
@@ -813,21 +814,6 @@ shopDialog.addEventListener("click", async event => {
     if (!await removeShoppingRecipient(person.id)) return;
     shopPeople = shopPeople.filter(candidate => candidate !== person);
     drawShopList();
-  } else if (action === "copy-link") {
-    try {
-      await navigator.clipboard.writeText(shopLink());
-      toast("📋 " + t("Zkopírováno"));
-    } catch (error) {
-      toast(t("Zkopírovat se nepovedlo."), true);
-    }
-  } else if (action === "share-note" && shopNote) {
-    shareShop({ files: [shopNote], text: shopMessage() });
-  } else if (action === "save-note" && shopNote) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(shopNote);
-    link.download = shopNote.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 });
 

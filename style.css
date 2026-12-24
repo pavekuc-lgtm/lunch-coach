@@ -719,6 +719,7 @@ dialog.shop select, .shop-edit-row input, .shop-person input {
 .shop-send-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 10px 12px; border-radius: 14px; background: var(--panel-light); }
 .shop-send-row strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .shop-send-row a.ghost { color: var(--text); border-color: var(--accent); text-decoration: none; white-space: nowrap; padding: 10px 14px; }
+.shop-send-row a.waiting { opacity: 0.4; pointer-events: none; }
 .shop-foot #shop-send:disabled { opacity: 0.45; cursor: default; }
 .shop-note { display: grid; place-items: center; min-height: 120px; }
 .shop-note img { width: min(100%, 420px); border-radius: 4px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); transform: rotate(-1deg); margin: 8px 0 4px; }

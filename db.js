@@ -346,3 +346,16 @@ async function removeShoppingRecipient(id) {
   if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
   return !error;
 }
+
+// Put the sticky-note picture of the shopping list where a link can show it
+// (the same public storage as the meal photos). Returns its address, or null.
+async function uploadShoppingNote(blob) {
+  const path = `shopping-notes/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.png`;
+  try {
+    const { error } = await db.storage.from("meal-photos").upload(path, blob, { contentType: "image/png" });
+    if (error) return null;
+    return db.storage.from("meal-photos").getPublicUrl(path).data.publicUrl;
+  } catch (error) {
+    return null;   // no connection
+  }
+}

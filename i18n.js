@@ -268,8 +268,7 @@ const EN = {
   "Není co poslat: nic není zaškrtnuté.": "Nothing to send: nothing is ticked.",
   "Zatím tu není žádný příjemce.": "No recipients yet.", "Upravit příjemce": "Edit recipients",
   
-  "Kreslím lísteček…": "Drawing the note…", "Stáhnout": "Download",
-  "Sdílení se nepovedlo.": "Sharing didn't work.", "Zkopírováno": "Copied", "Zkopírovat se nepovedlo.": "Copying didn't work.",
+  
   "Vyplň jméno a e-mail nebo telefon.": "Fill in a name and an e-mail or a phone number.",
   "Opravdu smazat příjemce „{name}“?": "Really delete the recipient “{name}”?",
   "Částí obchodu, ze kterých na fotkách nic není (třeba drogerie), se výběr nedotkne. Málo časté položky se samy nezaškrtnou.":
@@ -277,13 +276,14 @@ const EN = {
   "Nákup": "Shopping", "Nákupní seznam ({n} položek)": "Shopping list ({n} items)",
   "Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.":
     "The mark on the left: ⭐ favourite (at the top of “At home” and always ticked in advance), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
-  "Pošli lísteček (obrázek seznamu) spolu s odkazem, na kterém se dá odškrtávat. Otevře se sdílení telefonu: vyber Zprávy nebo Mail a komu to jde.":
-    "Send the note (a picture of the list) together with a link where things can be ticked off. The phone's sharing opens: pick Messages or Mail and who it goes to.",
-  "Poslat lísteček s odkazem": "Send the note with the link", "Jen odkaz": "Just the link", "Zkopírovat odkaz": "Copy the link",
-  "Zpráva s odkazem se otevře připravená pro vybraného člověka. Obrázek k ní takhle přiložit nejde.":
-    "A message with the link opens ready for the chosen person. A picture can't be attached this way.",
   "Opravdu zrušit celý výběr? Zaškrtnuté zůstanou jen oblíbené.": "Really clear all ticks? Only the favourites stay ticked.",
   "Nákup dokončen. Oblíbené jsou zaškrtnuté na příště.": "Shopping finished. The favourites are ticked for next time.",
+  "Kreslím lísteček…": "Drawing the note…", "Odškrtávat můžeš tady": "Tick things off here", "Lísteček": "The note",
+  "Vyber, komu a jak seznam poslat. Zpráva se otevře připravená ve tvé poště nebo ve Zprávách: je v ní odkaz, na kterém se dá odškrtávat, a obrázek lístečku.":
+    "Pick who to send the list to, and how. The message opens ready in your mail or Messages: it holds a link where things can be ticked off, and the picture of the note.",
+  "Připravuji lísteček k odeslání…": "Getting the note ready to send…",
+  "Lísteček se nepodařilo nahrát (jsi připojený k internetu?). Zpráva půjde jen s odkazem.":
+    "The note could not be uploaded (are you connected to the internet?). The message will go with the link only.",
   "Pečivo": "Bakery", "Mléčné a vejce": "Dairy and eggs", "Maso, uzeniny a ryby": "Meat, cold cuts and fish",
   "Zelenina": "Vegetables", "Ovoce": "Fruit", "Trvanlivé": "Pantry", "Nápoje": "Drinks", "Sladké a slané": "Sweets and snacks",
   "Drogerie a domácnost": "Household", "Ostatní": "Other",
