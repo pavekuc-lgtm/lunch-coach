@@ -247,10 +247,9 @@ const EN = {
     "Green items get ticked to buy. Tap any of them to change that. A question mark means it is only a guess.",
   "Na fotkách není": "Not in the photos", "Nic nechybí.": "Nothing is missing.", "Je doma": "At home",
   "Použít": "Use", "{n} ke koupi": "{n} to buy", "Výběr je upravený podle fotek": "Ticks updated from the photos",
-  "Opravdu zrušit celý výběr?": "Really clear all ticks?",
   "Dokončit nákup? Co je v košíku, ze seznamu zmizí. Zbylé položky ({n}) zůstanou zaškrtnuté na příště.":
     "Finish shopping? What is in the trolley leaves the list. The remaining items ({n}) stay ticked for next time.",
-  "Nákup dokončen": "Shopping finished", "Opravdu smazat „{name}“ ze seznamu?": "Really delete “{name}” from the list?",
+"Opravdu smazat „{name}“ ze seznamu?": "Really delete “{name}” from the list?",
   "Nákupní seznam ještě není v databázi připravený (v Supabase je potřeba spustit supabase/shopping.sql).":
     "The shopping list is not set up in the database yet (supabase/shopping.sql has to be run in Supabase).",
   "Seznam se nepodařilo načíst. Jsi připojený k internetu?": "The list could not be loaded. Are you connected to the internet?",
@@ -258,8 +257,6 @@ const EN = {
   "Položky": "Items", "Příjemci": "Recipients", "Hotovo": "Done", "Poslat seznam": "Send the list",
   "Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).":
     "The number is the usual amount; an empty box means no amount (how much to buy is left to the shopper).",
-  "Značka vlevo: ⭐ oblíbené (v Přípravě nahoře), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.":
-    "The mark on the left: ⭐ favourite (at the top of “At home”), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
   "Typické množství": "Usual amount", "Další nastavení": "More settings", "Jak často": "How often",
   "Když ji zaškrtnu, zaškrtnout i": "When I tick it, also tick", "nic": "nothing", "Vybrat": "Choose",
   "Když zaškrtneš „{name}“, zaškrtnou se v Přípravě i vybrané položky. Třeba k haluškám brynza a slanina.":
@@ -267,19 +264,26 @@ const EN = {
   "Komu se dá seznam poslat. Stačí e-mail nebo telefon; zpráva se otevře ve tvé poště nebo ve zprávách a odešleš ji sám.":
     "Who the list can be sent to. An e-mail or a phone number is enough; the message opens in your mail or messages app and you send it yourself.",
   "Jméno": "Name", "Smazat": "Delete", "E-mail": "E-mail", "Telefon": "Phone", "Nový příjemce": "New recipient",
-  "Odškrtávat můžeš tady": "Tick things off here", "Nákup": "Shopping",
+  
   "Není co poslat: nic není zaškrtnuté.": "Nothing to send: nothing is ticked.",
-  "Zpráva obsahuje seznam ({n} položek) a odkaz, na kterém se dá odškrtávat. Otevře se připravená ve tvé poště nebo ve zprávách.":
-    "The message holds the list ({n} items) and a link where things can be ticked off. It opens ready in your mail or messages app.",
   "Zatím tu není žádný příjemce.": "No recipients yet.", "Upravit příjemce": "Edit recipients",
-  "Sdílet jinak": "Share another way", "Zkopírovat": "Copy", "Jako lísteček": "As a sticky note",
-  "Obrázek seznamu, který pošleš komukoli. Odškrtávat se na něm nedá.": "A picture of the list you can send to anyone. Things can't be ticked off on it.",
-  "Kreslím lísteček…": "Drawing the note…", "Sdílet obrázek": "Share the picture", "Stáhnout": "Download",
+  
+  "Kreslím lísteček…": "Drawing the note…", "Stáhnout": "Download",
   "Sdílení se nepovedlo.": "Sharing didn't work.", "Zkopírováno": "Copied", "Zkopírovat se nepovedlo.": "Copying didn't work.",
   "Vyplň jméno a e-mail nebo telefon.": "Fill in a name and an e-mail or a phone number.",
   "Opravdu smazat příjemce „{name}“?": "Really delete the recipient “{name}”?",
   "Částí obchodu, ze kterých na fotkách nic není (třeba drogerie), se výběr nedotkne. Málo časté položky se samy nezaškrtnou.":
     "Parts of the shop with nothing in the photos (household goods, for example) are left as they are. Rarely bought items are not ticked on their own.",
+  "Nákup": "Shopping", "Nákupní seznam ({n} položek)": "Shopping list ({n} items)",
+  "Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.":
+    "The mark on the left: ⭐ favourite (at the top of “At home” and always ticked in advance), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
+  "Pošli lísteček (obrázek seznamu) spolu s odkazem, na kterém se dá odškrtávat. Otevře se sdílení telefonu: vyber Zprávy nebo Mail a komu to jde.":
+    "Send the note (a picture of the list) together with a link where things can be ticked off. The phone's sharing opens: pick Messages or Mail and who it goes to.",
+  "Poslat lísteček s odkazem": "Send the note with the link", "Jen odkaz": "Just the link", "Zkopírovat odkaz": "Copy the link",
+  "Zpráva s odkazem se otevře připravená pro vybraného člověka. Obrázek k ní takhle přiložit nejde.":
+    "A message with the link opens ready for the chosen person. A picture can't be attached this way.",
+  "Opravdu zrušit celý výběr? Zaškrtnuté zůstanou jen oblíbené.": "Really clear all ticks? Only the favourites stay ticked.",
+  "Nákup dokončen. Oblíbené jsou zaškrtnuté na příště.": "Shopping finished. The favourites are ticked for next time.",
   "Pečivo": "Bakery", "Mléčné a vejce": "Dairy and eggs", "Maso, uzeniny a ryby": "Meat, cold cuts and fish",
   "Zelenina": "Vegetables", "Ovoce": "Fruit", "Trvanlivé": "Pantry", "Nápoje": "Drinks", "Sladké a slané": "Sweets and snacks",
   "Drogerie a domácnost": "Household", "Ostatní": "Other",

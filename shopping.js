@@ -3,7 +3,8 @@
 // One list of everything we buy regularly (supabase/shopping.sql), shared by the family.
 // The window has two main parts:
 //   "Příprava"  (at home):     the whole list. Tick what we need and set how many.
-//                              Favourites come first, things we buy rarely are folded away at the end.
+//                              Favourites come first and are ticked in advance for every shopping trip;
+//                              things we buy rarely are folded away at the end.
 //   "V obchodě" (in the shop): only the ticked things, in big rows. Tap one when it's in the trolley.
 // More screens:
 //   "Upravit seznam": add, rename, move or delete items, set how many we usually buy (or no amount),
@@ -11,16 +12,14 @@
 //     A second tab holds the people the list can be sent to.
 //   "Co chybí? Vyfotit zásoby": a few photos of the fridge and the pantry; the AI finds
 //     which things from the list are at home and ticks the ones that are missing.
-//   "Poslat seznam": by e-mail or text message to one of those people, through the phone's
-//     own sharing, or as a picture of a yellow sticky note.
+//   "Poslat seznam": a picture of the list as a yellow sticky note together with a link that opens
+//     the list, through the phone's own sharing; or just the link to one of those people.
 //
 // Ticks work without a signal too: the list is remembered in the browser and
 // changes that didn't get through are sent again when the connection is back.
 
 const shopDialog = document.getElementById("shop");
 const SHOP_MAX_PHOTOS = 6;
-// A favourite the photos showed at home stays out of the top group for this long.
-const SHOP_HOME_DAYS = 3;
 
 // The parts of the shop, in the order we walk through it: [key, emoji, name].
 const SHOP_CATEGORIES = [
@@ -92,9 +91,13 @@ function shopBundle(item) {
   return (item.with_items || []).map(shopItemById).filter(other => other && other !== item);
 }
 
-// Did photos show it at home in the last few days?
-function shopSeenAtHome(item) {
-  return item.home_seen_at && Date.now() - new Date(item.home_seen_at).getTime() < SHOP_HOME_DAYS * 86400000;
+// What a tick looks like when it is fresh: not in the trolley yet, the usual amount.
+function shopTicked(item) {
+  return { to_buy: true, bought: false, qty: item.default_qty };
+}
+
+function shopUnticked(item) {
+  return { to_buy: false, bought: false, qty: item.default_qty };
 }
 
 // "3×", or nothing when the amount is left to the shopper.
@@ -343,8 +346,7 @@ function shopPickHtml() {
       : `<p class="shop-empty">${t("Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.")}</p>`;
   }
   const ticked = shopToBuy().length;
-  // Favourites sit at the top, unless photos just showed them at home (ticked ones stay in sight).
-  const favourites = shopItems.filter(item => shopFrequency(item) === "fav" && (item.to_buy || !shopSeenAtHome(item)));
+  const favourites = shopItems.filter(item => shopFrequency(item) === "fav");
   const rare = shopItems.filter(item => shopFrequency(item) === "rare");
   const rest = shopItems.filter(item => !favourites.includes(item) && !rare.includes(item));
   const rareTicked = rare.filter(item => item.to_buy).length;
@@ -360,11 +362,25 @@ function shopPickHtml() {
 
 // Tick or untick by hand. Ticking also brings in the item's bundle.
 function tickShopItem(item, on) {
-  changeShopItem(item, { to_buy: on, bought: false, qty: item.default_qty });
+  changeShopItem(item, on ? shopTicked(item) : shopUnticked(item));
   if (!on) return;
   const added = shopBundle(item).filter(other => !other.to_buy);
-  added.forEach(other => changeShopItem(other, { to_buy: true, bought: false, qty: other.default_qty }));
+  added.forEach(other => changeShopItem(other, shopTicked(other)));
   if (added.length) toast("🔗 " + t("Přidáno také") + ": " + added.map(other => other.name).join(", "));
+}
+
+// How often we buy it. A favourite is ticked in advance: right now, and again after every shopping trip.
+// Taking the star away takes the tick away too.
+function setShopFrequency(item, key) {
+  const was = shopFrequency(item);
+  // The tick comes with the star and goes with it (unless the thing is already in the trolley).
+  const tick = key === "fav" && !item.to_buy ? shopTicked(item) : was === "fav" && key !== "fav" && !item.bought ? shopUnticked(item) : {};
+  changeShopItem(item, { frequency: key, ...tick });
+}
+
+// A fresh start: nothing ticked except the favourites.
+function resetShopTicks(items) {
+  items.forEach(item => changeShopItem(item, shopFrequency(item) === "fav" ? shopTicked(item) : shopUnticked(item)));
 }
 
 // ---------- "V obchodě": only what to buy, big rows ----------
@@ -399,7 +415,7 @@ function shopEditHtml() {
   const items = shopItems.filter(item => !words || plainText(item.name).includes(words));
   if (items.length === 0) return `<p class="shop-empty">${t("Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.")}</p>`;
   return `<p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")} ${t("Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).")}
-      ${t("Značka vlevo: ⭐ oblíbené (v Přípravě nahoře), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.")}</p>` +
+      ${t("Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.")}</p>` +
     shopGroups(items).map(([key, emoji, name, group]) => `
       <h4 class="shop-cat">${emoji} ${t(name)} <small>${group.length}</small></h4>
       ${group.map(item => {
@@ -482,46 +498,33 @@ function shopLink() {
 
 // What is still to buy, in the order of the shop.
 function shopLeft() {
-  return shopGroups(shopItems.filter(item => item.to_buy && !item.bought));
+  return shopGroups(shopItems.filter(item => item.to_buy && !item.bought)).flatMap(group => group[3]);
 }
 
-// The list as plain text, by part of the shop: for an e-mail or the phone's sharing.
-function shopListText() {
-  const groups = shopLeft();
-  return t("Nákupní seznam") + " (" + groups.flatMap(group => group[3]).length + ")\n\n" +
-    groups.map(([key, emoji, name, group]) =>
-      t(name).toUpperCase() + "\n" + group.map(item => "• " + item.name + (item.qty > 1 ? " " + item.qty + "×" : "")).join("\n")).join("\n\n") +
-    "\n\n" + t("Odškrtávat můžeš tady") + ": " + shopLink();
-}
-
-// A short one for a text message.
-function shopListSms() {
-  return t("Nákup") + ": " + shopLeft().flatMap(group => group[3])
-    .map(item => (item.qty > 1 ? item.qty + "× " : "") + item.name).join(", ") + "\n" + shopLink();
+// The words that go with the link. The list itself travels as the sticky-note picture.
+function shopMessage() {
+  return t("Nákupní seznam ({n} položek)", { n: shopLeft().length }) + ": " + shopLink();
 }
 
 function shopSendHtml() {
-  const count = shopLeft().flatMap(group => group[3]).length;
-  if (count === 0) return `<p class="shop-empty">${t("Není co poslat: nic není zaškrtnuté.")}</p>`;
-  const mail = "?subject=" + encodeURIComponent(t("Nákupní seznam")) + "&body=" + encodeURIComponent(shopListText());
-  const sms = "?&body=" + encodeURIComponent(shopListSms());   // "?&" works on both iPhone and Android
-  return `<p class="recipe-note">${t("Zpráva obsahuje seznam ({n} položek) a odkaz, na kterém se dá odškrtávat. Otevře se připravená ve tvé poště nebo ve zprávách.", { n: count })}</p>
+  if (shopLeft().length === 0) return `<p class="shop-empty">${t("Není co poslat: nic není zaškrtnuté.")}</p>`;
+  const text = encodeURIComponent(shopMessage());
+  return `<p class="recipe-note">${t("Pošli lísteček (obrázek seznamu) spolu s odkazem, na kterém se dá odškrtávat. Otevře se sdílení telefonu: vyber Zprávy nebo Mail a komu to jde.")}</p>
+    <div class="shop-note" id="shop-note"><span class="recipe-note">${t("Kreslím lísteček…")}</span></div>
+    <div class="fridge-actions">
+      <button class="cta" data-do="share-note" id="shop-note-share" hidden>📤 ${t("Poslat lísteček s odkazem")}</button>
+      <button class="ghost" data-do="save-note" id="shop-note-save" hidden>⬇️ ${t("Stáhnout")}</button>
+    </div>
+    <h4 class="shop-cat">🔗 ${t("Jen odkaz")}</h4>
+    <p class="recipe-note">${t("Zpráva s odkazem se otevře připravená pro vybraného člověka. Obrázek k ní takhle přiložit nejde.")}</p>
     ${shopPeople.map(person => `<div class="shop-send-row">
       <strong>${escapeHtml(person.name)}</strong>
-      ${person.email ? `<a class="ghost" href="mailto:${encodeURIComponent(person.email)}${mail}">✉️ ${t("E-mail")}</a>` : ""}
-      ${person.phone ? `<a class="ghost" href="sms:${encodeURIComponent(person.phone.replace(/[^\d+]/g, ""))}${sms}">💬 SMS</a>` : ""}
+      ${person.email ? `<a class="ghost" href="mailto:${encodeURIComponent(person.email)}?subject=${encodeURIComponent(t("Nákupní seznam"))}&body=${text}">✉️ ${t("E-mail")}</a>` : ""}
+      ${person.phone ? `<a class="ghost" href="sms:${encodeURIComponent(person.phone.replace(/[^\d+]/g, ""))}?&body=${text}">💬 SMS</a>` : ""}
     </div>`).join("") || `<p class="recipe-note">${t("Zatím tu není žádný příjemce.")}</p>`}
     <div class="fridge-actions">
       <button class="ghost" data-view="people">👥 ${t("Upravit příjemce")}</button>
-      ${navigator.share ? `<button class="ghost" data-do="share-text">📤 ${t("Sdílet jinak")}</button>` : ""}
-      <button class="ghost" data-do="copy-text">📋 ${t("Zkopírovat")}</button>
-    </div>
-    <h4 class="shop-cat">📝 ${t("Jako lísteček")}</h4>
-    <p class="recipe-note">${t("Obrázek seznamu, který pošleš komukoli. Odškrtávat se na něm nedá.")}</p>
-    <div class="shop-note" id="shop-note"><span class="recipe-note">${t("Kreslím lísteček…")}</span></div>
-    <div class="fridge-actions">
-      <button class="cta" data-do="share-note" id="shop-note-share" hidden>📤 ${t("Sdílet obrázek")}</button>
-      <button class="ghost" data-do="save-note" id="shop-note-save" hidden>⬇️ ${t("Stáhnout")}</button>
+      <button class="ghost" data-do="copy-link">📋 ${t("Zkopírovat odkaz")}</button>
     </div>`;
 }
 
@@ -549,7 +552,7 @@ async function drawShopNote() {
   const run = ++shopRun;
   shopNote = null;
   await loadShopFont();
-  const items = shopLeft().flatMap(group => group[3]);
+  const items = shopLeft();
   const WIDTH = 1080, LINE = 66, TOP = 230, SIDE = 70, GAP = 40;
   const rows = Math.ceil(items.length / 2);
   const height = Math.max(WIDTH, TOP + rows * LINE + 110);
@@ -613,6 +616,7 @@ async function drawShopNote() {
   img.src = URL.createObjectURL(blob);
   box.replaceChildren(img);
   document.getElementById("shop-note-save").hidden = false;
+  // Without the phone's sharing (a computer) the picture can still be downloaded.
   document.getElementById("shop-note-share").hidden = !(navigator.canShare && navigator.canShare({ files: [shopNote] }));
 }
 
@@ -693,8 +697,9 @@ async function scanShopPhotos() {
   const parts = new Set(asked.filter(item => seen.has(item.id)).map(shopCategory));
   shopReview = asked.filter(item => parts.has(shopCategory(item))).map(item => ({
     item, seen: seen.has(item.id), sure: seen.get(item.id) !== false,
-    // What someone ticked by hand stays ticked. Things we buy rarely are not offered just because they aren't at home.
-    buy: item.to_buy || (!seen.has(item.id) && shopFrequency(item) !== "rare"),
+    // A favourite is ticked unless the photos show it at home. Otherwise: what someone ticked by hand
+    // stays ticked, and things we buy rarely are not offered just because they aren't at home.
+    buy: shopFrequency(item) === "fav" ? !seen.has(item.id) : item.to_buy || (!seen.has(item.id) && shopFrequency(item) !== "rare"),
   }));
   showShopView("review");
 }
@@ -718,13 +723,8 @@ function updateShopApply() {
 }
 
 function applyShopReview() {
-  const now = new Date().toISOString();
-  for (const { item, buy, seen } of shopReview) {
-    if (!shopItems.includes(item)) continue;
-    // Remember what is at home: a favourite that is there doesn't have to sit at the top.
-    const home = seen && !buy ? now : null;
-    if (buy !== item.to_buy) changeShopItem(item, { to_buy: buy, bought: false, qty: item.default_qty, home_seen_at: home });
-    else if (home || item.home_seen_at) changeShopItem(item, { home_seen_at: home });
+  for (const { item, buy } of shopReview) {
+    if (buy !== item.to_buy && shopItems.includes(item)) changeShopItem(item, buy ? shopTicked(item) : shopUnticked(item));
   }
   shopPhotos = [];
   showShopView("pick");
@@ -767,20 +767,21 @@ shopDialog.addEventListener("click", async event => {
     changeShopItem(item, { bought: !item.bought });
     drawShopList();
   } else if (action === "clear") {
-    if (!confirm(t("Opravdu zrušit celý výběr?"))) return;
-    shopToBuy().forEach(ticked => changeShopItem(ticked, { to_buy: false, bought: false, qty: ticked.default_qty }));
+    if (!confirm(t("Opravdu zrušit celý výběr? Zaškrtnuté zůstanou jen oblíbené."))) return;
+    resetShopTicks(shopItems.filter(candidate => candidate.to_buy || shopFrequency(candidate) === "fav"));
     drawShopList();
   } else if (action === "finish") {
     const bought = shopItems.filter(candidate => candidate.to_buy && candidate.bought);
     const left = shopToBuy().length - bought.length;
     if (left && !confirm(t("Dokončit nákup? Co je v košíku, ze seznamu zmizí. Zbylé položky ({n}) zůstanou zaškrtnuté na příště.", { n: left }))) return;
-    bought.forEach(done => changeShopItem(done, { to_buy: false, bought: false, qty: done.default_qty }));
-    toast("✓ " + t("Nákup dokončen"));
+    // What was bought leaves the list, and the favourites are ticked again for next time.
+    resetShopTicks(shopItems.filter(candidate => (candidate.to_buy && candidate.bought) || (shopFrequency(candidate) === "fav" && !candidate.to_buy)));
+    toast("✓ " + t("Nákup dokončen. Oblíbené jsou zaškrtnuté na příště."));
     showShopView(left ? "shop" : "pick");
   } else if (action === "frequency" && item) {
     // The mark goes round: ordinary → favourite → rare → ordinary.
     const next = SHOP_FREQUENCIES[(SHOP_FREQUENCIES.findIndex(([key]) => key === shopFrequency(item)) + 1) % SHOP_FREQUENCIES.length];
-    changeShopItem(item, { frequency: next[0] });
+    setShopFrequency(item, next[0]);
     toast(next[1] + " " + item.name + ": " + t(next[2]));
     drawShopList();
   } else if (action === "unfold" && item) {
@@ -812,17 +813,15 @@ shopDialog.addEventListener("click", async event => {
     if (!await removeShoppingRecipient(person.id)) return;
     shopPeople = shopPeople.filter(candidate => candidate !== person);
     drawShopList();
-  } else if (action === "share-text") {
-    shareShop({ title: t("Nákupní seznam"), text: shopListText() });
-  } else if (action === "copy-text") {
+  } else if (action === "copy-link") {
     try {
-      await navigator.clipboard.writeText(shopListText());
+      await navigator.clipboard.writeText(shopLink());
       toast("📋 " + t("Zkopírováno"));
     } catch (error) {
       toast(t("Zkopírovat se nepovedlo."), true);
     }
   } else if (action === "share-note" && shopNote) {
-    shareShop({ files: [shopNote], title: t("Nákupní seznam") });
+    shareShop({ files: [shopNote], text: shopMessage() });
   } else if (action === "save-note" && shopNote) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(shopNote);
@@ -876,7 +875,7 @@ shopDialog.addEventListener("change", async event => {
     changeShopItem(item, { category: box.value });
     drawShopList();
   } else if (box.matches(".shop-edit-frequency")) {
-    changeShopItem(item, { frequency: box.value });
+    setShopFrequency(item, box.value);
     drawShopList();
   } else if (box.matches(".shop-edit-qty input")) {
     // An empty box = no amount. Otherwise a whole number from 1 to 99.

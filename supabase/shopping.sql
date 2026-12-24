@@ -9,9 +9,8 @@
 --   to_buy      – ticked: we need it this time
 --   bought      – already in the trolley
 --   sort        – the order inside the list
---   frequency   – 'fav' (favourite: shown at the top), 'normal', or 'rare' (folded away at the end)
+--   frequency   – 'fav' (favourite: at the top and ticked in advance), 'normal', or 'rare' (folded away at the end)
 --   with_items  – a bundle: ticking this item also ticks these (their ids), e.g. Halušky → Bryndza, Slanina
---   home_seen_at – when photos of the supplies last showed it at home
 -- The whole family shares one list.
 --
 -- shopping_recipients: people the list can be sent to (name, e-mail, phone).
@@ -32,7 +31,7 @@ create table if not exists shopping_items (
 -- Added later: for a table made by the first version of this file.
 alter table shopping_items add column if not exists frequency text not null default 'normal';
 alter table shopping_items add column if not exists with_items uuid[] not null default '{}';
-alter table shopping_items add column if not exists home_seen_at timestamptz;
+alter table shopping_items drop column if exists home_seen_at;   -- an idea that was dropped again
 alter table shopping_items alter column default_qty drop not null;
 alter table shopping_items alter column qty drop not null;
 
