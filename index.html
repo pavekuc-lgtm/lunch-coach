@@ -135,6 +135,7 @@
         <button class="ghost" id="open-stats"><span data-icon="chart"></span> <span data-t>Graf</span></button>
         <!-- Only the administrator sees this one. -->
         <button class="ghost wide admin-only" id="open-admin" hidden><span data-icon="admin"></span> <span data-t>Správa jídel</span></button>
+        <button class="ghost wide admin-only" id="open-family" hidden>👪 <span data-t>Rodina a přístup</span></button>
       </div>
       <p class="credits"><span data-t>Fotky</span>: <a href="https://unsplash.com/?utm_source=lunch_coach&amp;utm_medium=referral" target="_blank">Unsplash</a>
         <span data-t>a</span> <a href="https://www.wikipedia.org" target="_blank" data-t>Wikipedie</a></p>
@@ -223,6 +224,16 @@
       <button type="button" class="cta" id="profile-save" data-t>Uložit</button>
     </div>
   </dialog>
+
+  <!-- Administrator: who is allowed in, and their personal sign-in links. family.js fills it in. -->
+  <dialog id="family" class="recipe admin">
+    <div id="family-body"></div>
+    <div class="login-buttons">
+      <button type="button" class="cta" id="family-close" data-t>Zavřít</button>
+    </div>
+  </dialog>
+  <!-- "defer": this one runs after all the scripts at the end of the page. -->
+  <script src="family.js?v=20261225f" defer></script>
 
   <!-- What I ate today. -->
   <dialog id="today">

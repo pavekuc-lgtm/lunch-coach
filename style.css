@@ -548,6 +548,20 @@ dialog.recipe h3.fridge-section { font-size: 0.9rem; font-weight: 400; color: va
   .side-card .side-kcal { font-size: 0.68rem; }
 }
 
+/* ---------- Administrator: the family list and personal links ---------- */
+.admin-row.family-row { display: flex; flex-wrap: wrap; }
+.family-row .family-name { flex: 0 1 150px; }
+.family-email { flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 0.9rem; }
+.family-row .ghost { padding: 6px 12px; font-size: 0.85rem; white-space: nowrap; }
+.family-row [data-do] { grid-area: auto; }
+.family-add { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
+.family-add .cta { padding: 8px 18px; font-size: 0.9rem; }
+.family-site { display: grid; gap: 6px; margin-top: 22px; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 800px) {
+  .family-row .family-name, .family-email { flex: 1 0 100%; }
+  .family-add { grid-template-columns: 1fr; }
+}
+
 /* ---------- Administrator: the whole list of meals ---------- */
 .admin-only[hidden] { display: none; }
 dialog.admin { width: min(860px, 96vw); }

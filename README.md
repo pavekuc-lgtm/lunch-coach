@@ -18,6 +18,9 @@ Live at https://lunch-coach.netlify.app
 - `vendor/`: other people's free code we use: `html5-qrcode` (reads barcodes, Apache-2.0) and the Twemoji flag font (so flags show on Windows)
 - `fridge.js`: photograph the fridge, check the ingredients the AI found, and see what to cook from them
 - `db.js`: talks to the Supabase database (sign-in and favourites)
+- `family.js`: who is allowed in (administrator's window) and signing in with a personal link
+- `supabase/family.sql`: the family list and the rule that only people on it see or save anything
+- `supabase/functions/invite-login`: checks a personal link on the server and signs the person in
 - `supabase/schema.sql`: the favourites table and its security rules
 - `supabase/photos.sql`: storage and table for your own meal photos
 - `supabase/goals.sql`: profiles (daily goal) and the log of eaten meals
