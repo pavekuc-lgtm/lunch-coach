@@ -273,6 +273,8 @@ const EN = {
   "Nákup": "Shopping",
   "z": "of",
   // Home and the areas
+  "Seznam a co koupit": "The list and what to buy", "Co dnes uvařit": "What to cook today",
+  "Kód, jídlo, lednice": "Barcode, meal, fridge", "Nastavení a správa": "Settings",
   "Nákupy": "Shopping", "Vaření": "Cooking", "Skenování": "Scanning", "Administrace": "Settings",
   "Naskenovat čárový kód": "Scan a barcode", "Potravina z obchodu se započítá do dneška": "A product from the shop is counted into today",
   "Vyfotit jídlo": "Take a photo of a meal", "Spoonora ho rozpozná a odhadne hodnoty": "Spoonora recognises it and estimates its values",
@@ -430,7 +432,13 @@ const SCAN_ICON = `<svg class="icon" viewBox="0 0 32 26" aria-hidden="true">
   <path fill="currentColor" d="M12.6 11.5h1.3v7h-1.3z M14.9 10h2v10h-2z M17.8 10h.9v10h-.9z M19.6 10h2v10h-2z M22.6 11.5h1.3v7h-1.3z"/>
 </svg>`;
 
+// Cooking: a pot with a lid and steam above it.
+const COOK_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20"/><path d="M4.500 14H2.800M19.500 14h1.700"/>
+  <path d="M9 7.500c-.800-.900.800-1.600 0-2.500M12 7.500c-.800-.900.800-1.600 0-2.500M15 7.500c-.800-.900.800-1.600 0-2.500"/>
+</svg>`;
+
 // Put an icon into every element that asks for one: <span data-icon="plan"></span>
 document.querySelectorAll("[data-icon]").forEach(el => {
-  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON, cart: CART_ICON, scan: SCAN_ICON, photo: PHOTO_AI_ICON }[el.dataset.icon] || "";
+  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON, cart: CART_ICON, scan: SCAN_ICON, photo: PHOTO_AI_ICON, cook: COOK_ICON }[el.dataset.icon] || "";
 });
