@@ -279,9 +279,7 @@ const EN = {
   "Kreslím lísteček…": "Drawing the note…", "Pečivo": "Bakery", "Mléčné a vejce": "Dairy and eggs",
   "Maso, uzeniny a ryby": "Meat, cold cuts and fish", "Zelenina": "Vegetables", "Ovoce": "Fruit", "Trvanlivé": "Pantry",
   "Nápoje": "Drinks", "Sladké a slané": "Sweets and snacks", "Drogerie a domácnost": "Household", "Ostatní": "Other",
-  "Seznam jako obrázek lístečku. Pošli ho komukoli ze svého telefonu, nebo si ho stáhni. Odškrtávat se na něm nedá.":
-    "The list as a picture of a sticky note. Send it to anyone from your phone, or download it. Things can't be ticked off on it.",
-  "Poslat obrázek": "Send the picture", "Stáhnout": "Download", "Sdílení se nepovedlo.": "Sharing didn't work.",
+  "Poslat jako obrázek": "Send as a picture", "Sdílení se nepovedlo.": "Sharing didn't work.",
 
   // Database errors
   "Chyba při načítání oblíbených": "Error loading favourites", "Chyba při ukládání": "Error saving",

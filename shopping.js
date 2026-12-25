@@ -11,7 +11,7 @@
 //     mark favourites and rarely bought things, and tie items into bundles (Halušky → Bryndza, Slanina).
 //   "Co chybí? Vyfotit zásoby": a few photos of the fridge and the pantry; the AI finds
 //     which things from the list are at home and ticks the ones that are missing.
-//   "Poslat seznam": a picture of the list as a yellow sticky note, to share from the phone or download.
+//   "Poslat seznam": a picture of the list as a yellow sticky note, with one button to send it from the phone.
 //
 // Ticks work without a signal too: the list is remembered in the browser and
 // changes that didn't get through are sent again when the connection is back.
@@ -462,11 +462,9 @@ function shopLeft() {
 
 function shopSendHtml() {
   if (shopLeft().length === 0) return `<p class="shop-empty">${t("Není co poslat: nic není zaškrtnuté.")}</p>`;
-  return `<p class="recipe-note">${t("Seznam jako obrázek lístečku. Pošli ho komukoli ze svého telefonu, nebo si ho stáhni. Odškrtávat se na něm nedá.")}</p>
-    <div class="shop-note" id="shop-note"><span class="recipe-note">${t("Kreslím lísteček…")}</span></div>
-    <div class="fridge-actions">
-      <button class="cta" data-do="share-note" id="shop-note-share" hidden>📤 ${t("Poslat obrázek")}</button>
-      <button class="ghost" data-do="save-note" id="shop-note-save" hidden>⬇️ ${t("Stáhnout")}</button>
+  return `<div class="shop-note" id="shop-note"><span class="recipe-note">${t("Kreslím lísteček…")}</span></div>
+    <div class="fridge-actions shop-note-actions">
+      <button class="cta" data-do="share-note" id="shop-note-share" hidden>📤 ${t("Poslat jako obrázek")}</button>
     </div>`;
 }
 
@@ -557,9 +555,7 @@ async function drawShopNote() {
   img.alt = t("Nákupní seznam");
   img.src = URL.createObjectURL(blob);
   box.replaceChildren(img);
-  document.getElementById("shop-note-save").hidden = false;
-  // Without the phone's sharing (a computer) the picture can still be downloaded.
-  document.getElementById("shop-note-share").hidden = !(navigator.canShare && navigator.canShare({ files: [shopNote] }));
+  document.getElementById("shop-note-share").hidden = false;
 }
 
 // ---------- "Co chybí? Vyfotit zásoby": photos → what is at home → tick the rest ----------
@@ -732,17 +728,20 @@ shopDialog.addEventListener("click", async event => {
     storeShop();
     drawShopList();
   } else if (action === "share-note" && shopNote) {
-    try {
-      await navigator.share({ files: [shopNote] });   // the phone's own sharing sheet
-    } catch (error) {
-      if (error.name !== "AbortError") toast(t("Sdílení se nepovedlo."), true);   // closing the sheet is not an error
+    if (navigator.canShare && navigator.canShare({ files: [shopNote] })) {
+      try {
+        await navigator.share({ files: [shopNote] });   // the phone's own sharing sheet
+      } catch (error) {
+        if (error.name !== "AbortError") toast(t("Sdílení se nepovedlo."), true);   // closing the sheet is not an error
+      }
+    } else {
+      // No sharing here (a computer): the picture is downloaded instead.
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(shopNote);
+      link.download = shopNote.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     }
-  } else if (action === "save-note" && shopNote) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(shopNote);
-    link.download = shopNote.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 });
 

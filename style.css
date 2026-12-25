@@ -706,6 +706,8 @@ dialog.shop select, .shop-edit-row input {
 
 /* Sending the list. */
 .shop-foot #shop-send:disabled { opacity: 0.45; cursor: default; }
+.shop-note-actions { justify-content: center; }
+.shop-note-actions .cta { padding: 14px 28px; font-size: 1rem; }
 .shop-note { display: grid; place-items: center; min-height: 120px; }
 .shop-note img { width: min(100%, 420px); border-radius: 4px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); transform: rotate(-1deg); margin: 8px 0 4px; }
 dialog.shop .chips-row { margin: 8px 0 4px; }
