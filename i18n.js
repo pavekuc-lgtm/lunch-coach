@@ -10,9 +10,10 @@
 //  - The meals have their English names and recipes in meals-en.js.
 
 // The language: "cs" (Czech) or "en" (English).
-// First visit: Czech for Czech and Slovak browsers, English for everyone else.
-const LANG = localStorage.getItem("lang") ||
-  (/^(cs|sk)/i.test(navigator.language || "") ? "cs" : "en");
+// For now the app is in Czech only and the switch is hidden (index.html). To bring English back:
+// show the switch again and use the line below instead of the fixed "cs".
+//   const LANG = localStorage.getItem("lang") || (/^(cs|sk)/i.test(navigator.language || "") ? "cs" : "en");
+const LANG = "cs";
 
 const EN = {
   // Parts of the day and kinds of meals
@@ -271,6 +272,16 @@ const EN = {
     "Parts of the shop with nothing in the photos (household goods, for example) are left as they are. Rarely bought items are not ticked on their own.",
   "Nákup": "Shopping",
   "z": "of",
+  // Home and the areas
+  "Nákupy": "Shopping", "Vaření": "Cooking", "Skenování": "Scanning", "Administrace": "Settings",
+  "Naskenovat čárový kód": "Scan a barcode", "Potravina z obchodu se započítá do dneška": "A product from the shop is counted into today",
+  "Vyfotit jídlo": "Take a photo of a meal", "Spoonora ho rozpozná a odhadne hodnoty": "Spoonora recognises it and estimates its values",
+  "Vyfotit lednici": "Take a photo of the fridge", "Co se dá uvařit z toho, co je doma": "What can be cooked from what is at home",
+  "Vyfotit zásoby": "Take photos of the pantry", "Co ze seznamu chybí a je potřeba koupit": "What is missing from the list and needs buying",
+  "Položky, pořadí, množství, oblíbené a balíčky": "Items, order, amounts, favourites and bundles",
+  "Příjemci SMS": "Text message recipients", "Komu dát vědět, že se jede na nákup": "Who to tell that we are going shopping",
+  "Moje údaje, cíl a heslo": "My details, goal and password",
+  "Celá nabídka jídel a receptů": "All the meals and recipes", "Kdo smí dovnitř a osobní odkazy": "Who is allowed in, and personal links",
   "Dát vědět, že se jede": "Tell them we're going",
   "Další položky": "Other items",
   "Přidat vlastní položku": "Add your own item",
@@ -412,14 +423,14 @@ const FRIDGE_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><p
 // The shopping list: a trolley.
 const CART_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.5 3h2.700a1 1 0 0 1 .970.760L5.750 6H21a1 1 0 0 1 .970 1.240l-1.750 7a1 1 0 0 1-.970.760H8.250l.300 1.200H19.500v2H7.770a1 1 0 0 1-.970-.760L3.420 5H1.500zM6.250 8l1.500 5h10.720l1.250-5zM9 19.500a1.750 1.750 0 1 0 0 3.500a1.750 1.750 0 0 0 0-3.500zM17.500 19.500a1.750 1.750 0 1 0 0 3.500a1.750 1.750 0 0 0 0-3.500z"/></svg>`;
 
-// Put an icon into every element that asks for one: <span data-icon="plan"></span>
-document.querySelectorAll("[data-icon]").forEach(el => {
-  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON, cart: CART_ICON }[el.dataset.icon] || "";
-});
-
 // "Scan": a camera with a barcode in its lens ----------
 const SCAN_ICON = `<svg class="icon" viewBox="0 0 32 26" aria-hidden="true">
   <path fill="currentColor" fill-rule="evenodd" d="M4 5h4.5l2-3h9l2 3H28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z
     M18.5 6.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z M6.5 8a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z"/>
   <path fill="currentColor" d="M12.6 11.5h1.3v7h-1.3z M14.9 10h2v10h-2z M17.8 10h.9v10h-.9z M19.6 10h2v10h-2z M22.6 11.5h1.3v7h-1.3z"/>
 </svg>`;
+
+// Put an icon into every element that asks for one: <span data-icon="plan"></span>
+document.querySelectorAll("[data-icon]").forEach(el => {
+  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON, cart: CART_ICON, scan: SCAN_ICON, photo: PHOTO_AI_ICON }[el.dataset.icon] || "";
+});

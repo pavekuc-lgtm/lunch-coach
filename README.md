@@ -17,6 +17,7 @@ Live at https://lunch-coach.netlify.app
 - `scan.js`: scan a product's barcode and count it into today (data from Open Food Facts)
 - `vendor/`: other people's free code we use: `html5-qrcode` (reads barcodes, Apache-2.0) and the Twemoji flag font (so flags show on Windows)
 - `fridge.js`: photograph the fridge, check the ingredients the AI found, and see what to cook from them
+- `home.js`: the screens of the app: home with four areas (Nákupy, Vaření, Skenování, Administrace) and the bar at the bottom that leads between them
 - `shopping.js`: the family's shopping list: tick what to buy, tap it off in the shop, let photos of the fridge and pantry find what is missing, send the list as a sticky-note picture, and tell the family by text message when the trip is
 - `db.js`: talks to the Supabase database (sign-in and favourites)
 - `family.js`: who is allowed in (administrator's window) and signing in with a personal link

@@ -21,7 +21,6 @@ function openAdmin() {
   document.getElementById("admin-body").innerHTML = `
     <div class="admin-head">
       <h3>${ADMIN_ICON} ${t("Správa jídel")}</h3>
-      <button class="ghost" id="admin-shop">${CART_ICON} ${t("Nákupní seznam")}</button>
       <button class="ghost add-own" id="admin-add">＋ ${t("Přidat vlastní jídlo")}</button>
     </div>
     <p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")}</p>
@@ -36,8 +35,6 @@ function openAdmin() {
   document.getElementById("admin-search").addEventListener("input", event => { adminSearch = event.target.value; renderAdminList(); });
   document.getElementById("admin-course").addEventListener("change", event => { adminCourse = event.target.value; renderAdminList(); });
   document.getElementById("admin-cuisine").addEventListener("change", event => { adminCuisine = event.target.value; renderAdminList(); });
-  // The shopping list's items and their default amounts are managed in its own window.
-  document.getElementById("admin-shop").addEventListener("click", () => { adminDialog.close(); openShop("edit"); });
   document.getElementById("admin-add").addEventListener("click", addMeal);   // the editor opens over this window
   renderAdminList();
   adminDialog.showModal();

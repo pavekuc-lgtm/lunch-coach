@@ -208,10 +208,11 @@ function openShop(view) {
     document.getElementById("login").showModal();
     return;
   }
-  shopView = view || (localStorage.getItem("shopping-view") === "shop" && shopToBuy().length ? "shop" : "pick");
+  shopView = localStorage.getItem("shopping-view") === "shop" && shopToBuy().length && !view ? "shop" : "pick";
   shopSearch = shopEditSearch = shopOpenId = "";
-  drawShop();
   if (!shopDialog.open) shopDialog.showModal();
+  if (view && view !== shopView) showShopView(view);   // straight to one of the other screens
+  else drawShop();
   refreshShopping();
 }
 
@@ -1110,4 +1111,3 @@ shopDialog.addEventListener("keydown", event => {
 
 // Closing the window drops an answer from the AI that is still on its way, and sends what waits.
 shopDialog.addEventListener("close", () => { shopRun++; if (shopDrag) endShopDrag(false); sendShopChanges(); });
-document.querySelectorAll(".open-shop").forEach(button => button.addEventListener("click", () => openShop()));
