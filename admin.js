@@ -5,6 +5,7 @@
 //   - rename a meal, change its course (part of the day) and cuisine: saved right away
 //   - open the full editor for everything else (✏️)
 //   - remove a meal from the menu (🗑), and bring a removed built-in meal back
+//   - jump to the shopping list's items and default amounts (shopping.js)
 //
 // Changes use the same table as family edits (custom_meals). A removed
 // built-in meal is remembered in hidden_meals; an own meal is deleted for good.

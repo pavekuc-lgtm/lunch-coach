@@ -287,3 +287,61 @@ async function unhideMeal(name) {
   if (error) toast(t("Chyba při ukládání jídla") + ": " + error.message, true);
   return !error;
 }
+
+// ---------- Shopping list (shared by the family) ----------
+
+// The whole list in its order. Returns null when it can't be loaded
+// (no internet in the shop, or supabase/shopping.sql wasn't run yet): the caller says why.
+async function loadShoppingItems() {
+  if (!db) return { rows: null, error: { message: "no database" } };
+  const { data, error } = await db.from("shopping_items").select("*")
+    .order("sort", { ascending: true }).order("name", { ascending: true });
+  return { rows: error ? null : data, error };
+}
+
+// Change one item (a tick, the amount, the name…). No message here:
+// a change that didn't get through waits and is sent again (shopping.js).
+async function updateShoppingItem(id, changes) {
+  try {
+    const { error } = await db.from("shopping_items")
+      .update({ ...changes, updated_at: new Date().toISOString() }).eq("id", id);
+    return !error;
+  } catch (error) {
+    return false;   // no connection
+  }
+}
+
+async function addShoppingItem(item) {
+  const { data, error } = await db.from("shopping_items").insert(item).select("*").single();
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
+  return error ? null : data;
+}
+
+async function removeShoppingItem(id) {
+  const { error } = await db.from("shopping_items").delete().eq("id", id);
+  if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
+  return !error;
+}
+
+// Family members who can get the "we are going shopping" text message (name and phone number).
+async function loadShoppingRecipients() {
+  if (!db) return { rows: null, error: { message: "no database" } };
+  try {
+    const { data, error } = await db.from("shopping_recipients").select("id, name, phone").order("created_at", { ascending: true });
+    return { rows: error ? null : data, error };
+  } catch (error) {
+    return { rows: null, error };   // no connection
+  }
+}
+
+async function addShoppingRecipient(person) {
+  const { data, error } = await db.from("shopping_recipients").insert(person).select("id, name, phone").single();
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
+  return error ? null : data;
+}
+
+async function removeShoppingRecipient(id) {
+  const { error } = await db.from("shopping_recipients").delete().eq("id", id);
+  if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
+  return !error;
+}

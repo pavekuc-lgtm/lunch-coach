@@ -14,6 +14,10 @@
 //        (wanted = the part of the day they cook for: "breakfast", "snack", "lunch" or "dinner"; those meals come first)
 //        → { library: [{ id, missing }], ideas: [{ name, emoji, minutes, course, note, missing }] }
 //
+// One more helps the shopping list (shopping.js) to find what is missing at home:
+//   POST { task: "shopping", images: ["<base64 JPEG>", …], items: [{ id, name }], lang }
+//        → { have: [{ id, sure }] }               the things from the list Claude sees in the photos
+//
 // The secret key lives in Netlify: Site configuration → Environment variables →
 // ANTHROPIC_API_KEY. It never reaches the browser.
 
@@ -155,6 +159,40 @@ They also always have pantry basics: salt, pepper, sugar, flour, oil, vinegar, w
 THEIR MEALS (number | course | name | ingredients):
 {MEALS}`;
 
+// ---------- Shopping list: which of its items are at home? ----------
+
+const SHOPPING_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["have"],
+  properties: {
+    have: {
+      type: "array",
+      items: {
+        type: "object", additionalProperties: false,
+        required: ["id", "sure"],
+        properties: {
+          id:   { type: "integer", description: "The number of the item in the list" },
+          sure: { type: "boolean", description: "false when it is only a guess" },
+        },
+      },
+    },
+  },
+};
+
+const SHOPPING_PROMPT = `The photos show where a family keeps its supplies at home: the fridge, the freezer, pantry shelves, cupboards, a fruit bowl, maybe a bathroom or cleaning shelf.
+Below is the list of things this family buys regularly (number | name, mostly in Czech). Find which of them are at home right now, so the app can tick the rest as "to buy".
+
+Return "have": every item of THE LIST that you can see in the photos.
+- id: the number of the item in the list. Each item once. Never return a number that is not in the list.
+- sure: true when you can clearly see or read that it is this product; false when it is a reasonable guess (half hidden, blurred label, a closed box that probably holds it).
+- Match like a sensible shopper: any brand or pack size of the same kind of product counts. A name with alternatives ("A / B") counts when any of them is there. A specific name ("Sýr Eidam 30%", "Mouka hladká") needs that kind of product, not just something similar; when the kind is right but the detail can't be read, return it with sure = false.
+- An obviously empty or nearly empty pack does not count: they need to buy it.
+- Do not guess what might be inside opaque drawers, bags or boxes with nothing to tell. Leave out items you cannot see.
+
+THE LIST (number | name):
+{ITEMS}`;
+
 // The part of the day they cook for, in the words of the prompt.
 const WANTED = {
   breakfast: 'breakfast (course "breakfast")',
@@ -190,6 +228,24 @@ function fridgeRequest(body, language) {
       ],
     };
   }
+  if (body.task === "shopping") {
+    const images = Array.isArray(body.images) ? body.images.filter(image => typeof image === "string" && image) : [];
+    if (images.length === 0) return { error: "missing image", status: 400 };
+    // Netlify takes at most 6 MB in one request.
+    if (images.length > 6 || images.join("").length > 5_500_000) return { error: "too big", status: 413 };
+    const items = (Array.isArray(body.items) ? body.items : []).slice(0, 400)
+      .filter(item => item && Number.isInteger(item.id) && typeof item.name === "string" && item.name.trim())
+      .map(item => `${item.id} | ${item.name.trim().slice(0, 80).replace(/\s+/g, " ")}`);
+    if (items.length === 0) return { error: "missing items", status: 400 };
+    return {
+      schema: SHOPPING_SCHEMA,
+      content: [
+        ...images.map(data => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data } })),
+        // The list goes in last, in one step, so a name can never be mistaken for a placeholder.
+        { type: "text", text: SHOPPING_PROMPT.replace("{ITEMS}", () => items.join("\n")) },
+      ],
+    };
+  }
   const have = cleanList(body.have, 80, 60);
   if (have.length === 0) return { error: "missing ingredients", status: 400 };
   const meals = (Array.isArray(body.meals) ? body.meals : []).slice(0, 400)
@@ -222,7 +278,7 @@ export default async (request) => {
 
   // What we send to Claude, and the shape of the answer we want back.
   let content, schema = SCHEMA;
-  if (body.task === "fridge" || body.task === "cook") {
+  if (body.task === "fridge" || body.task === "cook" || body.task === "shopping") {
     const task = fridgeRequest(body, language);
     if (task.error) return Response.json({ error: task.error }, { status: task.status });
     ({ content, schema } = task);

@@ -641,6 +641,7 @@ async function refreshUser() {
   renderAccount();
   updateHeart();
   await refreshGoals();
+  refreshShopping();   // in the background: the page doesn't wait for the shopping list
   if (currentMeal) document.getElementById("hero-share").textContent = goalShareText(currentMeal);
   document.getElementById("count").textContent = matchingMeals().length;
   if (activeFilter === "fav") renderFavorites();

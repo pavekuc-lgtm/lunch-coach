@@ -10,9 +10,10 @@
 //  - The meals have their English names and recipes in meals-en.js.
 
 // The language: "cs" (Czech) or "en" (English).
-// First visit: Czech for Czech and Slovak browsers, English for everyone else.
-const LANG = localStorage.getItem("lang") ||
-  (/^(cs|sk)/i.test(navigator.language || "") ? "cs" : "en");
+// For now the app is in Czech only and the switch is hidden (index.html). To bring English back:
+// show the switch again and use the line below instead of the fixed "cs".
+//   const LANG = localStorage.getItem("lang") || (/^(cs|sk)/i.test(navigator.language || "") ? "cs" : "en");
+const LANG = "cs";
 
 const EN = {
   // Parts of the day and kinds of meals
@@ -221,6 +222,109 @@ const EN = {
   "Změny se ukládají hned a platí pro všechny.": "Changes are saved right away and apply to everyone.",
   "Jídlo smazáno": "Meal deleted", "Původní recept vrácen": "Original recipe restored",
 
+  // Shopping list
+  "Nákupní seznam": "Shopping list", "Pro nákupní seznam se nejdřív přihlas.": "Sign in first to use the shopping list.",
+  "Příprava": "At home", "V obchodě": "In the shop", "Zpět": "Back", "Upravit seznam": "Edit the list",
+  "čeká na připojení": "waiting for connection",
+  "Změny se odešlou, až bude připojení.": "Changes are sent when the connection is back.",
+  "Hledat nebo přidat položku…": "Search or add an item…", "Co chybí? Vyfotit zásoby": "What's missing? Photograph supplies",
+  "Jdu nakupovat": "Go shopping", "Zaškrtni, co koupit": "Tick what to buy", "Dokončit nákup": "Finish shopping",
+  "Co máme doma?": "What do we have at home?", "Zjistit, co chybí": "Find what's missing", "Co chybí?": "What's missing?",
+  "Seznam je zatím prázdný. Položky přidáš tužkou nahoře.":
+    "The list is empty so far. Add items with the pencil at the top.",
+  "Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.":
+    "Nothing like that on the list. Put it there with “Add”.",
+  "Zaškrtnuto": "Ticked", "Zrušit výběr": "Clear ticks", "Méně": "Less", "Více": "More",
+  "Zatím není nic zaškrtnuté. V „Přípravě“ vyber, co je potřeba koupit.":
+    "Nothing is ticked yet. Pick what to buy in “At home”.",
+  "Všechno je v košíku": "Everything is in the trolley", "V košíku {done} z {all}": "In the trolley: {done} of {all}",
+  "Smazat ze seznamu": "Delete from the list",
+  "Tahle položka už na seznamu je.": "This item is already on the list.", "Přidáno na seznam": "Added to the list",
+  "Vyfoť lednici, mrazák, spíž nebo komoru (nejvýš 6 fotek). Spoonora najde, co ze seznamu doma je, a zbytek ti nabídne zaškrtnout ke koupi.":
+    "Photograph the fridge, freezer, pantry or larder (6 photos at most). Spoonora finds which things from the list are at home and offers to tick the rest to buy.",
+  "Nejlíp to funguje při dobrém světle, s otevřenými dvířky a když jsou vidět etikety. Výsledek před použitím uvidíš a můžeš ho opravit.":
+    "It works best in good light, with the doors open and the labels visible. You see the result before it is used and can correct it.",
+  "Vyfotit zásoby": "Photograph supplies", "Nejvýš 6 fotek. Beru prvních šest.": "6 photos at most. Taking the first six.",
+  "Prohlížím fotky…": "Looking at the photos…", "Zásoby": "Supplies",
+  "Na fotkách se nenašlo nic ze seznamu. Zkus jiné fotky.":
+    "Nothing from the list was found in the photos. Try other photos.",
+  "Zelené položky se zaškrtnou ke koupi. Klepnutím to u kterékoli změníš. Otazník znamená, že je to jen odhad.":
+    "Green items get ticked to buy. Tap any of them to change that. A question mark means it is only a guess.",
+  "Na fotkách není": "Not in the photos", "Nic nechybí.": "Nothing is missing.", "Je doma": "At home", "Použít": "Use",
+  "{n} ke koupi": "{n} to buy", "Výběr je upravený podle fotek": "Ticks updated from the photos",
+  "Dokončit nákup? Co je v košíku, ze seznamu zmizí. Zbylé položky ({n}) zůstanou zaškrtnuté na příště.":
+    "Finish shopping? What is in the trolley leaves the list. The remaining items ({n}) stay ticked for next time.",
+  "Opravdu smazat „{name}“ ze seznamu?": "Really delete “{name}” from the list?",
+  "Nákupní seznam ještě není v databázi připravený (v Supabase je potřeba spustit supabase/shopping.sql).":
+    "The shopping list is not set up in the database yet (supabase/shopping.sql has to be run in Supabase).",
+  "Seznam se nepodařilo načíst. Jsi připojený k internetu?":
+    "The list could not be loaded. Are you connected to the internet?",
+  "Běžné": "Ordinary", "Málo časté": "Rarely bought", "bez množství": "no amount", "Přidáno také": "Also added",
+  "Položky": "Items", "Hotovo": "Done", "Poslat seznam": "Send the list",
+  "Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).":
+    "The number is the usual amount; an empty box means no amount (how much to buy is left to the shopper).",
+  "Typické množství": "Usual amount", "Další nastavení": "More settings", "Jak často": "How often",
+  "Když ji zaškrtnu, zaškrtnout i": "When I tick it, also tick", "nic": "nothing", "Vybrat": "Choose",
+  "Když zaškrtneš „{name}“, zaškrtnou se v Přípravě i vybrané položky. Třeba k haluškám brynza a slanina.":
+    "When you tick “{name}”, the chosen items get ticked too. For example bryndza and bacon with halušky.",
+  "Smazat": "Delete", "E-mail": "E-mail", "Není co poslat: nic není zaškrtnuté.": "Nothing to send: nothing is ticked.",
+  "Částí obchodu, ze kterých na fotkách nic není (třeba drogerie), se výběr nedotkne. Málo časté položky se samy nezaškrtnou.":
+    "Parts of the shop with nothing in the photos (household goods, for example) are left as they are. Rarely bought items are not ticked on their own.",
+  "Nákup": "Shopping",
+  "z": "of",
+  // Home and the areas
+  "Seznam a co koupit": "The list and what to buy", "Co dnes uvařit": "What to cook today",
+  "Kód, jídlo, lednice": "Barcode, meal, fridge", "Nastavení a správa": "Settings",
+  "Nákupy": "Shopping", "Vaření": "Cooking", "Skenování": "Scanning", "Administrace": "Settings",
+  "Naskenovat čárový kód": "Scan a barcode", "Potravina z obchodu se započítá do dneška": "A product from the shop is counted into today",
+  "Vyfotit jídlo": "Take a photo of a meal", "Spoonora ho rozpozná a odhadne hodnoty": "Spoonora recognises it and estimates its values",
+  "Vyfotit lednici": "Take a photo of the fridge", "Co se dá uvařit z toho, co je doma": "What can be cooked from what is at home",
+  "Vyfotit zásoby": "Take photos of the pantry", "Co ze seznamu chybí a je potřeba koupit": "What is missing from the list and needs buying",
+  "Položky, pořadí, množství, oblíbené a balíčky": "Items, order, amounts, favourites and bundles",
+  "Příjemci SMS": "Text message recipients", "Komu dát vědět, že se jede na nákup": "Who to tell that we are going shopping",
+  "Moje údaje, cíl a heslo": "My details, goal and password",
+  "Celá nabídka jídel a receptů": "All the meals and recipes", "Kdo smí dovnitř a osobní odkazy": "Who is allowed in, and personal links",
+  "Dát vědět, že se jede": "Tell them we're going",
+  "Další položky": "Other items",
+  "Přidat vlastní položku": "Add your own item",
+  "Na nákup se jede {when}": "We go shopping {when}",
+  "Do té doby zaškrtni, co chybí, nebo přidej vlastní položku.": "Until then, tick what is missing or add your own item.",
+  "Skrýt": "Hide",
+  "Pořadí změníš tažením za úchyt ⠿ vlevo, myší i prstem.": "Change the order by dragging the grip ⠿ on the left, with a mouse or a finger.",
+  "Značka: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.": "The mark: ⭐ favourite (on top in Prepare and always ticked in advance), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
+  "Přesunout tažením": "Drag to move",
+  "Pozice na seznamu": "Place on the list",
+  "dnes": "today",
+  "zítra": "tomorrow",
+  "v": "at",
+  "za": "in",
+  "Příjemci ještě nejsou v databázi připravení (v Supabase je potřeba spustit supabase/shopping.sql).": "The recipients aren't set up in the database yet (supabase/shopping.sql needs to be run in Supabase).",
+  "Příjemce se nepodařilo načíst. Jsi připojený k internetu?": "The recipients could not be loaded. Are you connected to the internet?",
+  "Jedeme na nákup {when}. Do té doby doplň do seznamu, co chybí:": "We're going shopping {when}. Until then, add what is missing to the list:",
+  "Dej vědět, že se chystá nákup a do kdy jde doplnit, co chybí. Otevřou se Zprávy s připravenou zprávou pro vybrané lidi a ty ji jen odešleš.": "Tell the others that a shopping trip is coming and until when they can add what is missing. Messages opens with the text ready for the chosen people; you just send it.",
+  "Kdy se jede": "When we go",
+  "nebo v": "or at",
+  "Komu": "To whom",
+  "Načítám…": "Loading…",
+  "Zatím tu nikdo není. Přidej první číslo.": "Nobody here yet. Add the first number.",
+  "Jméno": "Name",
+  "Telefon": "Phone",
+  "Zpráva": "Message",
+  "Tenhle čas už byl. Vyber pozdější.": "That time has passed. Pick a later one.",
+  "Připravit zprávu": "Prepare the message",
+  "Vyber, komu dát vědět": "Choose who to tell",
+  "Napiš novou položku a dej Přidat…": "Type a new item and press Add…",
+  "Vyplň jméno i telefonní číslo.": "Fill in both the name and the phone number.",
+  "Opravdu odebrat „{name}“ z příjemců?": "Really remove “{name}” from the recipients?",
+  "Opravdu zrušit celý výběr? Zaškrtnuté zůstanou jen oblíbené.":
+    "Really clear all ticks? Only the favourites stay ticked.",
+  "Nákup dokončen. Oblíbené jsou zaškrtnuté na příště.":
+    "Shopping finished. The favourites are ticked for next time.",
+  "Kreslím lísteček…": "Drawing the note…", "Pečivo": "Bakery", "Mléčné a vejce": "Dairy and eggs",
+  "Maso, uzeniny a ryby": "Meat, cold cuts and fish", "Zelenina": "Vegetables", "Ovoce": "Fruit", "Trvanlivé": "Pantry",
+  "Nápoje": "Drinks", "Sladké a slané": "Sweets and snacks", "Drogerie a domácnost": "Household", "Ostatní": "Other",
+  "Poslat jako obrázek": "Send as a picture", "Sdílení se nepovedlo.": "Sharing didn't work.",
+
   // Database errors
   "Chyba při načítání oblíbených": "Error loading favourites", "Chyba při ukládání": "Error saving",
   "Chyba při odebírání": "Error removing", "Chyba při načítání fotek": "Error loading photos",
@@ -318,10 +422,8 @@ const ADMIN_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><pa
 // The fridge: two doors with handles.
 const FRIDGE_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 4v5h10V4zM7 11v9h10v-9zM8.500 5.500h1.500v2.500H8.500zM8.500 12.500h1.500v4H8.500z"/></svg>`;
 
-// Put an icon into every element that asks for one: <span data-icon="plan"></span>
-document.querySelectorAll("[data-icon]").forEach(el => {
-  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON }[el.dataset.icon] || "";
-});
+// The shopping list: a trolley.
+const CART_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.5 3h2.700a1 1 0 0 1 .970.760L5.750 6H21a1 1 0 0 1 .970 1.240l-1.750 7a1 1 0 0 1-.970.760H8.250l.300 1.200H19.500v2H7.770a1 1 0 0 1-.970-.760L3.420 5H1.500zM6.250 8l1.500 5h10.720l1.250-5zM9 19.500a1.750 1.750 0 1 0 0 3.500a1.750 1.750 0 0 0 0-3.500zM17.500 19.500a1.750 1.750 0 1 0 0 3.500a1.750 1.750 0 0 0 0-3.500z"/></svg>`;
 
 // "Scan": a camera with a barcode in its lens ----------
 const SCAN_ICON = `<svg class="icon" viewBox="0 0 32 26" aria-hidden="true">
@@ -329,3 +431,14 @@ const SCAN_ICON = `<svg class="icon" viewBox="0 0 32 26" aria-hidden="true">
     M18.5 6.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z M6.5 8a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z"/>
   <path fill="currentColor" d="M12.6 11.5h1.3v7h-1.3z M14.9 10h2v10h-2z M17.8 10h.9v10h-.9z M19.6 10h2v10h-2z M22.6 11.5h1.3v7h-1.3z"/>
 </svg>`;
+
+// Cooking: a pot with a lid and steam above it.
+const COOK_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20"/><path d="M4.500 14H2.800M19.500 14h1.700"/>
+  <path d="M9 7.500c-.800-.900.800-1.600 0-2.500M12 7.500c-.800-.900.800-1.600 0-2.500M15 7.500c-.800-.900.800-1.600 0-2.500"/>
+</svg>`;
+
+// Put an icon into every element that asks for one: <span data-icon="plan"></span>
+document.querySelectorAll("[data-icon]").forEach(el => {
+  el.innerHTML = { plan: PLAN_ICON, chart: CHART_ICON, admin: ADMIN_ICON, fridge: FRIDGE_ICON, cart: CART_ICON, scan: SCAN_ICON, photo: PHOTO_AI_ICON, cook: COOK_ICON }[el.dataset.icon] || "";
+});

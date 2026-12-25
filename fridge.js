@@ -52,7 +52,8 @@ function fridgeBody(html) {
 }
 
 // Send a question to the AI helper. Returns the answer, or null (and says why) when it failed.
-async function askFridgeAI(question) {
+// `label` starts the error message: the shopping list asks through here too.
+async function askFridgeAI(question, label = t("Lednice")) {
   try {
     const answer = await fetch("/.netlify/functions/meal-ai", {
       method: "POST",
@@ -68,9 +69,9 @@ async function askFridgeAI(question) {
       "refused": t("tohle se nepodařilo zpracovat, zkus jiné fotky"),
       "too big": t("fotky jsou moc velké"),
     }[data.error] || t("nepovedlo se") + " (" + (data.error || answer.status) + ")";
-    toast(t("Lednice") + ": " + why, true);
+    toast(label + ": " + why, true);
   } catch (error) {
-    toast(t("Lednice") + ": " + t("bez připojení k internetu?"), true);
+    toast(label + ": " + t("bez připojení k internetu?"), true);
   }
   return null;
 }
