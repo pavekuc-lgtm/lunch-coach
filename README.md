@@ -19,6 +19,9 @@ Live at https://lunch-coach.netlify.app
 - `fridge.js`: photograph the fridge, check the ingredients the AI found, and see what to cook from them
 - `shopping.js`: the family's shopping list: tick what to buy, tap it off in the shop, let photos of the fridge and pantry find what is missing, send the list as a sticky-note picture, and tell the family by text message when the trip is
 - `db.js`: talks to the Supabase database (sign-in and favourites)
+- `family.js`: who is allowed in (administrator's window) and signing in with a personal link
+- `supabase/family.sql`: the family list and the rule that only people on it see or save anything
+- `supabase/functions/invite-login`: checks a personal link on the server and signs the person in
 - `supabase/schema.sql`: the favourites table and its security rules
 - `supabase/photos.sql`: storage and table for your own meal photos
 - `supabase/goals.sql`: profiles (daily goal) and the log of eaten meals
