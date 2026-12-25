@@ -49,6 +49,26 @@ create policy "Shopping list: change" on shopping_items for update to authentica
 drop policy if exists "Shopping list: delete" on shopping_items;
 create policy "Shopping list: delete" on shopping_items for delete to authenticated using (true);
 
+-- Family members who can get the "we are going shopping" text message.
+create table if not exists shopping_recipients (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (char_length(name) between 1 and 60),
+  phone      text not null check (char_length(phone) between 3 and 30),
+  user_id    uuid default auth.uid() references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+
+grant select, insert, update, delete on shopping_recipients to authenticated;
+
+alter table shopping_recipients enable row level security;
+
+drop policy if exists "Shopping recipients: read" on shopping_recipients;
+create policy "Shopping recipients: read" on shopping_recipients for select to authenticated using (true);
+drop policy if exists "Shopping recipients: add" on shopping_recipients;
+create policy "Shopping recipients: add" on shopping_recipients for insert to authenticated with check (true);
+drop policy if exists "Shopping recipients: delete" on shopping_recipients;
+create policy "Shopping recipients: delete" on shopping_recipients for delete to authenticated using (true);
+
 -- The starting list: no amounts, nothing ticked.
 insert into shopping_items (name, category, sort)
 select item.name, item.category, (row_number() over ()) * 10

@@ -321,3 +321,26 @@ async function removeShoppingItem(id) {
   if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
   return !error;
 }
+
+// Family members who can get the "we are going shopping" text message (name and phone number).
+async function loadShoppingRecipients() {
+  if (!db) return { rows: null, error: { message: "no database" } };
+  try {
+    const { data, error } = await db.from("shopping_recipients").select("id, name, phone").order("created_at", { ascending: true });
+    return { rows: error ? null : data, error };
+  } catch (error) {
+    return { rows: null, error };   // no connection
+  }
+}
+
+async function addShoppingRecipient(person) {
+  const { data, error } = await db.from("shopping_recipients").insert(person).select("id, name, phone").single();
+  if (error) toast(t("Chyba při ukládání") + ": " + error.message, true);
+  return error ? null : data;
+}
+
+async function removeShoppingRecipient(id) {
+  const { error } = await db.from("shopping_recipients").delete().eq("id", id);
+  if (error) toast(t("Chyba při odebírání") + ": " + error.message, true);
+  return !error;
+}

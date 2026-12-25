@@ -689,9 +689,21 @@ dialog.shop select, .shop-edit-row input {
   background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem;
 }
 .shop-edit-row {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) 72px auto; align-items: center; gap: 8px;
-  margin-bottom: 6px; padding: 6px 8px; border-radius: 12px; background: var(--panel-light);
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) 62px auto; align-items: center; gap: 6px;
+  margin-bottom: 6px; padding: 6px 8px 6px 2px; border-radius: 12px; background: var(--panel-light);
 }
+/* The grip for dragging a row to another place. It must not scroll the list under the finger. */
+.shop-grip {
+  width: 30px; height: 44px; padding: 0; border: none; background: none; color: var(--muted); font-size: 1.3rem; line-height: 1;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.shop-edit-row.dragging {
+  position: relative; z-index: 2; background: #2c3312; outline: 1px solid var(--accent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6); cursor: grabbing;
+}
+.shop-edit-row.dragging .shop-grip { color: var(--accent); cursor: grabbing; }
+.shop-list.sorting { user-select: none; -webkit-user-select: none; }
+.shop-list.sorting .shop-edit-row:not(.dragging) { pointer-events: none; }
 .shop-edit-row.open { outline: 1px solid var(--accent); }
 .shop-edit-qty { display: flex; align-items: center; gap: 4px; color: var(--muted); }
 .shop-edit-qty input { text-align: center; padding: 10px 2px; }
@@ -699,10 +711,8 @@ dialog.shop select, .shop-edit-row input {
 .shop-mark.normal { color: #555; }
 .shop-edit-more { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 2px 4px; }
 .shop-edit-more label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
-.shop-edit-position { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
-.shop-edit-position span:first-child { flex: 1; min-width: 0; }
-.shop-edit-position input { width: 58px; text-align: center; padding: 10px 2px; }
-.shop-edit-position .round:disabled { opacity: 0.3; cursor: default; }
+.shop-edit-position { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.shop-edit-position input { width: 70px; text-align: center; padding: 10px 2px; }
 .shop-edit-bundle { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); }
 .shop-edit-bundle span { flex: 1; min-width: 0; }
 .shop-edit-bundle b { color: var(--text); font-weight: 400; }
@@ -711,6 +721,39 @@ dialog.shop select, .shop-edit-row input {
 /* Sending the list. */
 .shop-foot #shop-send:disabled { opacity: 0.45; cursor: default; }
 .shop-note-actions { justify-content: center; }
+
+/* The list without headings needs a little air on top. */
+.shop-gap { height: 14px; }
+.shop-own { display: block; width: 100%; margin: 14px 0 0; padding: 12px; border-style: dashed; color: var(--text); }
+/* Three buttons under "Příprava": the two small ones side by side, the big one below. */
+dialog.shop[data-screen="pick"] .shop-foot { flex-wrap: wrap; }
+dialog.shop[data-screen="pick"] .shop-foot .ghost { flex: 1 1 0; max-width: none; justify-content: center; }
+dialog.shop[data-screen="pick"] .shop-foot .cta { flex: 1 1 100%; }
+
+/* The planned shopping trip on top of "Příprava". */
+.shop-trip {
+  display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 0; padding: 12px 10px 12px 14px;
+  border-radius: 14px; background: #1a2108; border: 1px solid var(--accent); font-size: 0.92rem; line-height: 1.4;
+}
+.shop-trip span { flex: 1; min-width: 0; }
+.shop-trip b { color: var(--accent); }
+.shop-trip .round { width: 30px; height: 30px; font-size: 0.8rem; flex-shrink: 0; background: var(--bg); }
+
+/* "Dát vědět": when, who, and the words of the message. */
+.shop-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shop-when .ghost { margin: 0; padding: 10px 14px; color: var(--text); }
+.shop-when label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.shop-when input, .shop-person-add input {
+  min-width: 0; padding: 10px; border-radius: 10px; border: 1px solid #333; background: var(--bg); color: var(--text); font: inherit; font-size: 1rem;
+}
+.shop-when-text { margin: 10px 0 0; color: var(--accent); font-weight: 600; }
+.shop-person { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding-right: 8px; border-radius: 16px; background: var(--bg); }
+.shop-person .shop-name small { display: block; color: var(--muted); font-size: 0.8rem; }
+.shop-person .round { width: 36px; height: 36px; font-size: 0.9rem; flex-shrink: 0; background: var(--panel-light); }
+.shop-person-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; margin-top: 10px; }
+.shop-person-add .ghost { margin: 0; white-space: nowrap; }
+.shop-message { margin: 0; padding: 12px 14px; border-radius: 14px 14px 14px 4px; background: var(--panel-light); font-size: 0.92rem; line-height: 1.4; overflow-wrap: anywhere; }
+.shop-foot #shop-notify-send:disabled { opacity: 0.45; cursor: default; }
 .shop-note-actions .cta { padding: 14px 28px; font-size: 1rem; }
 .shop-note { display: grid; place-items: center; min-height: 120px; }
 .shop-note img { width: min(100%, 420px); border-radius: 4px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); transform: rotate(-1deg); margin: 8px 0 4px; }

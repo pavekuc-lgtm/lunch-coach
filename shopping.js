@@ -6,11 +6,17 @@
 //                              Favourites come first and are ticked in advance for every shopping trip;
 //                              things we buy rarely are folded away at the end.
 //   "V obchodě" (in the shop): only the ticked things, in big rows. Tap one when it's in the trolley.
+// The list has one order, set by hand (drag the rows in "Upravit seznam"). The parts of the shop
+// are still kept with every item in the database, but they are not shown for now.
 // More screens:
-//   "Upravit seznam": add, rename, move or delete items, set how many we usually buy (or no amount),
-//     mark favourites and rarely bought things, and tie items into bundles (Halušky → Bryndza, Slanina).
+//   "Upravit seznam": add, rename or delete items, drag them into order, set how many we usually buy
+//     (or no amount), mark favourites and rarely bought things, and tie items into bundles
+//     (Halušky → Bryndza, Slanina).
 //   "Co chybí? Vyfotit zásoby": a few photos of the fridge and the pantry; the AI finds
 //     which things from the list are at home and ticks the ones that are missing.
+//   "Dát vědět": a text message for chosen family members: when we go shopping, with a link to the
+//     list, so they can add what is missing in the time that is left. The phone's own Messages app
+//     sends it; this app only prepares it.
 //   "Poslat seznam": a picture of the list as a yellow sticky note, with one button to send it from the phone.
 //
 // Ticks work without a signal too: the list is remembered in the browser and
@@ -19,7 +25,8 @@
 const shopDialog = document.getElementById("shop");
 const SHOP_MAX_PHOTOS = 6;
 
-// The parts of the shop, in the order we walk through it: [key, emoji, name].
+// The parts of the shop: [key, emoji, name]. Not shown on the screen for now (the list has one order
+// set by hand), but every item still has one; the photos of the pantry go by them.
 const SHOP_CATEGORIES = [
   ["bakery", "🥖", "Pečivo"], ["dairy", "🥛", "Mléčné a vejce"], ["meat", "🥩", "Maso, uzeniny a ryby"],
   ["veg", "🥕", "Zelenina"], ["fruit", "🍎", "Ovoce"], ["pantry", "🍝", "Trvanlivé"], ["drinks", "🧃", "Nápoje"],
@@ -35,7 +42,7 @@ let shopProblem = "";   // why the list could not be loaded ("" = fine)
 let shopWaiting = false; // a change could not be sent (no signal); it waits
 let shopSending = false;
 let shopTimer = null;
-let shopView = "pick";  // "pick", "shop", "edit", "bundle", "photos", "review" or "send"
+let shopView = "pick";  // "pick", "shop", "edit", "bundle", "photos", "review", "notify" or "send"
 let shopBack = "pick";  // where "Zpět" goes from the editing screens
 let shopSearch = "";    // what is typed in "Příprava"
 let shopEditSearch = ""; // what is typed in "Upravit seznam"
@@ -46,6 +53,10 @@ let shopPhotos = [];    // photos of the fridge and the pantry (files)
 let shopReview = [];    // what the AI found: [{ item, seen, sure, buy }]
 let shopRun = 0;        // goes up with every question to the AI, so a late answer is ignored
 let shopNote = null;    // the sticky-note picture of the list (a file), drawn when "Poslat seznam" opens
+let shopDrag = null;    // the row being dragged in "Upravit seznam": { row, list, pointer, y, grab, frame, order }
+let shopPeople = null;  // who can get the text message: rows of shopping_recipients (null = not loaded yet)
+let shopPeopleProblem = "";   // why they could not be loaded ("" = fine)
+let shopTripAt = 0;     // the time of the shopping trip being set in "Dát vědět" (milliseconds)
 
 function readStored(key, fallback) {
   try {
@@ -63,6 +74,16 @@ function storeShop() {
 // Lower case and without accents, so "susenky" finds "Sušenky".
 function plainText(text) {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+// The planned shopping trip: { at: milliseconds }. It comes from "Dát vědět" on this phone,
+// or from the link in the text message (…/?nakup=<seconds>). Forgotten once the time has passed.
+let shopTrip = readStored("shopping-trip", null);
+const shopLinkTime = new URLSearchParams(location.search).get("nakup");
+let shopFromLink = shopLinkTime !== null;   // someone came through the link: open the list for them
+if (Number(shopLinkTime) * 1000 > Date.now()) {
+  shopTrip = { at: Number(shopLinkTime) * 1000 };
+  localStorage.setItem("shopping-trip", JSON.stringify(shopTrip));
 }
 
 function shopCategory(item) {
@@ -113,6 +134,11 @@ async function refreshShopping() {
     shopItems = readStored("shopping-items", []).filter(item => item && item.id && typeof item.name === "string");
     shopPending = readStored("shopping-pending", {});
     updateShopCounts();
+  }
+  if (shopFromLink) {   // came through the link in the text message: straight to the list
+    shopFromLink = false;
+    history.replaceState(null, "", location.pathname);
+    return openShop("pick");
   }
   await sendShopChanges();
   const stamp = shopChanges;
@@ -192,6 +218,11 @@ function openShop(view) {
 function showShopView(view) {
   const editing = ["edit", "bundle"];
   if (editing.includes(view) && !editing.includes(shopView)) shopBack = shopView === "shop" || shopView === "send" ? "shop" : "pick";
+  if (view === "notify" && shopView !== "notify") {
+    // The time offered first: the one already planned, or in an hour.
+    shopTripAt = shopTrip && shopTrip.at > Date.now() ? shopTrip.at : shopRoundTime(Date.now() + 60 * 60000);
+    loadShopPeople();
+  }
   shopView = view;
   if (view === "pick" || view === "shop") localStorage.setItem("shopping-view", view);
   drawShop();
@@ -249,6 +280,7 @@ function drawShop() {
       </div>` : "");
     foot.innerHTML = shopView === "pick"
       ? `<button class="ghost" data-view="photos">${PHOTO_AI_ICON} ${t("Co chybí? Vyfotit zásoby")}</button>
+         <button class="ghost" data-view="notify">📣 ${t("Dát vědět, že se jede")}</button>
          <button class="cta" id="shop-go" data-view="shop"></button>`
       : `<button class="ghost" id="shop-send" data-view="send">📤 ${t("Poslat seznam")}</button>
          <button class="cta" id="shop-finish" data-do="finish">✓ ${t("Dokončit nákup")}</button>`;
@@ -268,6 +300,9 @@ function drawShop() {
   } else if (shopView === "send") {
     head.innerHTML = shopTitle("📤", t("Poslat seznam"), "shop");
     foot.innerHTML = "";
+  } else if (shopView === "notify") {
+    head.innerHTML = shopTitle("📣", t("Dát vědět, že se jede"), "pick");
+    foot.innerHTML = `<button class="cta" id="shop-notify-send" data-do="notify-send"></button>`;
   } else {
     head.innerHTML = shopTitle(PHOTO_AI_ICON, t("Co chybí?"), "photos");
     foot.innerHTML = `<button class="cta" id="shop-apply" data-do="apply"></button>`;
@@ -280,22 +315,17 @@ function drawShopList() {
   const list = document.getElementById("shop-list");
   const top = list.scrollTop;
   list.innerHTML = { pick: shopPickHtml, shop: shopBuyHtml, edit: shopEditHtml, bundle: shopBundleHtml,
-    photos: shopPhotosHtml, review: shopReviewHtml, send: shopSendHtml }[shopView]();
+    photos: shopPhotosHtml, review: shopReviewHtml, send: shopSendHtml, notify: shopNotifyHtml }[shopView]();
   list.scrollTop = top;
   if (shopView === "photos") drawShopThumbs();
   if (shopView === "review") updateShopApply();
   if (shopView === "send") drawShopNote();
+  if (shopView === "notify") updateShopNotify();
   // "Přidat" appears when the typed words are not on the list yet.
   for (const [view, words, id] of [["pick", shopSearch, "shop-add"], ["edit", shopEditSearch, "shop-edit-add"]]) {
     if (shopView === view) document.getElementById(id).hidden = !words.trim() || shopItems.some(item => plainText(item.name) === plainText(words.trim()));
   }
   updateShopCounts();
-}
-
-// Items grouped by the part of the shop: [[key, emoji, name, items], …], empty groups left out.
-function shopGroups(items) {
-  return SHOP_CATEGORIES.map(([key, emoji, name]) => [key, emoji, name, items.filter(item => shopCategory(item) === key)])
-    .filter(group => group[3].length);
 }
 
 function shopEmpty() {
@@ -316,17 +346,12 @@ function shopPickRow(item) {
   </div>`;
 }
 
-function shopPickGroups(items) {
-  return shopGroups(items).map(([key, emoji, name, group]) =>
-    `<h4 class="shop-cat">${emoji} ${t(name)}</h4>${group.map(shopPickRow).join("")}`).join("");
-}
-
 function shopPickHtml() {
   if (shopItems.length === 0) return shopEmpty();
   const words = plainText(shopSearch.trim());
   if (words) {   // searching: everything that fits, wherever it normally sits
     const found = shopItems.filter(item => plainText(item.name).includes(words));
-    return found.length ? shopPickGroups(found)
+    return found.length ? found.map(shopPickRow).join("")
       : `<p class="shop-empty">${t("Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.")}</p>`;
   }
   const ticked = shopToBuy().length;
@@ -334,14 +359,24 @@ function shopPickHtml() {
   const rare = shopItems.filter(item => shopFrequency(item) === "rare");
   const rest = shopItems.filter(item => !favourites.includes(item) && !rare.includes(item));
   const rareTicked = rare.filter(item => item.to_buy).length;
-  return (ticked ? `<p class="shop-summary">${t("Zaškrtnuto")}: <b>${ticked}</b>
+  return shopTripHtml() + (ticked ? `<p class="shop-summary">${t("Zaškrtnuto")}: <b>${ticked}</b>
       <button class="link" data-do="clear">${t("Zrušit výběr")}</button></p>` : "") +
-    (favourites.length ? `<h4 class="shop-cat fav">⭐ ${t("Oblíbené")}</h4>${shopGroups(favourites).map(group => group[3].map(shopPickRow).join("")).join("")}` : "") +
-    shopPickGroups(rest) +
+    (favourites.length ? `<h4 class="shop-cat fav">⭐ ${t("Oblíbené")}</h4>${favourites.map(shopPickRow).join("")}
+      ${rest.length ? `<h4 class="shop-cat">${t("Další položky")}</h4>` : ""}` : `<div class="shop-gap"></div>`) +
+    rest.map(shopPickRow).join("") +
     (rare.length ? `<details class="shop-rare" ${shopRareOpen ? "open" : ""}>
       <summary>💤 ${t("Málo časté")} <small>${rare.length}</small>${rareTicked ? ` <b>${rareTicked} ✓</b>` : ""}</summary>
-      ${shopGroups(rare).map(group => group[3].map(shopPickRow).join("")).join("")}
-    </details>` : "");
+      ${rare.map(shopPickRow).join("")}
+    </details>` : "") +
+    `<button class="ghost shop-own" data-do="own">＋ ${t("Přidat vlastní položku")}</button>`;
+}
+
+// The planned trip, on top of "Příprava": when we go and how much time is left to add things.
+function shopTripHtml() {
+  if (!shopTrip || !(shopTrip.at > Date.now())) return "";
+  return `<p class="shop-trip">🕔 <span>${t("Na nákup se jede {when}", { when: `<b>${shopTripText(shopTrip.at)}</b>` })} (${shopTripLeft(shopTrip.at)}).
+    ${t("Do té doby zaškrtni, co chybí, nebo přidej vlastní položku.")}</span>
+    <button class="round" data-do="trip-off" title="${t("Skrýt")}">✕</button></p>`;
 }
 
 // Tick or untick by hand. Ticking also brings in the item's bundle.
@@ -377,32 +412,38 @@ function shopBuyHtml() {
       <span>${done === items.length ? "🎉 " + t("Všechno je v košíku") : t("V košíku {done} z {all}", { done, all: items.length })}</span>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.round(100 * done / items.length)}%"></div></div>
     </div>` +
-    shopGroups(items).map(([key, emoji, name, group]) => `
-      <h4 class="shop-cat">${emoji} ${t(name)}</h4>
-      ${group.map(item => `<button class="shop-row big ${item.bought ? "done" : ""}" data-id="${item.id}" data-do="bought">
+    `<div class="shop-gap"></div>` + items.map(item => `<button class="shop-row big ${item.bought ? "done" : ""}" data-id="${item.id}" data-do="bought">
         <span class="shop-box"></span>
         <span class="shop-name">${escapeHtml(item.name)}</span>
         <b class="shop-qty">${shopAmount(item)}</b>
-      </button>`).join("")}`).join("");
+      </button>`).join("");
 }
 
 // ---------- "Upravit seznam": the items themselves ----------
 
-// The items in the same part of the shop, in their order on the list.
-function shopNeighbours(item) {
-  return shopItems.filter(other => shopCategory(other) === shopCategory(item));
+// Put an item between two others (one of them may be missing: the start or the end of the list).
+// Usually only this item gets a new number; when there is no room left between the two,
+// the whole list is numbered again.
+function placeShopItem(item, before, after) {
+  const low = before ? before.sort || 0 : 0;
+  const high = after ? after.sort || 0 : low + 20;
+  const middle = Math.floor((low + high) / 2);
+  if (middle > low && middle < high) changeShopItem(item, { sort: middle });
+  else {
+    const others = shopItems.filter(other => other !== item);
+    others.splice(before ? others.indexOf(before) + 1 : 0, 0, item);
+    others.forEach((other, index) => {
+      if (other.sort !== (index + 1) * 10) changeShopItem(other, { sort: (index + 1) * 10 });
+    });
+  }
+  sortShopItems();
 }
 
-// Put an item on a given place (1 = first) within its part of the shop.
-// The others move up or down to make room; the whole part is numbered again.
+// Put an item on a given place (1 = first) on the list.
 function moveShopItem(item, position) {
-  const others = shopNeighbours(item).filter(other => other !== item);
+  const others = shopItems.filter(other => other !== item);
   const place = Math.min(others.length, Math.max(0, Math.round(position) - 1));
-  others.splice(place, 0, item);
-  others.forEach((other, index) => {
-    if (other.sort !== (index + 1) * 10) changeShopItem(other, { sort: (index + 1) * 10 });
-  });
-  sortShopItems();
+  placeShopItem(item, others[place - 1], others[place]);
 }
 
 // Keep the list in the order of its "sort" numbers (the same order the database gives).
@@ -420,40 +461,114 @@ function shopEditHtml() {
   const words = plainText(shopEditSearch.trim());
   const items = shopItems.filter(item => !words || plainText(item.name).includes(words));
   if (items.length === 0) return `<p class="shop-empty">${t("Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.")}</p>`;
-  return `<p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")} ${t("Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).")}
-      ${t("Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení, i pozici na seznamu.")}</p>` +
-    shopGroups(items).map(([key, emoji, name, group]) => `
-      <h4 class="shop-cat">${emoji} ${t(name)} <small>${group.length}</small></h4>
-      ${group.map(item => {
-        const frequency = SHOP_FREQUENCIES.find(([mark]) => mark === shopFrequency(item));
-        const bundle = shopBundle(item);
-        const open = item.id === shopOpenId;
-        const neighbours = open ? shopNeighbours(item) : [];
-        const position = neighbours.indexOf(item) + 1;
-        return `<div class="shop-edit-row ${open ? "open" : ""}" data-id="${item.id}">
-          <button class="round shop-mark ${frequency[0]}" data-do="frequency" title="${t(frequency[2])}">${frequency[1]}</button>
-          <input class="shop-edit-name" value="${escapeHtml(item.name)}" maxlength="80" title="${t("Název")}">
-          <label class="shop-edit-qty" title="${t("Typické množství")}"><input type="number" min="1" max="99" inputmode="numeric" placeholder="–" value="${item.default_qty || ""}"> ×</label>
-          <button class="round" data-do="unfold" title="${t("Další nastavení")}">${open ? "▴" : bundle.length ? "🔗" : "▾"}</button>
-          ${open ? `<div class="shop-edit-more">
-            <label>${t("Část obchodu")}<select class="shop-edit-category">${shopOptions(SHOP_CATEGORIES, shopCategory(item))}</select></label>
-            <label>${t("Jak často")}<select class="shop-edit-frequency">${shopOptions(SHOP_FREQUENCIES, frequency[0])}</select></label>
-            <div class="shop-edit-position">
-              <span>↕️ ${t("Pozice v části obchodu")}</span>
-              <button class="round" data-do="up" title="${t("Výš")}" ${position <= 1 ? "disabled" : ""}>▲</button>
-              <input type="number" class="shop-edit-place" min="1" max="${neighbours.length}" inputmode="numeric" value="${position}">
-              <span>${t("z")} ${neighbours.length}</span>
-              <button class="round" data-do="down" title="${t("Níž")}" ${position >= neighbours.length ? "disabled" : ""}>▼</button>
-            </div>
-            <div class="shop-edit-bundle">
-              <span>🔗 ${t("Když ji zaškrtnu, zaškrtnout i")}: <b>${bundle.length ? escapeHtml(bundle.map(other => other.name).join(", ")) : t("nic")}</b></span>
-              <button class="ghost" data-do="bundle">${t("Vybrat")}</button>
-            </div>
-            <button class="ghost danger" data-do="remove">🗑 ${t("Smazat ze seznamu")}</button>
-          </div>` : ""}
-        </div>`;
-      }).join("")}`).join("");
+  return `<p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")} ${t("Pořadí změníš tažením za úchyt ⠿ vlevo, myší i prstem.")}
+      ${t("Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).")}
+      ${t("Značka: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.")}</p>
+    <div class="shop-edit-rows">` +
+    items.map(item => {
+      const frequency = SHOP_FREQUENCIES.find(([mark]) => mark === shopFrequency(item));
+      const bundle = shopBundle(item);
+      const open = item.id === shopOpenId;
+      return `<div class="shop-edit-row ${open ? "open" : ""}" data-id="${item.id}">
+        <button class="shop-grip" title="${t("Přesunout tažením")}" aria-label="${t("Přesunout tažením")}">⠿</button>
+        <button class="round shop-mark ${frequency[0]}" data-do="frequency" title="${t(frequency[2])}">${frequency[1]}</button>
+        <input class="shop-edit-name" value="${escapeHtml(item.name)}" maxlength="80" title="${t("Název")}">
+        <label class="shop-edit-qty" title="${t("Typické množství")}"><input type="number" min="1" max="99" inputmode="numeric" placeholder="–" value="${item.default_qty || ""}"> ×</label>
+        <button class="round" data-do="unfold" title="${t("Další nastavení")}">${open ? "▴" : bundle.length ? "🔗" : "▾"}</button>
+        ${open ? `<div class="shop-edit-more">
+          <label>${t("Jak často")}<select class="shop-edit-frequency">${shopOptions(SHOP_FREQUENCIES, frequency[0])}</select></label>
+          <label>${t("Pozice na seznamu")}
+            <span class="shop-edit-position"><input type="number" class="shop-edit-place" min="1" max="${shopItems.length}" inputmode="numeric" value="${shopItems.indexOf(item) + 1}"> ${t("z")} ${shopItems.length}</span></label>
+          <div class="shop-edit-bundle">
+            <span>🔗 ${t("Když ji zaškrtnu, zaškrtnout i")}: <b>${bundle.length ? escapeHtml(bundle.map(other => other.name).join(", ")) : t("nic")}</b></span>
+            <button class="ghost" data-do="bundle">${t("Vybrat")}</button>
+          </div>
+          <button class="ghost danger" data-do="remove">🗑 ${t("Smazat ze seznamu")}</button>
+        </div>` : ""}
+      </div>`;
+    }).join("") + `</div>`;
 }
+
+// ---------- Dragging a row to another place (mouse or finger) ----------
+
+// The grip starts it. The dragged row follows the pointer; the rows it passes step aside.
+function startShopDrag(event, row) {
+  const list = document.getElementById("shop-list");
+  shopDrag = {
+    row, list, pointer: event.pointerId, y: event.clientY,
+    grab: event.clientY - row.getBoundingClientRect().top,   // where on the row it was taken
+    order: [...list.querySelectorAll(".shop-edit-row")].map(other => other.dataset.id).join(),
+    frame: 0,
+  };
+  row.classList.add("dragging");
+  list.classList.add("sorting");
+  const step = () => {
+    if (!shopDrag) return;
+    followShopDrag();
+    shopDrag.frame = requestAnimationFrame(step);
+  };
+  step();
+}
+
+function followShopDrag() {
+  const { row, list, y, grab } = shopDrag;
+  // Near the top or the bottom edge the list scrolls by itself, faster the closer to the edge.
+  const box = list.getBoundingClientRect();
+  const EDGE = 70;
+  if (y < box.top + EDGE) list.scrollTop -= Math.ceil((box.top + EDGE - y) / 4);
+  else if (y > box.bottom - EDGE) list.scrollTop += Math.ceil((y - box.bottom + EDGE) / 4);
+
+  row.style.transform = "";
+  const top = y - grab;   // where the top of the dragged row belongs on the screen
+  const middle = top + row.offsetHeight / 2;
+  const centre = other => { const rect = other.getBoundingClientRect(); return rect.top + rect.height / 2; };
+  // The neighbours are moved around the dragged row (the row itself stays where it is in the page,
+  // so the browser keeps sending it the pointer).
+  for (;;) {
+    const above = row.previousElementSibling, below = row.nextElementSibling;
+    if (above && middle < centre(above)) row.after(above);
+    else if (below && middle > centre(below)) row.before(below);
+    else break;
+  }
+  row.style.transform = `translateY(${top - row.getBoundingClientRect().top}px)`;
+}
+
+// Let go: the item takes the place where its row was dropped (or goes back, when the drag was cancelled).
+function endShopDrag(drop) {
+  const { row, list, frame, order } = shopDrag;
+  cancelAnimationFrame(frame);
+  shopDrag = null;
+  list.classList.remove("sorting");
+  const rows = [...list.querySelectorAll(".shop-edit-row")];
+  const item = shopItemById(row.dataset.id);
+  if (drop && item && rows.map(other => other.dataset.id).join() !== order) {
+    // Right after the row above it; at the very top, right before the row below it.
+    // (While searching only some rows are shown: the others keep their places.)
+    const others = shopItems.filter(other => other !== item);
+    const above = shopItemById((rows[rows.indexOf(row) - 1] || row).dataset.id);
+    const below = shopItemById((rows[rows.indexOf(row) + 1] || row).dataset.id);
+    if (above !== item) placeShopItem(item, above, others[others.indexOf(above) + 1]);
+    else if (below !== item) placeShopItem(item, others[others.indexOf(below) - 1], below);
+  }
+  drawShopList();
+}
+
+shopDialog.addEventListener("pointerdown", event => {
+  const grip = event.target.closest(".shop-grip");
+  if (!grip || shopDrag || (event.pointerType === "mouse" && event.button !== 0)) return;
+  event.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // a name being typed is saved first
+  startShopDrag(event, grip.closest(".shop-edit-row"));
+});
+document.addEventListener("pointermove", event => {
+  if (shopDrag && event.pointerId === shopDrag.pointer) shopDrag.y = event.clientY;
+});
+document.addEventListener("pointerup", event => {
+  if (shopDrag && event.pointerId === shopDrag.pointer) endShopDrag(true);
+});
+document.addEventListener("pointercancel", event => {
+  if (shopDrag && event.pointerId === shopDrag.pointer) endShopDrag(false);
+});
 
 async function addShopItem(name, toBuy) {
   name = name.trim().slice(0, 80);
@@ -463,8 +578,8 @@ async function addShopItem(name, toBuy) {
     toast(t("Tahle položka už na seznamu je."), true);
     return null;
   }
-  // At the end of "Ostatní", without an amount.
-  const sort = Math.max(0, ...shopItems.filter(item => shopCategory(item) === "other").map(item => item.sort || 0)) + 10;
+  // At the end of the list, without an amount.
+  const sort = Math.max(0, ...shopItems.map(item => item.sort || 0)) + 10;
   const row = await addShoppingItem({ name, category: "other", default_qty: null, qty: null, to_buy: toBuy, sort });
   if (!row) return null;
   shopItems.push(row);
@@ -480,8 +595,8 @@ function shopBundleHtml() {
   const item = shopItemById(shopBundleId);
   if (!item) return shopEmpty();
   const chosen = shopBundle(item);
-  // The chosen ones first, then the rest in the order of the shop.
-  const others = [...chosen, ...shopGroups(shopItems).flatMap(group => group[3]).filter(other => other !== item && !chosen.includes(other))];
+  // The chosen ones first, then the rest in the order of the list.
+  const others = [...chosen, ...shopItems.filter(other => other !== item && !chosen.includes(other))];
   return `<p class="recipe-note">${t("Když zaškrtneš „{name}“, zaškrtnou se v Přípravě i vybrané položky. Třeba k haluškám brynza a slanina.", { name: escapeHtml(item.name) })}</p>
     <div class="chips-row">${others.map(other => `<label class="chip">
       <input type="checkbox" data-bundle="${other.id}" ${chosen.includes(other) ? "checked" : ""}> ${escapeHtml(other.name)}</label>`).join("")}</div>`;
@@ -489,9 +604,9 @@ function shopBundleHtml() {
 
 // ---------- "Poslat seznam": a picture of the list ----------
 
-// What is still to buy, in the order of the shop.
+// What is still to buy, in the order of the list.
 function shopLeft() {
-  return shopGroups(shopItems.filter(item => item.to_buy && !item.bought)).flatMap(group => group[3]);
+  return shopItems.filter(item => item.to_buy && !item.bought);
 }
 
 function shopSendHtml() {
@@ -590,6 +705,114 @@ async function drawShopNote() {
   img.src = URL.createObjectURL(blob);
   box.replaceChildren(img);
   document.getElementById("shop-note-share").hidden = false;
+}
+
+// ---------- "Dát vědět": a text message that we are going shopping, and when ----------
+
+// To the nearest five minutes upwards: "17:43" becomes "17:45".
+function shopRoundTime(at) {
+  return Math.ceil(at / 300000) * 300000;
+}
+
+// "dnes v 17:30", "zítra v 9:00".
+function shopTripText(at) {
+  const date = new Date(at);
+  const days = Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  const day = days === 0 ? t("dnes") : days === 1 ? t("zítra")
+    : date.toLocaleDateString(LANG === "en" ? "en-GB" : "cs-CZ", { weekday: "long", day: "numeric", month: "numeric" });
+  return day + " " + t("v") + " " + date.getHours() + ":" + String(date.getMinutes()).padStart(2, "0");
+}
+
+// "za 45 min", "za 1 h 20 min".
+function shopTripLeft(at) {
+  const minutes = Math.max(1, Math.round((at - Date.now()) / 60000));
+  const hours = Math.floor(minutes / 60);
+  return t("za") + " " + (hours ? hours + " h" + (minutes % 60 ? " " : "") : "") + (minutes % 60 || !hours ? minutes % 60 + " min" : "");
+}
+
+// People left out of the message on this phone (everyone else is ticked).
+function shopSkipped() {
+  return readStored("shopping-notify-skip", []);
+}
+
+function shopChosenPeople() {
+  const skipped = shopSkipped();
+  return (shopPeople || []).filter(person => !skipped.includes(person.id));
+}
+
+async function loadShopPeople() {
+  const { rows, error } = await loadShoppingRecipients();
+  shopPeople = rows || shopPeople || [];
+  shopPeopleProblem = !error ? "" : error.code === "42P01" || error.code === "PGRST205"
+    ? t("Příjemci ještě nejsou v databázi připravení (v Supabase je potřeba spustit supabase/shopping.sql).")
+    : t("Příjemce se nepodařilo načíst. Jsi připojený k internetu?");
+  if (shopDialog.open && shopView === "notify") drawShopList();
+}
+
+// The words of the message. The link opens the list and carries the time of the trip.
+function shopNotifyText() {
+  return t("Jedeme na nákup {when}. Do té doby doplň do seznamu, co chybí:", { when: shopTripText(shopTripAt) }) +
+    " " + location.origin + "/?nakup=" + Math.round(shopTripAt / 1000);
+}
+
+function shopNotifyHtml() {
+  const date = new Date(shopTripAt);
+  const clock = String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
+  const skipped = shopSkipped();
+  return `<p class="recipe-note">${t("Dej vědět, že se chystá nákup a do kdy jde doplnit, co chybí. Otevřou se Zprávy s připravenou zprávou pro vybrané lidi a ty ji jen odešleš.")}</p>
+    <h4 class="shop-cat">🕔 ${t("Kdy se jede")}</h4>
+    <div class="shop-when">
+      ${[30, 60, 120].map(minutes => `<button class="ghost" data-do="trip-in" data-minutes="${minutes}">${minutes < 60 ? t("za") + " " + minutes + " min" : t("za") + " " + minutes / 60 + " h"}</button>`).join("")}
+      <label>${t("nebo v")} <input type="time" id="shop-trip-time" value="${clock}"></label>
+    </div>
+    <p class="shop-when-text" id="shop-when-text"></p>
+    <h4 class="shop-cat">👥 ${t("Komu")}</h4>
+    ${shopPeople === null ? `<p class="recipe-note">${t("Načítám…")}</p>` : shopPeopleProblem ? `<p class="recipe-note">${shopPeopleProblem}</p>` : `
+      ${shopPeople.map(person => `<div class="shop-person" data-person="${person.id}">
+        <label class="shop-tick"><input type="checkbox" ${skipped.includes(person.id) ? "" : "checked"}><span class="shop-box"></span>
+          <span class="shop-name">${escapeHtml(person.name)} <small>${escapeHtml(person.phone)}</small></span></label>
+        <button class="round" data-do="person-remove" title="${t("Odebrat")}">🗑</button>
+      </div>`).join("") || `<p class="recipe-note">${t("Zatím tu nikdo není. Přidej první číslo.")}</p>`}
+      <div class="shop-person-add">
+        <input id="shop-person-name" maxlength="60" placeholder="${t("Jméno")}" autocomplete="off">
+        <input id="shop-person-phone" type="tel" maxlength="30" placeholder="${t("Telefon")}" autocomplete="off">
+        <button class="ghost" data-do="person-add">＋ ${t("Přidat")}</button>
+      </div>`}
+    <h4 class="shop-cat">💬 ${t("Zpráva")}</h4>
+    <p class="shop-message" id="shop-message"></p>`;
+}
+
+// The parts of "Dát vědět" that follow the chosen time and people (without drawing the screen again,
+// so a name being typed stays).
+function updateShopNotify() {
+  const chosen = shopChosenPeople();
+  const past = shopTripAt <= Date.now();
+  document.getElementById("shop-when-text").textContent = past ? t("Tenhle čas už byl. Vyber pozdější.")
+    : shopTripText(shopTripAt) + " (" + shopTripLeft(shopTripAt) + ")";
+  document.getElementById("shop-message").textContent = shopNotifyText();
+  const send = document.getElementById("shop-notify-send");
+  send.disabled = past || chosen.length === 0;
+  send.textContent = chosen.length ? "💬 " + t("Připravit zprávu") + " (" + chosen.length + ")" : t("Vyber, komu dát vědět");
+}
+
+function setShopTrip(at) {
+  shopTripAt = at;
+  const date = new Date(at);
+  document.getElementById("shop-trip-time").value = String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
+  updateShopNotify();
+}
+
+// Open the phone's Messages with the people and the words filled in. Sending is one more tap there.
+function sendShopNotify() {
+  const numbers = shopChosenPeople().map(person => person.phone.replace(/[^\d+]/g, "")).filter(Boolean);
+  if (numbers.length === 0 || shopTripAt <= Date.now()) return;
+  shopTrip = { at: shopTripAt };
+  localStorage.setItem("shopping-trip", JSON.stringify(shopTrip));
+  const body = encodeURIComponent(shopNotifyText());
+  // Apple's Messages take several people as "addresses"; other phones take them separated by commas.
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  location.href = apple ? `sms://open?addresses=${numbers.join(",")}&body=${body}` : `sms:${numbers.join(",")}?body=${body}`;
+  showShopView("pick");
 }
 
 // ---------- "Co chybí? Vyfotit zásoby": photos → what is at home → tick the rest ----------
@@ -747,8 +970,32 @@ shopDialog.addEventListener("click", async event => {
     setShopFrequency(item, next[0]);
     toast(next[1] + " " + item.name + ": " + t(next[2]));
     drawShopList();
-  } else if ((action === "up" || action === "down") && item) {
-    moveShopItem(item, shopNeighbours(item).indexOf(item) + 1 + (action === "up" ? -1 : 1));
+  } else if (action === "own") {
+    // A thing that isn't on the list at all: typed into the box on top, it joins the list for good.
+    const search = document.getElementById("shop-search");
+    search.focus();
+    search.placeholder = t("Napiš novou položku a dej Přidat…");
+  } else if (action === "trip-off") {
+    shopTrip = null;
+    localStorage.removeItem("shopping-trip");
+    drawShopList();
+  } else if (action === "trip-in") {
+    setShopTrip(shopRoundTime(Date.now() + Number(button.dataset.minutes) * 60000));
+  } else if (action === "notify-send") {
+    sendShopNotify();
+  } else if (action === "person-add") {
+    const name = document.getElementById("shop-person-name").value.trim();
+    const phone = document.getElementById("shop-person-phone").value.trim();
+    if (!name || phone.replace(/\D/g, "").length < 3) return toast(t("Vyplň jméno i telefonní číslo."), true);
+    const person = await addShoppingRecipient({ name, phone });
+    if (!person) return;
+    shopPeople.push(person);
+    drawShopList();
+  } else if (action === "person-remove") {
+    const person = shopPeople.find(candidate => candidate.id === button.closest("[data-person]").dataset.person);
+    if (!person || !confirm(t("Opravdu odebrat „{name}“ z příjemců?", { name: person.name }))) return;
+    if (!await removeShoppingRecipient(person.id)) return;
+    shopPeople = shopPeople.filter(candidate => candidate !== person);
     drawShopList();
   } else if (action === "unfold" && item) {
     shopOpenId = shopOpenId === item.id ? "" : item.id;
@@ -797,6 +1044,22 @@ shopDialog.addEventListener("change", async event => {
     changeShopItem(item, { with_items: ids });
     return;
   }
+  if (box.id === "shop-trip-time") {   // a time of day: today, or tomorrow when it has already passed today
+    const [hours, minutes] = box.value.split(":").map(Number);
+    if (isNaN(hours) || isNaN(minutes)) return;
+    const at = new Date().setHours(hours, minutes, 0, 0);
+    shopTripAt = at > Date.now() ? at : at + 86400000;
+    updateShopNotify();
+    return;
+  }
+  if (box.matches(".shop-person input")) {   // who gets the message; remembered on this phone
+    const id = box.closest("[data-person]").dataset.person;
+    const skipped = shopSkipped().filter(other => other !== id);
+    if (!box.checked) skipped.push(id);
+    localStorage.setItem("shopping-notify-skip", JSON.stringify(skipped));
+    updateShopNotify();
+    return;
+  }
   const row = box.closest("[data-id]");
   const item = row && shopItemById(row.dataset.id);
   if (!item) return;
@@ -811,12 +1074,6 @@ shopDialog.addEventListener("change", async event => {
       return;
     }
     changeShopItem(item, { name });
-  } else if (box.matches(".shop-edit-category")) {
-    // It goes to the end of its new part of the shop.
-    const last = Math.max(0, ...shopItems.filter(other => other !== item && shopCategory(other) === box.value).map(other => other.sort || 0));
-    changeShopItem(item, { category: box.value, sort: last + 10 });
-    sortShopItems();
-    drawShopList();
   } else if (box.matches(".shop-edit-place")) {
     moveShopItem(item, Number(box.value) || 1);
     drawShopList();
@@ -848,8 +1105,9 @@ shopDialog.addEventListener("keydown", event => {
   if (event.key !== "Enter") return;
   const add = { "shop-search": "shop-add", "shop-edit-search": "shop-edit-add" }[event.target.id];
   if (add && !document.getElementById(add).hidden) document.getElementById(add).click();
+  if (event.target.id === "shop-person-name" || event.target.id === "shop-person-phone") shopDialog.querySelector('[data-do="person-add"]').click();
 });
 
 // Closing the window drops an answer from the AI that is still on its way, and sends what waits.
-shopDialog.addEventListener("close", () => { shopRun++; sendShopChanges(); });
+shopDialog.addEventListener("close", () => { shopRun++; if (shopDrag) endShopDrag(false); sendShopChanges(); });
 document.querySelectorAll(".open-shop").forEach(button => button.addEventListener("click", () => openShop()));
