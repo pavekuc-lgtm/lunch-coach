@@ -9,11 +9,9 @@
 // More screens:
 //   "Upravit seznam": add, rename, move or delete items, set how many we usually buy (or no amount),
 //     mark favourites and rarely bought things, and tie items into bundles (Halušky → Bryndza, Slanina).
-//     A second tab holds the people the list can be sent to.
 //   "Co chybí? Vyfotit zásoby": a few photos of the fridge and the pantry; the AI finds
 //     which things from the list are at home and ticks the ones that are missing.
-//   "Poslat seznam": by e-mail or text message to one of those people. The message carries a link that
-//     opens the list and a link to a picture of the list as a yellow sticky note.
+//   "Poslat seznam": a picture of the list as a yellow sticky note, to share from the phone or download.
 //
 // Ticks work without a signal too: the list is remembered in the browser and
 // changes that didn't get through are sent again when the connection is back.
@@ -31,14 +29,13 @@ const SHOP_CATEGORIES = [
 const SHOP_FREQUENCIES = [["normal", "☆", "Běžné"], ["fav", "⭐", "Oblíbené"], ["rare", "💤", "Málo časté"]];
 
 let shopItems = [];     // rows of shopping_items
-let shopPeople = [];    // rows of shopping_recipients: who the list can be sent to
 let shopPending = {};   // changes not yet saved in the database: { id: { to_buy: true, … } }
 let shopChanges = 0;    // goes up with every change, so a list loaded meanwhile is not trusted
 let shopProblem = "";   // why the list could not be loaded ("" = fine)
 let shopWaiting = false; // a change could not be sent (no signal); it waits
 let shopSending = false;
 let shopTimer = null;
-let shopView = "pick";  // "pick", "shop", "edit", "people", "bundle", "photos", "review" or "send"
+let shopView = "pick";  // "pick", "shop", "edit", "bundle", "photos", "review" or "send"
 let shopBack = "pick";  // where "Zpět" goes from the editing screens
 let shopSearch = "";    // what is typed in "Příprava"
 let shopEditSearch = ""; // what is typed in "Upravit seznam"
@@ -48,9 +45,7 @@ let shopRareOpen = false; // is "Málo časté" unfolded in "Příprava"?
 let shopPhotos = [];    // photos of the fridge and the pantry (files)
 let shopReview = [];    // what the AI found: [{ item, seen, sure, buy }]
 let shopRun = 0;        // goes up with every question to the AI, so a late answer is ignored
-let shopNoteUrl = "";   // where the sticky-note picture of the list can be seen (it is uploaded when "Poslat seznam" opens)
-// Opened from a link in a sent list (…/?nakup): go straight to the list once we know who is signed in.
-let shopFromLink = new URLSearchParams(location.search).has("nakup");
+let shopNote = null;    // the sticky-note picture of the list (a file), drawn when "Poslat seznam" opens
 
 function readStored(key, fallback) {
   try {
@@ -112,16 +107,7 @@ async function refreshShopping() {
   if (!user) {
     shopItems = [];
     updateShopCounts();
-    if (shopFromLink && !document.getElementById("login").open) {
-      toast(t("Pro nákupní seznam se nejdřív přihlas."));
-      document.getElementById("login").showModal();
-    }
     return;
-  }
-  if (shopFromLink) {
-    shopFromLink = false;
-    history.replaceState(null, "", location.pathname);   // a reload shouldn't open it again
-    return openShop("shop");
   }
   if (shopItems.length === 0) {   // show what we remember until the fresh list arrives
     shopItems = readStored("shopping-items", []).filter(item => item && item.id && typeof item.name === "string");
@@ -130,9 +116,8 @@ async function refreshShopping() {
   }
   await sendShopChanges();
   const stamp = shopChanges;
-  const [{ rows, error }, people] = await Promise.all([loadShoppingItems(), loadShoppingRecipients()]);
+  const { rows, error } = await loadShoppingItems();
   if (stamp !== shopChanges) return refreshShopping();   // something was ticked meanwhile: ask again
-  if (people) shopPeople = people;
   if (rows) {
     // Changes that are still waiting win over what the database says.
     shopItems = rows.map(row => ({ ...row, ...shopPending[row.id] }));
@@ -204,7 +189,7 @@ function openShop(view) {
 }
 
 function showShopView(view) {
-  const editing = ["edit", "people", "bundle"];
+  const editing = ["edit", "bundle"];
   if (editing.includes(view) && !editing.includes(shopView)) shopBack = shopView === "shop" || shopView === "send" ? "shop" : "pick";
   shopView = view;
   if (view === "pick" || view === "shop") localStorage.setItem("shopping-view", view);
@@ -266,13 +251,11 @@ function drawShop() {
          <button class="cta" id="shop-go" data-view="shop"></button>`
       : `<button class="ghost" id="shop-send" data-view="send">📤 ${t("Poslat seznam")}</button>
          <button class="cta" id="shop-finish" data-do="finish">✓ ${t("Dokončit nákup")}</button>`;
-  } else if (shopView === "edit" || shopView === "people") {
-    head.innerHTML = shopTitle("✏️", t("Upravit seznam"), shopBack) +
-      shopTabs([["edit", "🧾 " + t("Položky")], ["people", "👥 " + t("Příjemci")]]) +
-      (shopView === "edit" ? `<div class="url-row">
+  } else if (shopView === "edit") {
+    head.innerHTML = shopTitle("✏️", t("Upravit seznam"), shopBack) + `<div class="url-row">
         <input type="search" id="shop-edit-search" value="${escapeHtml(shopEditSearch)}" placeholder="${t("Hledat nebo přidat položku…")}" enterkeyhint="done">
         <button class="ghost add-own" id="shop-edit-add" hidden>＋ ${t("Přidat")}</button>
-      </div>` : "");
+      </div>`;
     foot.innerHTML = "";
   } else if (shopView === "bundle") {
     const item = shopItemById(shopBundleId);
@@ -295,7 +278,7 @@ function drawShop() {
 function drawShopList() {
   const list = document.getElementById("shop-list");
   const top = list.scrollTop;
-  list.innerHTML = { pick: shopPickHtml, shop: shopBuyHtml, edit: shopEditHtml, people: shopPeopleHtml, bundle: shopBundleHtml,
+  list.innerHTML = { pick: shopPickHtml, shop: shopBuyHtml, edit: shopEditHtml, bundle: shopBundleHtml,
     photos: shopPhotosHtml, review: shopReviewHtml, send: shopSendHtml }[shopView]();
   list.scrollTop = top;
   if (shopView === "photos") drawShopThumbs();
@@ -470,59 +453,21 @@ function shopBundleHtml() {
       <input type="checkbox" data-bundle="${other.id}" ${chosen.includes(other) ? "checked" : ""}> ${escapeHtml(other.name)}</label>`).join("")}</div>`;
 }
 
-// ---------- "Příjemci": who the list can be sent to ----------
-
-function shopPeopleHtml() {
-  return `<p class="recipe-note">${t("Komu se dá seznam poslat. Stačí e-mail nebo telefon; zpráva se otevře ve tvé poště nebo ve zprávách a odešleš ji sám.")}</p>
-    ${shopPeople.map(person => `<div class="shop-person" data-person="${person.id}">
-      <input class="shop-person-name" value="${escapeHtml(person.name)}" maxlength="60" placeholder="${t("Jméno")}">
-      <button class="round" data-do="remove-person" title="${t("Smazat")}">🗑</button>
-      <input class="shop-person-email" type="email" value="${escapeHtml(person.email || "")}" placeholder="${t("E-mail")}" autocomplete="off">
-      <input class="shop-person-phone" type="tel" value="${escapeHtml(person.phone || "")}" placeholder="${t("Telefon")}" autocomplete="off">
-    </div>`).join("")}
-    <h4 class="shop-cat">＋ ${t("Nový příjemce")}</h4>
-    <div class="shop-person new">
-      <input id="shop-person-name" maxlength="60" placeholder="${t("Jméno")}">
-      <input id="shop-person-email" class="shop-person-email" type="email" placeholder="${t("E-mail")}" autocomplete="off">
-      <input id="shop-person-phone" class="shop-person-phone" type="tel" placeholder="${t("Telefon")}" autocomplete="off">
-      <button class="cta" data-do="add-person">＋ ${t("Přidat")}</button>
-    </div>`;
-}
-
-// ---------- "Poslat seznam" ----------
-
-// The address that opens the list straight away.
-function shopLink() {
-  return location.origin + location.pathname + "?nakup";
-}
+// ---------- "Poslat seznam": a picture of the list ----------
 
 // What is still to buy, in the order of the shop.
 function shopLeft() {
   return shopGroups(shopItems.filter(item => item.to_buy && !item.bought)).flatMap(group => group[3]);
 }
 
-// What goes into the message: a link that opens the list, and a link to the sticky-note picture.
-// (A web page can't put a picture into somebody's e-mail or text message as an attachment.
-// From its link, Messages on an iPhone shows the picture itself.)
-function shopMessage() {
-  return t("Nákupní seznam ({n} položek)", { n: shopLeft().length }) + "\n" +
-    t("Odškrtávat můžeš tady") + ": " + shopLink() +
-    (shopNoteUrl ? "\n" + t("Lísteček") + ": " + shopNoteUrl : "");
-}
-
 function shopSendHtml() {
   if (shopLeft().length === 0) return `<p class="shop-empty">${t("Není co poslat: nic není zaškrtnuté.")}</p>`;
-  return `<p class="recipe-note">${t("Vyber, komu a jak seznam poslat. Zpráva se otevře připravená ve tvé poště nebo ve Zprávách: je v ní odkaz, na kterém se dá odškrtávat, a obrázek lístečku.")}</p>
-    ${shopPeople.map(person => `<div class="shop-send-row">
-      <strong>${escapeHtml(person.name)}</strong>
-      ${person.email ? `<a class="ghost waiting" data-send="mailto:${encodeURIComponent(person.email)}?subject=${encodeURIComponent(t("Nákupní seznam"))}&body=">✉️ ${t("E-mail")}</a>` : ""}
-      ${person.phone ? `<a class="ghost waiting" data-send="sms:${encodeURIComponent(person.phone.replace(/[^\d+]/g, ""))}?&body=">💬 SMS</a>` : ""}
-    </div>`).join("") || `<p class="recipe-note">${t("Zatím tu není žádný příjemce.")}</p>`}
-    <div class="fridge-actions">
-      <button class="ghost" data-view="people">👥 ${t("Upravit příjemce")}</button>
-    </div>
+  return `<p class="recipe-note">${t("Seznam jako obrázek lístečku. Pošli ho komukoli ze svého telefonu, nebo si ho stáhni. Odškrtávat se na něm nedá.")}</p>
     <div class="shop-note" id="shop-note"><span class="recipe-note">${t("Kreslím lísteček…")}</span></div>
-    <p class="recipe-note" id="shop-note-state">${t("Připravuji lísteček k odeslání…")}</p>`;
+    <div class="fridge-actions">
+      <button class="cta" data-do="share-note" id="shop-note-share" hidden>📤 ${t("Poslat obrázek")}</button>
+      <button class="ghost" data-do="save-note" id="shop-note-save" hidden>⬇️ ${t("Stáhnout")}</button>
+    </div>`;
 }
 
 // The handwriting font for the note is loaded only when someone wants the note.
@@ -547,7 +492,7 @@ async function drawShopNote() {
   const box = document.getElementById("shop-note");
   if (!box) return;
   const run = ++shopRun;
-  shopNoteUrl = "";
+  shopNote = null;
   await loadShopFont();
   const items = shopLeft();
   const WIDTH = 1080, LINE = 66, TOP = 230, SIDE = 70, GAP = 40;
@@ -606,28 +551,15 @@ async function drawShopNote() {
   });
 
   const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-  const current = () => run === shopRun && shopView === "send" && box.isConnected;
-  if (!current() || !blob) return;
+  if (run !== shopRun || shopView !== "send" || !blob || !box.isConnected) return;
+  shopNote = new File([blob], "nakupni-seznam.png", { type: "image/png" });
   const img = document.createElement("img");
   img.alt = t("Nákupní seznam");
   img.src = URL.createObjectURL(blob);
   box.replaceChildren(img);
-
-  // The picture has to sit somewhere a link can show it. The same list on the same day is uploaded only once.
-  const signature = new Date().toDateString() + "|" + items.map(item => item.name + "×" + (item.qty || "")).join("|");
-  const kept = readStored("shopping-note", {});
-  const url = kept.signature === signature ? kept.url : await uploadShoppingNote(blob) || "";
-  if (url) localStorage.setItem("shopping-note", JSON.stringify({ signature, url }));
-  if (!current()) return;
-  shopNoteUrl = url;
-  // Now the buttons can open the message: it is complete.
-  const text = encodeURIComponent(shopMessage());
-  shopDialog.querySelectorAll("[data-send]").forEach(link => {
-    link.href = link.dataset.send + text;
-    link.classList.remove("waiting");
-  });
-  document.getElementById("shop-note-state").textContent = shopNoteUrl ? ""
-    : t("Lísteček se nepodařilo nahrát (jsi připojený k internetu?). Zpráva půjde jen s odkazem.");
+  document.getElementById("shop-note-save").hidden = false;
+  // Without the phone's sharing (a computer) the picture can still be downloaded.
+  document.getElementById("shop-note-share").hidden = !(navigator.canShare && navigator.canShare({ files: [shopNote] }));
 }
 
 // ---------- "Co chybí? Vyfotit zásoby": photos → what is at home → tick the rest ----------
@@ -799,21 +731,18 @@ shopDialog.addEventListener("click", async event => {
     shopChanges++;
     storeShop();
     drawShopList();
-  } else if (action === "add-person") {
-    const name = document.getElementById("shop-person-name").value.trim();
-    const email = document.getElementById("shop-person-email").value.trim();
-    const phone = document.getElementById("shop-person-phone").value.trim();
-    if (!name || (!email && !phone)) return toast(t("Vyplň jméno a e-mail nebo telefon."), true);
-    const person = await addShoppingRecipient({ name, email, phone });
-    if (!person) return;
-    shopPeople.push(person);
-    drawShopList();
-  } else if (action === "remove-person") {
-    const person = shopPeople.find(candidate => candidate.id === button.closest("[data-person]").dataset.person);
-    if (!person || !confirm(t("Opravdu smazat příjemce „{name}“?", { name: person.name }))) return;
-    if (!await removeShoppingRecipient(person.id)) return;
-    shopPeople = shopPeople.filter(candidate => candidate !== person);
-    drawShopList();
+  } else if (action === "share-note" && shopNote) {
+    try {
+      await navigator.share({ files: [shopNote] });   // the phone's own sharing sheet
+    } catch (error) {
+      if (error.name !== "AbortError") toast(t("Sdílení se nepovedlo."), true);   // closing the sheet is not an error
+    }
+  } else if (action === "save-note" && shopNote) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(shopNote);
+    link.download = shopNote.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 });
 
@@ -830,17 +759,6 @@ shopDialog.addEventListener("change", async event => {
     const ids = shopBundle(item).map(other => other.id).filter(id => id !== box.dataset.bundle);
     if (box.checked) ids.push(box.dataset.bundle);
     changeShopItem(item, { with_items: ids });
-    return;
-  }
-  const personRow = box.closest("[data-person]");
-  if (personRow) {   // a recipient's name, e-mail or phone
-    const person = shopPeople.find(candidate => candidate.id === personRow.dataset.person);
-    const field = ["name", "email", "phone"].find(name => box.classList.contains("shop-person-" + name));
-    if (!person || !field) return;
-    const value = box.value.trim();
-    if (field === "name" && !value) { box.value = person.name; return; }
-    if (await updateShoppingRecipient(person.id, { [field]: value })) person[field] = value;
-    else box.value = person[field];
     return;
   }
   const row = box.closest("[data-id]");
@@ -888,7 +806,6 @@ shopDialog.addEventListener("keydown", event => {
   if (event.key !== "Enter") return;
   const add = { "shop-search": "shop-add", "shop-edit-search": "shop-edit-add" }[event.target.id];
   if (add && !document.getElementById(add).hidden) document.getElementById(add).click();
-  if (event.target.closest(".shop-person.new")) shopDialog.querySelector('[data-do="add-person"]').click();
 });
 
 // Closing the window drops an answer from the AI that is still on its way, and sends what waits.
