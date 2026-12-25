@@ -8,7 +8,7 @@
 --   qty         – how many to buy this time (starts as default_qty, can be changed before shopping)
 --   to_buy      – ticked: we need it this time
 --   bought      – already in the trolley
---   sort        – the order inside the list
+--   sort        – the order inside its part of the shop (set as "Pozice" in "Upravit seznam")
 --   frequency   – 'fav' (favourite: at the top and ticked in advance), 'normal', or 'rare' (folded away at the end)
 --   with_items  – a bundle: ticking this item also ticks these (their ids), e.g. Halušky → Bryndza, Slanina
 -- The whole family shares one list.
@@ -18,8 +18,8 @@ create table if not exists shopping_items (
   id          uuid primary key default gen_random_uuid(),
   name        text not null check (char_length(name) between 1 and 80),
   category    text not null default 'other',
-  default_qty integer default 1 check (default_qty between 1 and 99),
-  qty         integer default 1 check (qty between 1 and 99),
+  default_qty integer check (default_qty between 1 and 99),
+  qty         integer check (qty between 1 and 99),
   to_buy      boolean not null default false,
   bought      boolean not null default false,
   sort        integer not null default 0,
@@ -32,6 +32,8 @@ alter table shopping_items add column if not exists frequency text not null defa
 alter table shopping_items add column if not exists with_items uuid[] not null default '{}';
 alter table shopping_items drop column if exists home_seen_at;   -- an idea that was dropped again
 alter table shopping_items alter column default_qty drop not null;
+alter table shopping_items alter column default_qty drop default;   -- a new item has no amount
+alter table shopping_items alter column qty drop default;
 alter table shopping_items alter column qty drop not null;
 
 grant select, insert, update, delete on shopping_items to authenticated;
@@ -47,7 +49,7 @@ create policy "Shopping list: change" on shopping_items for update to authentica
 drop policy if exists "Shopping list: delete" on shopping_items;
 create policy "Shopping list: delete" on shopping_items for delete to authenticated using (true);
 
--- The starting list: everything 1×, nothing ticked.
+-- The starting list: no amounts, nothing ticked.
 insert into shopping_items (name, category, sort)
 select item.name, item.category, (row_number() over ()) * 10
 from (values

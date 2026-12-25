@@ -270,8 +270,9 @@ const EN = {
   "Částí obchodu, ze kterých na fotkách nic není (třeba drogerie), se výběr nedotkne. Málo časté položky se samy nezaškrtnou.":
     "Parts of the shop with nothing in the photos (household goods, for example) are left as they are. Rarely bought items are not ticked on their own.",
   "Nákup": "Shopping",
-  "Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.":
-    "The mark on the left: ⭐ favourite (at the top of “At home” and always ticked in advance), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
+  "Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení, i pozici na seznamu.":
+    "The mark on the left: ⭐ favourite (at the top of “At home” and always ticked in advance), 💤 rarely bought (folded away at the end). The arrow shows more settings, including the place on the list.",
+  "Pozice v části obchodu": "Place within the part of the shop", "Výš": "Up", "Níž": "Down", "z": "of",
   "Opravdu zrušit celý výběr? Zaškrtnuté zůstanou jen oblíbené.":
     "Really clear all ticks? Only the favourites stay ticked.",
   "Nákup dokončen. Oblíbené jsou zaškrtnuté na příště.":

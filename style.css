@@ -699,6 +699,10 @@ dialog.shop select, .shop-edit-row input {
 .shop-mark.normal { color: #555; }
 .shop-edit-more { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 2px 4px; }
 .shop-edit-more label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.shop-edit-position { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+.shop-edit-position span:first-child { flex: 1; min-width: 0; }
+.shop-edit-position input { width: 58px; text-align: center; padding: 10px 2px; }
+.shop-edit-position .round:disabled { opacity: 0.3; cursor: default; }
 .shop-edit-bundle { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); }
 .shop-edit-bundle span { flex: 1; min-width: 0; }
 .shop-edit-bundle b { color: var(--text); font-weight: 400; }

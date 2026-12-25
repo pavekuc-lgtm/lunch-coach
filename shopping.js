@@ -121,6 +121,7 @@ async function refreshShopping() {
   if (rows) {
     // Changes that are still waiting win over what the database says.
     shopItems = rows.map(row => ({ ...row, ...shopPending[row.id] }));
+    sortShopItems();
     shopProblem = "";
     storeShop();
   } else {
@@ -335,7 +336,7 @@ function shopPickHtml() {
   const rareTicked = rare.filter(item => item.to_buy).length;
   return (ticked ? `<p class="shop-summary">${t("Zaškrtnuto")}: <b>${ticked}</b>
       <button class="link" data-do="clear">${t("Zrušit výběr")}</button></p>` : "") +
-    (favourites.length ? `<h4 class="shop-cat fav">⭐ ${t("Oblíbené")}</h4>${favourites.map(shopPickRow).join("")}` : "") +
+    (favourites.length ? `<h4 class="shop-cat fav">⭐ ${t("Oblíbené")}</h4>${shopGroups(favourites).map(group => group[3].map(shopPickRow).join("")).join("")}` : "") +
     shopPickGroups(rest) +
     (rare.length ? `<details class="shop-rare" ${shopRareOpen ? "open" : ""}>
       <summary>💤 ${t("Málo časté")} <small>${rare.length}</small>${rareTicked ? ` <b>${rareTicked} ✓</b>` : ""}</summary>
@@ -387,6 +388,28 @@ function shopBuyHtml() {
 
 // ---------- "Upravit seznam": the items themselves ----------
 
+// The items in the same part of the shop, in their order on the list.
+function shopNeighbours(item) {
+  return shopItems.filter(other => shopCategory(other) === shopCategory(item));
+}
+
+// Put an item on a given place (1 = first) within its part of the shop.
+// The others move up or down to make room; the whole part is numbered again.
+function moveShopItem(item, position) {
+  const others = shopNeighbours(item).filter(other => other !== item);
+  const place = Math.min(others.length, Math.max(0, Math.round(position) - 1));
+  others.splice(place, 0, item);
+  others.forEach((other, index) => {
+    if (other.sort !== (index + 1) * 10) changeShopItem(other, { sort: (index + 1) * 10 });
+  });
+  sortShopItems();
+}
+
+// Keep the list in the order of its "sort" numbers (the same order the database gives).
+function sortShopItems() {
+  shopItems.sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.name.localeCompare(b.name, "cs"));
+}
+
 function shopOptions(list, chosen) {
   return list.map(([key, emoji, name]) =>
     `<option value="${key}" ${key === chosen ? "selected" : ""}>${emoji} ${t(name)}</option>`).join("");
@@ -398,13 +421,15 @@ function shopEditHtml() {
   const items = shopItems.filter(item => !words || plainText(item.name).includes(words));
   if (items.length === 0) return `<p class="shop-empty">${t("Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.")}</p>`;
   return `<p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")} ${t("Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).")}
-      ${t("Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.")}</p>` +
+      ${t("Značka vlevo: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení, i pozici na seznamu.")}</p>` +
     shopGroups(items).map(([key, emoji, name, group]) => `
       <h4 class="shop-cat">${emoji} ${t(name)} <small>${group.length}</small></h4>
       ${group.map(item => {
         const frequency = SHOP_FREQUENCIES.find(([mark]) => mark === shopFrequency(item));
         const bundle = shopBundle(item);
         const open = item.id === shopOpenId;
+        const neighbours = open ? shopNeighbours(item) : [];
+        const position = neighbours.indexOf(item) + 1;
         return `<div class="shop-edit-row ${open ? "open" : ""}" data-id="${item.id}">
           <button class="round shop-mark ${frequency[0]}" data-do="frequency" title="${t(frequency[2])}">${frequency[1]}</button>
           <input class="shop-edit-name" value="${escapeHtml(item.name)}" maxlength="80" title="${t("Název")}">
@@ -413,6 +438,13 @@ function shopEditHtml() {
           ${open ? `<div class="shop-edit-more">
             <label>${t("Část obchodu")}<select class="shop-edit-category">${shopOptions(SHOP_CATEGORIES, shopCategory(item))}</select></label>
             <label>${t("Jak často")}<select class="shop-edit-frequency">${shopOptions(SHOP_FREQUENCIES, frequency[0])}</select></label>
+            <div class="shop-edit-position">
+              <span>↕️ ${t("Pozice v části obchodu")}</span>
+              <button class="round" data-do="up" title="${t("Výš")}" ${position <= 1 ? "disabled" : ""}>▲</button>
+              <input type="number" class="shop-edit-place" min="1" max="${neighbours.length}" inputmode="numeric" value="${position}">
+              <span>${t("z")} ${neighbours.length}</span>
+              <button class="round" data-do="down" title="${t("Níž")}" ${position >= neighbours.length ? "disabled" : ""}>▼</button>
+            </div>
             <div class="shop-edit-bundle">
               <span>🔗 ${t("Když ji zaškrtnu, zaškrtnout i")}: <b>${bundle.length ? escapeHtml(bundle.map(other => other.name).join(", ")) : t("nic")}</b></span>
               <button class="ghost" data-do="bundle">${t("Vybrat")}</button>
@@ -431,10 +463,12 @@ async function addShopItem(name, toBuy) {
     toast(t("Tahle položka už na seznamu je."), true);
     return null;
   }
-  const sort = Math.max(0, ...shopItems.map(item => item.sort || 0)) + 10;
-  const row = await addShoppingItem({ name, category: "other", default_qty: 1, qty: 1, to_buy: toBuy, sort });
+  // At the end of "Ostatní", without an amount.
+  const sort = Math.max(0, ...shopItems.filter(item => shopCategory(item) === "other").map(item => item.sort || 0)) + 10;
+  const row = await addShoppingItem({ name, category: "other", default_qty: null, qty: null, to_buy: toBuy, sort });
   if (!row) return null;
   shopItems.push(row);
+  sortShopItems();
   shopChanges++;
   storeShop();
   toast("➕ " + t("Přidáno na seznam") + ": " + name);
@@ -713,6 +747,9 @@ shopDialog.addEventListener("click", async event => {
     setShopFrequency(item, next[0]);
     toast(next[1] + " " + item.name + ": " + t(next[2]));
     drawShopList();
+  } else if ((action === "up" || action === "down") && item) {
+    moveShopItem(item, shopNeighbours(item).indexOf(item) + 1 + (action === "up" ? -1 : 1));
+    drawShopList();
   } else if (action === "unfold" && item) {
     shopOpenId = shopOpenId === item.id ? "" : item.id;
     drawShopList();
@@ -775,7 +812,13 @@ shopDialog.addEventListener("change", async event => {
     }
     changeShopItem(item, { name });
   } else if (box.matches(".shop-edit-category")) {
-    changeShopItem(item, { category: box.value });
+    // It goes to the end of its new part of the shop.
+    const last = Math.max(0, ...shopItems.filter(other => other !== item && shopCategory(other) === box.value).map(other => other.sort || 0));
+    changeShopItem(item, { category: box.value, sort: last + 10 });
+    sortShopItems();
+    drawShopList();
+  } else if (box.matches(".shop-edit-place")) {
+    moveShopItem(item, Number(box.value) || 1);
     drawShopList();
   } else if (box.matches(".shop-edit-frequency")) {
     setShopFrequency(item, box.value);
