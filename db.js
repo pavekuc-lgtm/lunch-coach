@@ -53,6 +53,7 @@ async function savePassword(password) {
 // Sign out on this device only. (Without "local" Supabase signs the person
 // out everywhere, so the phone would also log out the computer.)
 async function logout() {
+  forgetInvite();   // also forget the personal link (family.js), or it would sign us in again
   await db.auth.signOut({ scope: "local" });
 }
 
