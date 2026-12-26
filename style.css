@@ -637,9 +637,15 @@ dialog.shop[open] { display: flex; flex-direction: column; }
 .shop-cat { margin: 20px 0 8px; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .shop-cat small { font-weight: 400; margin-left: 4px; }
 .shop-empty { text-align: center; padding: 40px 10px; }
-.shop-summary { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 0.9rem; }
+/* Three in a row: the count on the left, "Nový" exactly in the middle, "Zrušit výběr" on the right. */
+.shop-summary { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 0.9rem; }
 .shop-summary b { color: var(--accent); }
-.shop-summary .link { margin-left: auto; }
+.shop-summary .link { justify-self: end; }
+.shop-summary .link:disabled { color: var(--muted); opacity: 0.6; }
+.shop-new {
+  min-height: 40px; padding: 0 18px; border-radius: 20px; border: none;
+  background: var(--accent); color: #111; font-size: 0.95rem; font-weight: 700; white-space: nowrap;
+}
 
 /* One thing on the list: a big tick box, the name, and (when ticked) how many. */
 .shop-row {
