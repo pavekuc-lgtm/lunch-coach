@@ -3,7 +3,8 @@
 // One list of everything we buy regularly (supabase/shopping.sql), shared by the family.
 // The window has two main parts:
 //   "Příprava"  (at home):     the whole list. Tick what we need and set how many.
-//                              Favourites come first and are ticked in advance for every shopping trip;
+//                              Favourites come first; the button "Nový" (a new shopping list) ticks them all.
+//                              Until then nothing is ticked and the home page shows no number;
 //                              things we buy rarely are folded away at the end.
 //   "V obchodě" (in the shop): only the ticked things, in big rows. Tap one when it's in the trolley.
 // The list has one order, set by hand (drag the rows in "Upravit seznam"). The parts of the shop
@@ -360,8 +361,10 @@ function shopPickHtml() {
   const rare = shopItems.filter(item => shopFrequency(item) === "rare");
   const rest = shopItems.filter(item => !favourites.includes(item) && !rare.includes(item));
   const rareTicked = rare.filter(item => item.to_buy).length;
-  return shopTripHtml() + (ticked ? `<p class="shop-summary">${t("Zaškrtnuto")}: <b>${ticked}</b>
-      <button class="link" data-do="clear">${t("Zrušit výběr")}</button></p>` : "") +
+  // On top: how many are ticked, "Nový" in the middle (a new shopping list: ticks the favourites), and "Zrušit výběr".
+  return shopTripHtml() + `<p class="shop-summary"><span>${t("Zaškrtnuto")}: <b>${ticked}</b></span>
+      <button class="shop-new" data-do="new" title="${t("Nový nákupní seznam: zaškrtne oblíbené")}">＋ ${t("Nový")}</button>
+      <button class="link" data-do="clear" ${ticked ? "" : "disabled"}>${t("Zrušit výběr")}</button></p>` +
     (favourites.length ? `<h4 class="shop-cat fav">⭐ ${t("Oblíbené")}</h4>${favourites.map(shopPickRow).join("")}
       ${rest.length ? `<h4 class="shop-cat">${t("Další položky")}</h4>` : ""}` : `<div class="shop-gap"></div>`) +
     rest.map(shopPickRow).join("") +
@@ -389,18 +392,18 @@ function tickShopItem(item, on) {
   if (added.length) toast("🔗 " + t("Přidáno také") + ": " + added.map(other => other.name).join(", "));
 }
 
-// How often we buy it. A favourite is ticked in advance: right now, and again after every shopping trip.
-// Taking the star away takes the tick away too.
+// How often we buy it. The mark alone ticks nothing: favourites get their ticks from "Nový".
 function setShopFrequency(item, key) {
-  const was = shopFrequency(item);
-  // The tick comes with the star and goes with it (unless the thing is already in the trolley).
-  const tick = key === "fav" && !item.to_buy ? shopTicked(item) : was === "fav" && key !== "fav" && !item.bought ? shopUnticked(item) : {};
-  changeShopItem(item, { frequency: key, ...tick });
+  changeShopItem(item, { frequency: key });
 }
 
-// A fresh start: nothing ticked except the favourites.
-function resetShopTicks(items) {
-  items.forEach(item => changeShopItem(item, shopFrequency(item) === "fav" ? shopTicked(item) : shopUnticked(item)));
+// "Nový": a new shopping list starts. All favourites get ticked; what is already ticked stays.
+function startShopList() {
+  const favourites = shopItems.filter(item => shopFrequency(item) === "fav");
+  if (favourites.length === 0) return toast(t("Zatím nemáš žádné oblíbené položky. Hvězdičku jim dáš v „Upravit seznam“."), true);
+  const added = favourites.filter(item => !item.to_buy);
+  added.forEach(item => changeShopItem(item, shopTicked(item)));
+  toast(added.length ? "⭐ " + t("Nový nákup: zaškrtnuto oblíbených: {n}", { n: added.length }) : t("Oblíbené už jsou zaškrtnuté."));
 }
 
 // ---------- "V obchodě": only what to buy, big rows ----------
@@ -464,7 +467,7 @@ function shopEditHtml() {
   if (items.length === 0) return `<p class="shop-empty">${t("Na seznamu nic takového není. Tlačítkem „Přidat“ to na něj dáš.")}</p>`;
   return `<p class="recipe-note">${t("Změny se ukládají hned a platí pro všechny.")} ${t("Pořadí změníš tažením za úchyt ⠿ vlevo, myší i prstem.")}
       ${t("Číslo je typické množství; prázdné pole znamená bez množství (kolik koupit, nechá se na nakupujícím).")}
-      ${t("Značka: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.")}</p>
+      ${t("Značka: ⭐ oblíbené (v Přípravě nahoře, zaškrtne je tlačítko „Nový“), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.")}</p>
     <div class="shop-edit-rows">` +
     items.map(item => {
       const frequency = SHOP_FREQUENCIES.find(([mark]) => mark === shopFrequency(item));
@@ -954,16 +957,19 @@ shopDialog.addEventListener("click", async event => {
     changeShopItem(item, { bought: !item.bought });
     drawShopList();
   } else if (action === "clear") {
-    if (!confirm(t("Opravdu zrušit celý výběr? Zaškrtnuté zůstanou jen oblíbené."))) return;
-    resetShopTicks(shopItems.filter(candidate => candidate.to_buy || shopFrequency(candidate) === "fav"));
+    if (!confirm(t("Opravdu zrušit celý výběr? Odškrtne se všechno, i oblíbené."))) return;
+    shopToBuy().forEach(candidate => changeShopItem(candidate, shopUnticked(candidate)));
+    drawShopList();
+  } else if (action === "new") {
+    startShopList();
     drawShopList();
   } else if (action === "finish") {
     const bought = shopItems.filter(candidate => candidate.to_buy && candidate.bought);
     const left = shopToBuy().length - bought.length;
     if (left && !confirm(t("Dokončit nákup? Co je v košíku, ze seznamu zmizí. Zbylé položky ({n}) zůstanou zaškrtnuté na příště.", { n: left }))) return;
-    // What was bought leaves the list, and the favourites are ticked again for next time.
-    resetShopTicks(shopItems.filter(candidate => (candidate.to_buy && candidate.bought) || (shopFrequency(candidate) === "fav" && !candidate.to_buy)));
-    toast("✓ " + t("Nákup dokončen. Oblíbené jsou zaškrtnuté na příště."));
+    // What was bought leaves the list. The favourites come back with "Nový", for the next shopping.
+    bought.forEach(candidate => changeShopItem(candidate, shopUnticked(candidate)));
+    toast("✓ " + t("Nákup dokončen. Další začneš tlačítkem „Nový“."));
     showShopView(left ? "shop" : "pick");
   } else if (action === "frequency" && item) {
     // The mark goes round: ordinary → favourite → rare → ordinary.

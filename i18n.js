@@ -291,7 +291,7 @@ const EN = {
   "Do té doby zaškrtni, co chybí, nebo přidej vlastní položku.": "Until then, tick what is missing or add your own item.",
   "Skrýt": "Hide",
   "Pořadí změníš tažením za úchyt ⠿ vlevo, myší i prstem.": "Change the order by dragging the grip ⠿ on the left, with a mouse or a finger.",
-  "Značka: ⭐ oblíbené (v Přípravě nahoře a vždy předzaškrtnuté), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.": "The mark: ⭐ favourite (on top in Prepare and always ticked in advance), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
+  "Značka: ⭐ oblíbené (v Přípravě nahoře, zaškrtne je tlačítko „Nový“), 💤 málo časté (sbalené na konci). Šipka ukáže další nastavení.": "The mark: ⭐ favourite (on top in Prepare, ticked by the “New” button), 💤 rarely bought (folded away at the end). The arrow shows more settings.",
   "Přesunout tažením": "Drag to move",
   "Pozice na seznamu": "Place on the list",
   "dnes": "today",
@@ -316,10 +316,15 @@ const EN = {
   "Napiš novou položku a dej Přidat…": "Type a new item and press Add…",
   "Vyplň jméno i telefonní číslo.": "Fill in both the name and the phone number.",
   "Opravdu odebrat „{name}“ z příjemců?": "Really remove “{name}” from the recipients?",
-  "Opravdu zrušit celý výběr? Zaškrtnuté zůstanou jen oblíbené.":
-    "Really clear all ticks? Only the favourites stay ticked.",
-  "Nákup dokončen. Oblíbené jsou zaškrtnuté na příště.":
-    "Shopping finished. The favourites are ticked for next time.",
+  "Opravdu zrušit celý výběr? Odškrtne se všechno, i oblíbené.":
+    "Really clear all ticks? Everything gets unticked, the favourites too.",
+  "Nákup dokončen. Další začneš tlačítkem „Nový“.":
+    "Shopping finished. Start the next one with the “New” button.",
+  "Nový": "New", "Nový nákupní seznam: zaškrtne oblíbené": "A new shopping list: ticks the favourites",
+  "Zatím nemáš žádné oblíbené položky. Hvězdičku jim dáš v „Upravit seznam“.":
+    "You have no favourites yet. Give them a star in “Edit the list”.",
+  "Nový nákup: zaškrtnuto oblíbených: {n}": "New shopping: favourites ticked: {n}",
+  "Oblíbené už jsou zaškrtnuté.": "The favourites are already ticked.",
   "Kreslím lísteček…": "Drawing the note…", "Pečivo": "Bakery", "Mléčné a vejce": "Dairy and eggs",
   "Maso, uzeniny a ryby": "Meat, cold cuts and fish", "Zelenina": "Vegetables", "Ovoce": "Fruit", "Trvanlivé": "Pantry",
   "Nápoje": "Drinks", "Sladké a slané": "Sweets and snacks", "Drogerie a domácnost": "Household", "Ostatní": "Other",

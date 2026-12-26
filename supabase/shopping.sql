@@ -9,7 +9,7 @@
 --   to_buy      – ticked: we need it this time
 --   bought      – already in the trolley
 --   sort        – the order inside its part of the shop (set as "Pozice" in "Upravit seznam")
---   frequency   – 'fav' (favourite: at the top and ticked in advance), 'normal', or 'rare' (folded away at the end)
+--   frequency   – 'fav' (favourite: at the top; the button "Nový" ticks them all), 'normal', or 'rare' (folded away at the end)
 --   with_items  – a bundle: ticking this item also ticks these (their ids), e.g. Halušky → Bryndza, Slanina
 -- The whole family shares one list.
 
